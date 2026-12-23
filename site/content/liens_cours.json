@@ -32,6 +32,7 @@
  "cm1-chat": {"notions": ["memoire-conversation"], "recettes": []},
  "cm1-client": {"notions": ["chatclient-prompt"], "recettes": []},
  "cm1-code": {"notions": ["chatclient-prompt"], "recettes": ["ecrire-prompt-systeme", "flux-sse"]},
+ "cm1-prompt": {"notions": ["chatclient-prompt"], "recettes": ["ecrire-prompt-systeme", "comparer-prompts"]},
  "cm1-memoire": {"notions": ["memoire-conversation"], "recettes": ["memoire-conversation"]},
  "seq-chat": {"notions": ["memoire-conversation", "chatclient-prompt"], "recettes": []},
  "cm1-struct": {"notions": ["sortie-structuree"], "recettes": ["sortie-structuree"]},

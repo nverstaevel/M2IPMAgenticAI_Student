@@ -27,7 +27,8 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 
 - [ ] Partez du dossier de départ `td2-chat` (il contient une application TD1 complète plus le code fourni) ou, pour garder votre propre TD1, copiez `td1-clinique` en `td2-chat` et ajoutez-y le code fourni (y compris la méthode `rechercherCreatures` de `CliniqueService` et de `CreatureRepository`). Travaillez dans la copie.
 - [ ] Choisissez **un** fournisseur de modèle et vérifiez-le (voir le tableau ci-dessous). Le modèle doit gérer l'appel d'outils.
-- [ ] Relisez dans le support de CM1 : *Tokens et contexte*, *Température*, *Appel d'outils*, *Confirmation des écritures*.
+- [ ] Lisez la partie *Outillage* du support de CM1 (douze slides, à la fin) et arrivez avec un modèle qui répond.
+- [ ] Relisez aussi dans le support de CM1 : *Écrire un prompt système*, *Tokens et contexte*, *Température*, *Appel d'outils*, *Confirmation des écritures*.
 
 ### Choisir son fournisseur
 
