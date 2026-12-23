@@ -37,7 +37,7 @@ public final class GardienRegles {
     /** Une ligne du plan : « P03 : eau-de-glacier (raison) ». */
     public record Ligne(String patient, String medicament) {}
 
-    private static final Pattern LIGNE = Pattern.compile("^\\W*(P\\d+)\\s*:\\s*([\\p{L}0-9][\\p{L}0-9\\-]*)", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
+    private static final Pattern LIGNE = Pattern.compile("^\\s*(?:\\d+[.)])?\\W*(P\\d+)\\b[^:\\n]*:\\W*([\\p{L}0-9][\\p{L}0-9\\-]*)", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
 
     /** Les lignes « Pxx : médicament » d'un texte ; tout le reste (commentaires, verdict, lignes « à examiner ») est ignoré. */
     public static List<Ligne> lignes(String plan) {
@@ -45,6 +45,39 @@ public final class GardienRegles {
         Matcher m = LIGNE.matcher(plan == null ? "" : plan);
         while (m.find()) { r.add(new Ligne(m.group(1).toUpperCase(), m.group(2).toLowerCase())); }
         return r;
+    }
+
+    /**
+     * Le filtre, dernière étape avant l'action : il ne garde du plan que les lignes sans erreur (au plus une par patient, et pas plus
+     * que de points d'action). Un plan rejeté jusqu'au bout n'est donc jamais transmis tel quel, et ses bonnes lignes ne sont pas
+     * perdues. Un pari (patient non examiné) ou un stock insuffisant ne retire pas la ligne.
+     */
+    public static Resultat filtrer(String plan, Map<String, PatientVu> patients, Map<String, FicheVue> fiches,
+                                   Map<String, Integer> stock, int points) {
+        List<String> gardees = new ArrayList<>();
+        List<String> retirees = new ArrayList<>();
+        List<String> vus = new ArrayList<>();
+        // Le gardien a ajouté son avis après le plan : ses objections (« P02 : … ») ne sont pas des soins.
+        String soins = plan == null ? "" : plan.split("Verdict du gardien :", 2)[0];
+        for (Ligne l : lignes(soins)) {
+            String ligne = l.patient() + " : " + l.medicament();
+            Resultat avis = verifier(ligne, patients, fiches, stock, 1);
+            if (avis.decision() == Decision.REJETE) {
+                retirees.addAll(avis.remarques());
+            } else if (vus.contains(l.patient())) {
+                retirees.add(ligne + " : ce patient a déjà une ligne dans le plan.");
+            } else if (gardees.size() >= points) {
+                retirees.add(ligne + " : plus de point d'action aujourd'hui.");
+            } else {
+                vus.add(l.patient());
+                gardees.add(ligne);
+            }
+        }
+        String texte = gardees.isEmpty()
+                ? "Plan vérifié : aucune ligne sûre. Ne soigne personne aujourd'hui, termine la journée."
+                : "Plan vérifié, à exécuter tel quel :\n" + String.join("\n", gardees);
+        if (!retirees.isEmpty()) { texte += "\n\nRetiré du plan, à NE PAS exécuter :\n- " + String.join("\n- ", retirees); }
+        return Resultat.texte(texte);
     }
 
     /**

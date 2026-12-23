@@ -51,9 +51,10 @@ public class AgentsJeu {
     // Ne copiez pas les règles du jeu : elles sont déjà ajoutées (REGLES).
     // ------------------------------------------------------------------------------------------------------------------
 
-    /** TODO TD6 : le diagnosticien observe et propose un plan de soins, il ne soigne pas. Quel format de plan ? Quel ordre d'urgence ? */
+    /** TODO TD6 : le diagnosticien observe et propose un plan de soins, il ne soigne pas. Quel ordre d'urgence ? Quand examiner ? Que faire des points restants ? (Le format est imposé : le filtre ne lit que lui.) */
     static final String PROMPT_DIAGNOSTICIEN = """
-            Tu es le diagnosticien de la clinique. Tu observes les patients et tu proposes un plan de soins.
+            Tu es le diagnosticien de la clinique. Tu observes les patients et tu proposes un plan de soins,
+            une ligne par patient au format « P03 : eau-de-glacier (raison) ».
             """;
 
     /** TODO TD6 : le gardien relit le plan : bon remède ? sans danger pour l'espèce ? en stock ? Que vérifie-t-il avec quels outils ? */
@@ -116,35 +117,57 @@ public class AgentsJeu {
     @Bean("gardien-regles")
     Agent gardienRegles() {
         return e -> {
-            Map<String, PatientVu> patients = new HashMap<>();
-            for (Object o : liste(lire(e, "lister_patients", "{}"))) {
-                Map<?, ?> p = (Map<?, ?>) o;
-                Object signe = p.get("signeDistinctif");
-                patients.put(String.valueOf(p.get("id")), new PatientVu(String.valueOf(p.get("id")), String.valueOf(p.get("espece")),
-                        signe == null ? null : String.valueOf(signe)));
-            }
-            Map<String, FicheVue> fiches = new HashMap<>();
-            for (PatientVu p : patients.values()) {
-                fiches.computeIfAbsent(p.espece().toLowerCase(), k -> {
-                    Map<?, ?> f = (Map<?, ?>) lire(e, "fiche_espece", "{\"espece\":\"" + k + "\"}");
-                    List<MaladieVue> maladies = new ArrayList<>();
-                    for (Object m : liste(f.get("maladies"))) {
-                        Map<?, ?> mm = (Map<?, ?>) m;
-                        maladies.add(new MaladieVue(String.valueOf(mm.get("signeDistinctif")), String.valueOf(mm.get("remede"))));
-                    }
-                    Set<String> toxiques = new HashSet<>();
-                    for (Object t : liste(f.get("contreIndications"))) { toxiques.add(String.valueOf(t)); }
-                    return new FicheVue(maladies, toxiques);
-                });
-            }
-            Map<String, Integer> stock = new HashMap<>();
-            for (Object o : liste(lire(e, "consulter_pharmacie", "{}"))) {
-                Map<?, ?> l = (Map<?, ?>) o;
-                stock.put(String.valueOf(l.get("medicament")), ((Number) l.get("stock")).intValue());
-            }
-            int points = ((Number) ((Map<?, ?>) lire(e, "etat_clinique", "{}")).get("pointsAction")).intValue();
-            return GardienRegles.verifier(e.proposition() == null ? "" : e.proposition().texte(), patients, fiches, stock, points);
+            Observation o = observer(e);
+            return GardienRegles.verifier(plan(e), o.patients(), o.fiches(), o.stock(), o.points());
         };
+    }
+
+    /**
+     * Le filtre à règles : placé juste avant l'apothicaire, il retire du plan les lignes dangereuses ou impossibles et garde les autres.
+     * Sans lui, un plan encore rejeté après les reprises partirait tel quel vers l'action.
+     */
+    @Bean("filtre-regles")
+    Agent filtreRegles() {
+        return e -> {
+            Observation o = observer(e);
+            return GardienRegles.filtrer(plan(e), o.patients(), o.fiches(), o.stock(), o.points());
+        };
+    }
+
+    private static String plan(Entree e) { return e.proposition() == null ? "" : e.proposition().texte(); }
+
+    /** Ce que les règles ont besoin de savoir, lu dans le jeu avec les outils autorisés par le scénario. */
+    private record Observation(Map<String, PatientVu> patients, Map<String, FicheVue> fiches, Map<String, Integer> stock, int points) {}
+
+    private static Observation observer(Entree e) {
+        Map<String, PatientVu> patients = new HashMap<>();
+        for (Object o : liste(lire(e, "lister_patients", "{}"))) {
+            Map<?, ?> p = (Map<?, ?>) o;
+            Object signe = p.get("signeDistinctif");
+            patients.put(String.valueOf(p.get("id")), new PatientVu(String.valueOf(p.get("id")), String.valueOf(p.get("espece")),
+                    signe == null ? null : String.valueOf(signe)));
+        }
+        Map<String, FicheVue> fiches = new HashMap<>();
+        for (PatientVu p : patients.values()) {
+            fiches.computeIfAbsent(p.espece().toLowerCase(), k -> {
+                Map<?, ?> f = (Map<?, ?>) lire(e, "fiche_espece", "{\"espece\":\"" + k + "\"}");
+                List<MaladieVue> maladies = new ArrayList<>();
+                for (Object m : liste(f.get("maladies"))) {
+                    Map<?, ?> mm = (Map<?, ?>) m;
+                    maladies.add(new MaladieVue(String.valueOf(mm.get("signeDistinctif")), String.valueOf(mm.get("remede"))));
+                }
+                Set<String> toxiques = new HashSet<>();
+                for (Object t : liste(f.get("contreIndications"))) { toxiques.add(String.valueOf(t)); }
+                return new FicheVue(maladies, toxiques);
+            });
+        }
+        Map<String, Integer> stock = new HashMap<>();
+        for (Object o : liste(lire(e, "consulter_pharmacie", "{}"))) {
+            Map<?, ?> l = (Map<?, ?>) o;
+            stock.put(String.valueOf(l.get("medicament")), ((Number) l.get("stock")).intValue());
+        }
+        int points = ((Number) ((Map<?, ?>) lire(e, "etat_clinique", "{}")).get("pointsAction")).intValue();
+        return new Observation(patients, fiches, stock, points);
     }
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

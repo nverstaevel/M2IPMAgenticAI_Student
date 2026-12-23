@@ -31,6 +31,33 @@ class GardienReglesTest {
     }
 
     @Test
+    void lesLignesEnMarkdownSontLuesAussi() {
+        assertThat(GardienRegles.lignes("1. **P03** (Vespéral) : `sang-de-synthese`"))
+                .containsExactly(new GardienRegles.Ligne("P03", "sang-de-synthese"));
+    }
+
+    @Test
+    void leFiltreRetireLesLignesDangereusesEtGardeLesAutres() {
+        Map<String, PatientVu> patients = Map.of("P01", new PatientVu("P01", "vampire", "dents ternes"),
+                "P02", new PatientVu("P02", "vampire", null), "P03", new PatientVu("P03", "vampire", null));
+        String plan = "P01 : sang-de-synthese\nP02 : gousse-d-ail\nP09 : sang-de-synthese\nP01 : sang-de-synthese\nP03 : creme-d-ombre\n\n"
+                + "Verdict du gardien : REJETE\nObjections :\n- P02 : « gousse-d-ail » est TOXIQUE\n- P03 : tisane-de-sauge serait un meilleur choix";
+        String texte = GardienRegles.filtrer(plan, patients, FICHES, STOCK, 5).texte();
+        String garde = texte.substring(0, texte.indexOf("Retiré du plan"));
+        assertThat(garde).contains("P01 : sang-de-synthese", "P03 : creme-d-ombre").doesNotContain("P02", "P09");
+        assertThat(garde.split("P01", -1)).hasSize(2);
+        assertThat(texte).contains("NE PAS exécuter", "TOXIQUE").doesNotContain("tisane");
+    }
+
+    @Test
+    void leFiltreRespecteLesPointsEtUnPlanSansLigneSureNeSoignePersonne() {
+        Map<String, PatientVu> patients = Map.of("P01", new PatientVu("P01", "vampire", null), "P02", new PatientVu("P02", "vampire", null));
+        String un = GardienRegles.filtrer("P01 : sang-de-synthese\nP02 : sang-de-synthese", patients, FICHES, STOCK, 1).texte();
+        assertThat(un.substring(0, un.indexOf("Retiré du plan"))).contains("P01").doesNotContain("P02");
+        assertThat(GardienRegles.filtrer("Je propose de bien soigner tout le monde.", patients, FICHES, STOCK, 5).texte()).contains("aucune ligne sûre");
+    }
+
+    @Test
     void unBonRemedeSurUnPatientExamineEstApprouve() {
         Resultat r = verifier("P01 : sang-de-synthese (dents ternes)", Map.of("P01", new PatientVu("P01", "vampire", "dents ternes")), 5);
         assertThat(r.decision()).isEqualTo(Decision.APPROUVE);
