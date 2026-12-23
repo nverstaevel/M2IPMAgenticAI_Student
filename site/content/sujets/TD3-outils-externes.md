@@ -201,8 +201,6 @@ curl -u gribouille:gribouille -X POST "localhost:8080/api/experience/lancer?tail
 
 2. Ouvrez `mesures.csv` (à la racine du projet, séparateur `;`). Il contient 20 lignes : 10 questions × 2 stratégies.
 3. Relancez avec `tailleMax=20000`. **Gardez chaque fichier** (renommez-le `mesures-5000.csv`, etc.). Lancez aussi `60000` si votre modèle est assez rapide (API, ou bonne carte graphique) ; `200000` envoie le corpus entier.
-
-   **Avec un modèle local, comparez d'abord la taille envoyée et la fenêtre de contexte.** 8 192 tokens font environ 25 000 à 30 000 caractères. Au-delà, Ollama coupe le prompt sans prévenir : relancez l'application avec `OLLAMA_NUM_CTX=24576` pour 60 000 caractères (si la mémoire le permet), ou gardez la petite fenêtre et montrez dans vos chiffres ce que la coupure fait perdre. Notez la fenêtre utilisée à côté de chaque mesure.
 4. 🧠 Pour chaque lancement, calculez par stratégie : jetons moyens, latence moyenne, coût total, nombre de réponses exactes.
 
 ```csv
@@ -210,6 +208,8 @@ question;strategie;position;bruit;jetons_entree;jetons_sortie;latence_ms;cout_es
 Q1;A;debut;-;1262;35;6120;0.002734;1
 Q1;B;-;-;460;42;1310;0.001172;1
 ```
+
+**Avec un modèle local, comparez d'abord la taille envoyée et la fenêtre de contexte.** 8 192 tokens font environ 25 000 à 30 000 caractères. Au-delà, Ollama coupe le prompt sans prévenir : relancez l'application avec `OLLAMA_NUM_CTX=24576` pour 60 000 caractères (si la mémoire le permet), ou gardez la petite fenêtre et montrez dans vos chiffres ce que la coupure fait perdre. Notez la fenêtre utilisée à côté de chaque mesure.
 
 **Point de contrôle.** Au moins deux fichiers de 20 lignes. Vous savez répondre, chiffres à l'appui : à partir de quelle taille la stratégie A n'est plus raisonnable avec votre modèle, et sur quel critère d'abord (erreur, coût, latence ou exactitude). Si l'exactitude de A reste bonne, c'est aussi un résultat : c'est alors le coût et la latence qui tranchent.
 
