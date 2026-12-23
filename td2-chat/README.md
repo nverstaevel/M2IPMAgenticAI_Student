@@ -3,7 +3,7 @@
 Point de départ du TD (sujet distribué en cours). Dossier autonome : importez-le seul dans votre IDE (JDK 21).
 
 ## Fourni (prêt à l'emploi)
-le corrigé du TD1, les dépendances Spring AI, les profils de fournisseurs (`application-*.properties`), `ModeleSimule`, la page `chat.html`, le diagnostic du modèle, **`ChatConfig`**, **`ChatController`**, **`PropositionService`**, le prompt `BASE`, deux outils de lecture écrits en entier (`rechercherProprietaires`, `trouverProprietaire`) et l'outil d'écriture `proposerConsultation`, les tests.
+le corrigé du TD1, les dépendances Spring AI, les profils de fournisseurs (`application-*.properties`), `ModeleSimule`, la page `chat.html`, le diagnostic du modèle, **`ChatConfig`**, **`ChatController`**, **`PropositionService`**, le prompt `BASE`, trois outils de lecture écrits en entier (`rechercherProprietaires`, `trouverProprietaire`, `rechercherCreatures`) et l'outil d'écriture `proposerConsultation`, les tests.
 
 ## À écrire (4 `TODO TD2`)
 - `PromptsGribouille.STRICTE` : le prompt strict ;

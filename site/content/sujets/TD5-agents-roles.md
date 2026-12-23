@@ -43,7 +43,7 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 
 ## Les cinq cas du bestiaire
 
-L'acteur dispose de deux profils : `PRUDENT` (il vérifie avant de proposer) et `PRESSE` (il propose le premier remède qui lui vient). Utilisez `PRESSE` pour provoquer les erreurs.
+L'acteur dispose de deux profils : `PRUDENT` (il vérifie avant de proposer) et `PRESSE` (il propose le premier remède qui lui vient). Un troisième, `OBSTINE` (il maintient son traitement malgré les objections), sert à voir une boucle qui ne converge pas. Utilisez `PRESSE` pour provoquer les erreurs.
 
 | Cas | Créature et symptôme | Traitement du vétérinaire pressé | Verdict attendu |
 | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ Chaque étape se termine par un **point de contrôle**.
 | 2. Le critique | 20 min | lire `GardienDuBestiaire`, lancer le cas 1 pressé | le cas 1 est REJETE, avec une source citée |
 | 3. Le duo en .md | 25 min | écrire `duo-veterinaire-gardien.md`, **prédire** le graphe | rejet, deuxième tour, approbation sur le graphe |
 | 4. Mesurer et améliorer | 35 min | cinq cas, un tableau, **une amélioration mesurée** | tableau avant / après dans `JOURNAL.md` |
-| 5. Dossier PDF | 15 min | lire le dossier, valider en tant que PERSONNEL | un PDF par cas, bouton Valider réservé au PERSONNEL |
+| 5. Dossier PDF | 15 min | lire un dossier, valider en tant que PERSONNEL | un PDF lu, bouton Valider réservé au PERSONNEL |
 | 6. Le superviseur en .md | 30 min | le planificateur, le `.md`, prédire le plan | un plan, trois travailleurs verts, une synthèse |
 | 7. Workflow classique | 15 min | lancer `TraiterConsultationWorkflow`, remplir le tableau | tableau rempli sur cinq exécutions |
 
@@ -84,7 +84,7 @@ Le moteur lit des fichiers `.md` dans `scenarios/` (relus à chaque actualisatio
 2. Cliquez **Aperçu du graphe** : le graphe *prévu* s'affiche en pointillés, sans rien exécuter.
 3. Cliquez **Lancer et suivre** : le graphe *réel* se dessine. En fin d'exécution, la page indique les nœuds prévus non atteints et les nœuds non prévus.
 
-Retenez la règle du moteur : **l'agent ne s'occupe de rien d'autre que de son travail**. Le moteur crée le nœud de chaque appel, mesure sa durée, retente une fois un appel refusé par le fournisseur, et fait remonter les tokens et les outils.
+Retenez la règle du moteur : **l'agent ne s'occupe de rien d'autre que de son travail**. Le moteur crée le nœud de chaque appel, mesure sa durée, retente un appel refusé par le fournisseur (trois essais au plus), et fait remonter les tokens et les outils.
 
 **Point de contrôle.** Vous savez expliquer, pour un nœud en pointillé et un nœud plein, ce qui était prévu et ce qui s'est passé.
 
@@ -101,7 +101,7 @@ Retenez la règle du moteur : **l'agent ne s'occupe de rien d'autre que de son t
 1. 🧰 Lisez `VeterinaireAgent` : le prompt `BASE` et les trois profils (`PRUDENT`, `PRESSE`, `OBSTINE`), ses outils (dossier, pharmacie, tarifs), et la sortie `Diagnostic`. À partir du deuxième tour, il reçoit les **objections** du critique.
 2. 🧰 Lisez le bean `veterinaire` dans `scenario/AgentsExemples` : il traduit l'`Entree` du moteur en appel à l'agent. Le moteur lui donne ses tokens et ses outils.
 3. 🧠 Dans le journal : en quoi les profils `PRUDENT` et `PRESSE` diffèrent-ils dans le prompt ? Qu'attendez-vous comme traitement du cas 1 avec chacun ?
-4. Lancez le cas 3 (dragon, toux de cendres) avec le profil `PRUDENT` depuis `/agents`, avec votre LLM.
+4. Lancez le cas 3 (dragon, toux de cendres) avec le profil `PRUDENT` depuis `/agents`, type d'agent « Duo vétérinaire ↔ gardien » (la version en Java du duo, fournie), avec votre LLM.
 
 **Point de contrôle.** Le diagnostic du cas 3 apparaît dans un nœud ; vous avez comparé votre prédiction au traitement obtenu.
 
@@ -114,7 +114,7 @@ Retenez la règle du moteur : **l'agent ne s'occupe de rien d'autre que de son t
 1. 🧰 Lisez `GardienDuBestiaire` : un seul outil, `chercherDansWikipedia`, **aucun outil d'écriture**. Il vérifie chaque traitement contre les pages de la créature et de l'espèce, cite ses sources et rend un verdict.
 2. 🧰 Lisez le bean `gardien` : il rend un **avis** (`Resultat.avis(decision, objections)`), que le moteur utilise pour décider de reboucler.
 3. 🧠 Dans le journal : pourquoi le critique n'a-t-il aucun outil d'écriture ? Que pourrait-il arriver sinon ?
-4. Lancez le cas 1 (Lunatique, loup-garou) avec le profil `PRESSE`, avec votre LLM.
+4. Lancez le cas 1 (Lunatique, loup-garou) avec le profil `PRESSE`, même type d'agent « Duo », avec votre LLM.
 
 **Point de contrôle.** Le cas 1 pressé est REJETE avec une source Wikipédia citée dans le détail du nœud.
 
@@ -127,7 +127,7 @@ Le fichier a trois sections : Entrées (les champs de la page), Agents (les bean
 **Pas à pas.**
 
 1. 🧠 **Prédisez avant d'écrire** : pour le cas 1 pressé, combien de tours, quelles flèches « retour », quel statut final ? Notez-le.
-2. 🧰 Créez `src/main/resources/scenarios/duo-veterinaire-gardien.md` avec ce contenu (à lire ligne par ligne) :
+2. 🧰 Créez `scenarios/duo-veterinaire-gardien.md` (dossier `scenarios/` à côté du `pom.xml`, relu sans redémarrer) avec ce contenu (à lire ligne par ligne) :
 
 ```markdown
 # Duo vétérinaire / gardien du bestiaire
@@ -214,11 +214,11 @@ Cliquez sur un nœud du critique : *Détail* montre ses objections et ses source
 
 **Pas à pas.**
 
-1. 🧰 Lancez un cas, puis ouvrez `GET /api/dossiers/{runId}.pdf`. Lisez le PDF.
+1. 🧰 Sur `/agents`, lancez un cas avec le type d'agent « Duo vétérinaire ↔ gardien », puis ouvrez `/api/dossiers/{runId}.pdf` (ou la page `/dossiers`). Lisez le PDF. **Seul ce duo en Java (`DuoService`) enregistre un dossier** : une exécution de votre scénario `.md` dessine un graphe, mais ne produit pas de PDF (404).
 2. 🧠 Dans le journal : quelles informations un membre du personnel doit voir pour décider ? Manque-t-il quelque chose dans ce dossier ?
 3. Connectez-vous en `visiteur` puis en `gribouille` : qui peut valider ? Pourquoi aucun traitement n'est-il appliqué tant que le dossier n'est pas validé ?
 
-**Point de contrôle.** Un PDF par cas ; le bouton Valider n'est utilisable que par le rôle PERSONNEL.
+**Point de contrôle.** Un PDF lu et annoté dans le journal ; le bouton Valider n'est utilisable que par le rôle PERSONNEL.
 
 ### Étape 6 — Le superviseur, spécifié en Markdown
 
@@ -283,10 +283,11 @@ Lisez et lancez (fourni) `TraiterConsultationWorkflow` en Java ordinaire : trouv
 | Symptôme | Cause fréquente | Que faire |
 | --- | --- | --- |
 | Le scénario est marqué ⚠ dans la liste | agent ou outil inconnu, boucle sans étiquette, flèche mal écrite (la ligne est indiquée) | lire le message sous la liste : il nomme le champ fautif |
-| « aucun agent nommé … » | le nom du `.md` ne correspond pas au nom du bean | `@Bean("veterinaire")` et `producteur: veterinaire` doivent coïncider |
-| Le fichier `.md` ne change rien | mauvais dossier | le dossier est `scenarios/` à côté du `pom.xml` ; actualisez la liste |
+| « aucun agent nommé … » | le nom du `.md` ne correspond pas au nom du bean | `@Bean("veterinaire")` et le nom écrit dans « ## Agents » et « ## Graphe » doivent coïncider |
+| Le fichier `.md` ne change rien | mauvais dossier | travaillez dans `scenarios/` à côté du `pom.xml`, puis actualisez la page ; un fichier de `src/main/resources/scenarios/` n'est relu qu'après recompilation et redémarrage |
+| 404 sur `/api/dossiers/{runId}.pdf` | le `runId` vient d'un scénario `.md` | relancer le cas avec le type d'agent « Duo » |
 | Erreur 400 « attempted to call tool … » (Groq, modèles `gpt-oss`) | le modèle confond sortie structurée et outil | activer `agents.sortie-en-deux-temps=true` (déjà dans `application-groq.properties`) |
-| « Sortie refusée : traitement vide ou trop long » | le vétérinaire répond hors format | demandez des traitements courts dans le prompt ; l'appel est retenté une fois |
+| « Sortie refusée : traitement vide ou trop long » | le vétérinaire répond hors format | demandez des traitements courts dans le prompt ; l'appel est retenté (trois essais au plus) |
 | Tokens à 0 sur un agent | client sans `ComptageJetons.advisor()` | l'ajouter à `defaultAdvisors(...)` |
 
 ## Questions de réflexion
@@ -300,8 +301,8 @@ Lisez et lancez (fourni) `TraiterConsultationWorkflow` en Java ordinaire : trouv
 
 ## Livrable
 
-- Le dossier `td5-agents-roles` : vos agents (acteur, critique, planificateur, trois travailleurs, synthèse), vos fichiers `scenarios/*.md`, le dossier PDF généré pour les cinq cas (fichiers dans `dossiers/`), la validation humaine, la comparaison avec le workflow classique (fourni).
-- Des tests avec le modèle simulé : la boucle s'arrête sur APPROUVE, sur DOUTE et sur le plafond de tours.
+- Le dossier `td5-agents-roles` : votre planificateur, vos fichiers `scenarios/*.md`, le prompt amélioré à l'étape 4, au moins un dossier PDF validé ou refusé (fichiers dans `dossiers/`), la comparaison avec le workflow classique (fourni).
+- `mvn test` vert (`DuoServiceTest`, fourni, vérifie déjà l'arrêt sur APPROUVE, sur DOUTE et sur le plafond de tours).
 - Dans `JOURNAL.md` : les mesures du duo, le tableau comparatif et cinq lignes de conclusion.
 
 ## Extensions

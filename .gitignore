@@ -10,3 +10,5 @@ dossiers/
 *.log
 site/_build/
 __pycache__/
+data/
+mesures*.csv

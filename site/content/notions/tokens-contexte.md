@@ -20,6 +20,8 @@ Le modèle lit et écrit des **tokens**. Tout ce qu'il lit — instructions, out
 
 Pour mesurer : `reponse.getMetadata().getUsage()` donne `getPromptTokens()`, `getCompletionTokens()`, `getTotalTokens()`. Si le fournisseur ne les annonce pas, estimez (≈ 1 token pour 4 caractères) et dites-le.
 
+**Piège avec Ollama** : un prompt plus long que la fenêtre configurée est coupé sans message d'erreur. Dans les TD, la fenêtre demandée est de 8 192 tokens (`OLLAMA_NUM_CTX` pour la changer, `ollama ps` pour la vérifier).
+
 ## Dans la clinique
 Au TD3, le *grand bestiaire* fait 185 Ko (≈ 46 000 tokens). Tout verser dans le prompt coûte ce prix **à chaque question**, même pour une réponse de trois mots.
 

@@ -28,7 +28,7 @@ application-local.yml             vos réglages et secrets (ignoré par Git) : p
 |---|---|
 | `lmstudio`, `groq`, `claude`, `gemini` | choisit le fournisseur |
 | `simule` | modèle simulé déterministe (tests) |
-| `persistant` | mémoire de conversation en base |
+| `persistant` | base dans un fichier : données et conversations survivent au redémarrage |
 | `jeu` | active le client MCP (TD6) |
 
 ## Erreurs fréquentes

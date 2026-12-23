@@ -37,9 +37,11 @@ Un **point de contrôle** est une vérification que vous pouvez faire seul (une 
 ## Outils communs
 
 - **Fournisseur de modèle.** Du TD2 au TD6, choisissez un fournisseur (Ollama ou LM Studio en local, ou une API : Claude, Gemini, Groq) par un profil Spring. Le tableau et les commandes sont au TD2. Le contrôle est toujours le même : `curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele` doit répondre `"statut":"OK"`.
+- **Date du jour.** Un modèle ne la connaît pas : le code fourni l'ajoute à la fin des prompts système (classe `DateDuJour`). Sans elle, « demain » ou « jeudi » serait une date inventée.
+- **Fenêtre de contexte (Ollama).** Un prompt plus long que la fenêtre est coupé **sans message d'erreur** : le modèle répond alors sans avoir tout lu. Les TD demandent 8 192 tokens ; pour changer : variable d'environnement `OLLAMA_NUM_CTX` (plus grand = plus de mémoire). Avec LM Studio, la taille se règle au chargement du modèle.
 - **Profil `simule`.** Sans modèle disponible, ce profil remplace le modèle par une réponse déterministe : il sert aux tests et à travailler hors ligne. Il ne dit rien de la qualité d'un vrai modèle.
 - **Page `/agents`** (à partir du TD4). Elle dessine le graphe d'exécution d'un agent : étapes, appels d'outils, retours, tokens, durée. Elle sert à lire une trace, à comparer ce qui était prévu et ce qui s'est passé, et à rejouer un scénario. Ouvrez-la dès que vous voulez comprendre pourquoi un agent a fait ce qu'il a fait.
-- **Scénarios en Markdown** (TD5, TD6). Une architecture d'agents se décrit dans un fichier `.md` du dossier `scenarios/` : trois sections : Entrées, Agents (beans Java et outils autorisés) et Graphe, dessiné avec des flèches (a -> b, boucles avec max). `SCENARIOS.md` explique le format et `scenarios/_modele.md` est un point de départ à copier.
+- **Scénarios en Markdown** (TD5, TD6). Une architecture d'agents se décrit dans un fichier `.md` du dossier `scenarios/`, en trois sections : Entrées, Agents (beans Java et outils autorisés) et Graphe, dessiné avec des flèches (a -> b, boucles avec max). `SCENARIOS.md` explique le format et `scenarios/_modele.md` est un point de départ à copier.
 - **Suivi de l'exécution.** Les classes `SuiviExecution` et `SuiviOutils` du dossier fourni enregistrent les étapes, les tokens et les erreurs. Un outil appelé plus de 15 fois dans une même exécution est coupé : c'est un garde-fou, pas un bug.
 
 ## Organisation du code, Git, conventions et journal de bord

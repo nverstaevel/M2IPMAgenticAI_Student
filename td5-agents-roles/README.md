@@ -7,7 +7,7 @@ le corrigé du TD4 (votre agent ReAct), le moteur de scénarios (`scenario` : `O
 
 ## À écrire
 - le bean `planificateur` (`TODO TD5` dans `scenario/AgentsExemples`) : son prompt est votre conception ;
-- deux fichiers `.md` dans `src/main/resources/scenarios` : le duo et le superviseur (le sujet donne leur contenu à lire et à comprendre) ;
+- deux fichiers `.md` dans `scenarios/` (à côté du `pom.xml`, relu sans redémarrer) : le duo et le superviseur (le sujet donne leur contenu à lire et à comprendre) ;
 - une amélioration **mesurée** d'un prompt (étape 4).
 
 Le reste du TD est de l'architecture et de l'analyse : prédictions, graphes, mesures, comparaison au workflow classique.

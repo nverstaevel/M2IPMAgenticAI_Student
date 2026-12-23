@@ -57,13 +57,15 @@ Le jeu de données du squelette est loufoque à dessein : un dragon enrhumé, un
 
 | Étape | Durée | Vous faites | Point de contrôle |
 | --- | --- | --- | --- |
-| 1. Lire le modèle | 25 min | lire `data.sql`, remplir le tableau de conception | tableau de relations rempli, erreur de démarrage expliquée |
+| 1. Lire le modèle | 20 min | lire `data.sql`, remplir le tableau de conception | tableau de relations rempli, erreur de démarrage expliquée |
 | 2. Écrire les relations | 25 min | 3 `TODO TD1` dans `domain` | l'application démarre ; un propriétaire retrouve ses créatures |
 | 3. La règle de gestion | 40 min | 2 `TODO TD1` dans `CliniqueService` | `CliniqueServiceTest` est vert |
-| 4. Lire l'API | 30 min | prédire puis vérifier les codes HTTP | tableau de prédictions : au moins 5 sur 6 justes |
-| 5. Lire les pages | 20 min | relier chaque page à la méthode de service qu'elle appelle | une consultation planifiée depuis le navigateur |
-| 6. Prédire la sécurité | 20 min | matrice rôle × requête | `ApiTest` est vert |
+| 4. Lire l'API | 25 min | prédire puis vérifier les codes HTTP | tableau de prédictions : au moins 5 sur 6 justes |
+| 5. Lire les pages | 15 min | relier chaque page à la méthode de service qu'elle appelle | une consultation planifiée depuis le navigateur |
+| 6. Prédire la sécurité | 15 min | matrice rôle × requête | `ApiTest` est vert |
 | 7. Un test de plus | 20 min | un test de votre choix | `mvn verify` est vert |
+
+Le parcours représente environ 2 h 40 : il reste une marge pour les imprévus de démarrage.
 
 ### Étape 1 — Lire le modèle
 

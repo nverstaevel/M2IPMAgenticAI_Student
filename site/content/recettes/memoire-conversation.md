@@ -11,7 +11,7 @@ notions: memoire-conversation, chatclient-prompt, tokens-contexte
 ## Ingrédients
 - `MessageWindowChatMemory` (fenêtre de N messages) ;
 - `MessageChatMemoryAdvisor` ;
-- un `ChatMemoryRepository` (autoconfiguré : mémoire vive, ou JDBC avec le profil `persistant`).
+- un `ChatMemoryRepository` (autoconfiguré : JDBC ; la base est en mémoire vive, ou dans un fichier avec le profil `persistant`).
 
 ## Squelette
 ```java

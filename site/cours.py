@@ -5,7 +5,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 COURS = ROOT / "cours"
 CMS = {"cm1": ("CM1", 0, 92, "Appeler un modèle, mémoire, outils, confirmation des écritures"),
        "cm2": ("CM2", 92, 127, "Sources externes, contexte, boucle d'agent (ReAct), rôles et graphe en .md"),
-       "cm3": ("CM3", 127, 142, "Le protocole MCP, le jeu de la clinique, architectures et mesure")}
+       "cm3": ("CM3", 127, 143, "Le protocole MCP, le jeu de la clinique, architectures et mesure")}
 
 def deck():
     d = json.loads((COURS / "deck.json").read_text(encoding="utf-8"))

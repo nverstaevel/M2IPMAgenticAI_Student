@@ -146,7 +146,7 @@ def port_adaptateur():
 @fig
 def strategies_contexte():
     b = N(185, 14, "A · Tout dans le prompt", cls="t tb") + N(535, 14, "B · Outil de recherche", cls="t tb")
-    b += B(10, 26, 150, 56, "Question\n+ corpus entier\n(185 Ko)", "warn") + B(220, 30, 100, 44, "Modèle", "acc") + A([(160, 54), (220, 54)])
+    b += B(10, 26, 150, 56, "Question\n+ gros extrait\ndu corpus", "warn") + B(220, 30, 100, 44, "Modèle", "acc") + A([(160, 54), (220, 54)])
     b += N(185, 100, "lent, cher, passage utile noyé\n→ simple, mais ne passe pas à l'échelle", cls="t s")
     b += B(330, 40, 90, 44, "Question") + B(460, 40, 80, 44, "Modèle", "acc") + B(630, 40, 80, 44, "outil\nchercher")
     b += A([(420, 62), (460, 62)]) + A([(540, 52), (630, 52)], "mots-clés", ly=-9) + A([(630, 74), (540, 74)], "3 passages", ly=14)

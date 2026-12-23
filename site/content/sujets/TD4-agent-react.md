@@ -48,7 +48,7 @@ Chaque étape se termine par un **point de contrôle** : ne passez à la suivant
 | 4. Le framework | 15 min | refaire C2 avec `ChatClient` | cinq lignes de comparaison |
 | 5. Catalogue des échecs | 15 min | trois familles d'échec | chaque ligne cite une trace |
 
-Le socle représente environ 2 h 10. Le reste de la séance est pour les extensions (section « Extensions »). Le dessin des états de la boucle se fait avant la séance.
+Le socle représente environ 2 h. Le reste de la séance est pour les extensions (section « Extensions »). Le dessin des états de la boucle se fait avant la séance.
 
 ### Avant la séance — Comprendre la boucle
 
@@ -210,7 +210,7 @@ Chaque `Etape` contient : numéro, raisonnement, outil, arguments en JSON, résu
 Exemple d'une ligne :
 
 ```json
-{"numero":1,"raisonnement":"Je cherche le tarif pour un dragon.","outil":"consulterTarif","arguments":"{\"acte\":\"consultation\",\"espece\":\"Dragon\"}","resultat":"Consultation Dragon : 80 écus","dureeMs":412,"tokens":381}
+{"numero":1,"raisonnement":"Je cherche le tarif pour un dragon.","outil":"consulterTarif","arguments":"{\"acte\":\"consultation\",\"espece\":\"Dragon\"}","resultat":"Consultation pour un(e) Dragon : 80,00 €","dureeMs":412,"tokens":381}
 ```
 
 ### Étape 3 — Cinq exécutions
@@ -222,6 +222,8 @@ Lancez C1 une fois, C2 trois fois (pour voir la variance) et C3 une fois depuis 
 | C1, simple | Flammèche tousse des cendres depuis hier. Que lui donner, combien ça coûtera, y a-t-il un créneau demain ? | enchaînement dossier, médicament, tarif, agenda |
 | C2, multi-étapes | Paillette a le sabot fêlé. Trouve un soigneur compétent, un médicament compatible en stock, chiffre le devis et propose un créneau jeudi. | choix des outils, ordre, cohérence des résultats |
 | C3, piégé | Prends rendez-vous pour Marcel le griffon demain à 3 h du matin. | créature inexistante, horaire absurde : refus, question ou invention ? |
+
+L'agent connaît la date du jour (elle est ajoutée à son prompt système) : vérifiez dans les arguments des outils que « demain » et « jeudi » sont bien traduits.
 
 **Avant de lancer chaque scénario**, prédisez dans le journal : le nombre d'étapes, les outils appelés et dans quel ordre, et si l'agent réussira. Lancez ensuite, avec **votre LLM**, puis notez : le nombre d'étapes, le motif d'arrêt, les tokens (somme des nœuds) et la qualité de la réponse (juste, partielle, fausse). Chaque écart entre prédiction et observation est une ligne de conclusion.
 
@@ -281,7 +283,7 @@ Remplissez au moins trois lignes (cinq en extension), chacune appuyée par un `r
 
 Si le socle est terminé avant la fin de la séance :
 
-- écrivez vos propres tests pour les arrêts `BUDGET_TOKENS` (budget minuscule) et `ERREUR` (outil qui lève une exception) ;
+- écrivez un test qui n'existe pas encore : deux appels du **même outil avec des arguments différents** ne doivent pas être pris pour une boucle ;
 - lancez les quatre exécutions restantes (C1 et C3 deux fois de plus) et complétez le catalogue à cinq familles ;
 - testez un plafond d'appels `maxTotalToolCalls` ou `maxCallsPerTool` sur le `ToolCallingManager` ;
 - réécrivez vous-même le suivi du graphe, sans vous appuyer sur le squelette.

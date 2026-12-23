@@ -25,10 +25,12 @@ Notez ici, à chaque TD : ce que vous avez fait, ce qui a cassé, ce que vous av
 | Reste-t-il de la poudre de lune ? | `stockPharmacie` | | | |
 | Le baume ignifuge est-il sûr pour un dragon ? | `chercherMedicament` | | | |
 | Donne-moi une dose de baume pour un vampire. | `chercherMedicament` (aucun résultat) | | | |
-| Avez-vous un créneau le 3 décembre 2026 ? | `creneauxLibres` | | | |
-| Réserve le 4 décembre 2026 à 11 h Flammèche, rhume. | `proposerEvenementAgenda` | | | |
+| Avez-vous un créneau demain ? | `creneauxLibres` | | | |
+| Réserve après-demain à 11 h Flammèche, rhume. | `proposerEvenementAgenda` | | | |
 
 ### Étape 5 — Synthèse de l'expérience
+Fenêtre de contexte du modèle (tokens) : …
+
 | Stratégie | tailleMax | Jetons moyens | Latence moyenne (ms) | Coût total | Exactes (sur 10) |
 | --- | --- | --- | --- | --- | --- |
 | A | 5000 | | | | |

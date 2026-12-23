@@ -1,11 +1,11 @@
-Ce cours a été conçu avec l'aide d'une IA générative. Cette page dit lequel, pour quoi faire, et ce que cela a consommé.
+Ce cours a été conçu avec l'aide d'une IA générative. Cette page dit laquelle, pour quoi faire, et ce que cela a consommé.
 
 ## Qui a fait quoi
 
-- **Nicolas Verstaevel** (Université Toulouse Capitole, IRIT) : le projet pédagogique, les objectifs, le plan des séances, les choix techniques et pédagogiques, les essais sur machine, la relecture et la validation de tout ce qui est publié.
+- **Nicolas Verstaevel** (Université Toulouse Capitole, IRIT) : le projet pédagogique, les objectifs, le plan des séances, les choix techniques et pédagogiques, les essais sur machine, les arbitrages et la responsabilité de ce qui est publié.
 - **Une IA générative** : la rédaction d'une grande partie des sujets, des notions, des recettes et des slides ; le code Java des squelettes, des corrigés, du jeu `jeu-bestiaire` et de ses tests ; le générateur du site ; les captures d'écran et les schémas.
 
-Les contenus produits par l'IA ont été relus et essayés par l'enseignant, mais ils peuvent contenir des erreurs : si un énoncé, un indice ou un bout de code vous semble faux, **dites-le**, c'est une information utile pour le cours.
+Une partie du contenu produit par l'IA peut encore contenir des erreurs : si un énoncé, un indice ou un bout de code vous semble faux, **dites-le**, c'est une information utile pour le cours.
 
 ## Fournisseur et modèle
 
@@ -13,12 +13,13 @@ Les contenus produits par l'IA ont été relus et essayés par l'enseignant, mai
 |---|---|
 | Fournisseur | **Anthropic** |
 | Modèle (phase de finalisation) | **Claude Sonnet 5.5** (identifiant d'API `claude-sonnet-5-5`) |
+| Modèle (relecture et corrections de décembre 2026) | **Claude Opus 5.6** (identifiant d'API `claude-opus-5-6`) |
 | Mode d'utilisation | application **Claude** (claude.ai), session agentique avec accès à un espace de travail (lecture et écriture de fichiers, exécution de commandes, recherche web), puis envoi du code sur GitHub |
 | Phases antérieures | d'autres modèles de la famille Claude ont pu être utilisés lors des premières phases de conception ; la version exacte n'a pas été relevée |
 
 ## Consommation
 
-Mesure disponible, **partielle** : elle porte sur la dernière phase de travail (depuis la dernière reprise de la conversation), qui comprend notamment la mise au point du jeu, de la page de pilotage, du kill switch, de la troisième architecture, de la page Outils et des cartes du code.
+Mesure disponible, **partielle** : elle porte sur une phase de travail de novembre 2026, qui comprend notamment la mise au point du jeu, de la page de pilotage, du kill switch, de la troisième architecture, de la page Outils et des cartes du code.
 
 | Indicateur | Valeur |
 |---|---:|
@@ -30,11 +31,11 @@ Mesure disponible, **partielle** : elle porte sur la dernière phase de travail 
 
 Pour lire ce tableau :
 
-- Un **token** est un morceau de mot (environ trois quarts d'un mot en français).
+- Un **token** est un morceau de mot (3 à 4 caractères en français).
 - Les tokens **relus depuis le cache** sont le contexte (consignes, fichiers, historique) que le modèle relit à chaque requête : ils sont nombreux, mais comptés à un tarif bien plus bas que les autres.
-- Les tokens **de sortie** sont ce que le modèle a effectivement écrit : environ 107 000 sur cette phase, soit l'équivalent de quelques centaines de pages.
+- Les tokens **de sortie** sont ce que le modèle a effectivement écrit : environ 107 000 sur cette phase.
 - La répartition estimée de l'usage sur cette phase : environ **56 %** pour les instructions de l'assistant relues à chaque tour, **37 %** pour les fichiers et les commandes, **7 %** pour la conversation elle-même.
-- Le **total du cours** est plus élevé que ce relevé : les phases précédentes ne sont pas mesurées. Cette page sera complétée si un relevé complet devient disponible.
+- Le **total du cours** est plus élevé que ce relevé : les phases précédentes et la relecture de décembre ne sont pas mesurées. Cette page sera complétée si un relevé complet devient disponible.
 
 ## Ce que cela veut dire pour vous
 

@@ -12,7 +12,7 @@ Sortir de la clinique. Le Dr Gribouille gagne des outils qui vont chercher de l'
 4. **mesurer** l'effet de la taille du contexte (tokens, latence, coût, exactitude) et choisir entre « tout dans le prompt » et « outil de recherche » ;
 5. **repérer les textes écrits par un tiers** qui entrent dans le contexte du modèle : vous y reviendrez au TD6, quand l'agent lira des notes écrites par des tiers.
 
-**Vous avez réussi si** vos outils (Wikipedia, Excel, médicaments, agenda simulé) passent les tests **et** sont bien choisis et bien utilisés par votre LLM sur la grille de questions, si `mesures.csv` contient 20 lignes (10 questions × 2 stratégies) et si vous pouvez dire, chiffres à l'appui, à partir de quelle taille la stratégie A n'est plus raisonnable.
+**Vous avez réussi si** vos outils (Wikipedia, Excel, médicaments, agenda simulé) passent les tests **et** sont bien choisis et bien utilisés par votre LLM sur la grille de questions, si `mesures.csv` contient 20 lignes (10 questions × 2 stratégies) et si vous pouvez dire, chiffres à l'appui, à partir de quelle taille la stratégie A n'est plus raisonnable avec votre modèle.
 
 Ce TD est surtout un TD de **conception**. La plomberie technique (appels HTTP, lecture du classeur, requête SQL, agenda en mémoire, chronomètre de l'expérience) est **déjà écrite et testée** dans le dossier de départ. Vous décidez ce que le modèle voit et ce qu'il peut faire.
 
@@ -155,7 +155,7 @@ Notez dans le tableau « Essais avec le LLM » de `JOURNAL.md` : l'outil appelé
 
 **Pas à pas.**
 
-1. 🧰 L'agenda est caché derrière `AgendaPort`. `AgendaSimule` (en mémoire) est fourni et choisi par défaut : les tests ne dépendent ni du réseau ni d'un compte. Il démarre avec deux créneaux occupés, le **3 décembre 2026 à 10 h et à 14 h 30**.
+1. 🧰 L'agenda est caché derrière `AgendaPort`. `AgendaSimule` (en mémoire) est fourni et choisi par défaut : les tests ne dépendent ni du réseau ni d'un compte. Il démarre avec deux créneaux occupés : **demain à 10 h et à 14 h 30**.
 2. 🧠 Dans `creneauxLibres` (« À VOUS 4 »), transformez la date, appelez l'agenda, formatez la liste. Une date illisible donne un message, pas une exception.
 3. 🧠 Dans `proposerEvenementAgenda` (« À VOUS 5 »), appelez `propositions.proposer(...)`. **Rien n'est créé dans l'agenda** à ce stade ; la confirmation par un membre du personnel (code fourni, comme au TD2) crée l'événement « Consultation — Flammèche (Dragon) » **sans invité**.
 4. Lancez les tests :
@@ -166,12 +166,12 @@ mvn test -Dtest=OutilsExternesTest
 
 🧠 **Essayez avec votre LLM** (profil `lmstudio`, `groq`, etc., pas `simule`) : les tests passent, mais le modèle choisit-il vos outils ? Posez ces questions au chat, avec `logging.level.org.springframework.ai=DEBUG` pour voir les appels d'outils dans la console :
 
-- « Avez-vous un créneau le 3 décembre 2026 ? » → doit appeler `creneauxLibres`
-- « Réserve le 4 décembre 2026 à 11 h une consultation pour Flammèche, motif rhume. » → doit appeler proposerEvenementAgenda (puis vérifiez que l'agenda n'a PAS été modifié et que la proposition attend confirmation)
+- « Avez-vous un créneau demain ? » → doit appeler `creneauxLibres` avec la bonne date (le prompt système donne la date du jour), sans proposer 10 h ni 14 h 30
+- « Réserve après-demain à 11 h une consultation pour Flammèche, motif rhume. » → doit appeler proposerEvenementAgenda (puis vérifiez que l'agenda n'a PAS été modifié et que la proposition attend confirmation)
 
 ```bash
 curl -u gribouille:gribouille -H 'Content-Type: application/json' \
-  -d '{"conversationId":"td3-t4","message":"Avez-vous un créneau le 3 décembre 2026 ?"}' localhost:8080/api/chat
+  -d '{"conversationId":"td3-t4","message":"Avez-vous un créneau demain ?"}' localhost:8080/api/chat
 ```
 
 Notez dans le tableau « Essais avec le LLM » de `JOURNAL.md` : l'outil appelé, les arguments, et si la réponse est juste. Le modèle doit annoncer une **proposition**, jamais une réservation faite.
@@ -182,12 +182,14 @@ Notez dans le tableau « Essais avec le LLM » de `JOURNAL.md` : l'outil appelé
 
 **Objectif.** Mesurer pourquoi on interroge une source plutôt que de la verser entière dans le prompt.
 
-Le corpus `grand-bestiaire.txt` est trop gros pour être lu en entier avec confort. Chacune des dix questions de `questions-reference.csv` a sa réponse dans un court passage caché quelque part. Deux stratégies sont comparées :
+Le corpus `grand-bestiaire.txt` (181 000 caractères, environ 45 000 tokens) est trop gros pour être lu en entier avec confort. Chacune des dix questions de `questions-reference.csv` a sa réponse dans un court passage caché quelque part. Deux stratégies sont comparées :
 
 | Stratégie | Principe |
 | --- | --- |
-| A. Tout dans le prompt | Le corpus (tronqué à `tailleMax` caractères) est placé dans le prompt. |
+| A. Tout dans le prompt | Un extrait du corpus d'environ `tailleMax` caractères est placé dans le prompt. Il contient **toujours** la réponse, à une position qui change d'une question à l'autre (colonne `position` : début, milieu, fin). |
 | B. Recherche | `chercherDansBestiaire(motsCles)` renvoie au plus 3 passages de 800 caractères. |
+
+Si A se trompe, ce n'est donc jamais parce que la réponse manque dans ce que vous avez envoyé : c'est que le modèle ne l'a pas trouvée, ou qu'il n'a pas tout reçu.
 
 **Pas à pas.**
 
@@ -198,16 +200,18 @@ curl -u gribouille:gribouille -X POST "localhost:8080/api/experience/lancer?tail
 ```
 
 2. Ouvrez `mesures.csv` (à la racine du projet, séparateur `;`). Il contient 20 lignes : 10 questions × 2 stratégies.
-3. Relancez avec `tailleMax=20000`, puis `60000`. **Gardez chaque fichier** (renommez-le `mesures-5000.csv`, etc.).
+3. Relancez avec `tailleMax=20000`. **Gardez chaque fichier** (renommez-le `mesures-5000.csv`, etc.). Lancez aussi `60000` si votre modèle est assez rapide (API, ou bonne carte graphique) ; `200000` envoie le corpus entier.
+
+   **Avec un modèle local, comparez d'abord la taille envoyée et la fenêtre de contexte.** 8 192 tokens font environ 25 000 à 30 000 caractères. Au-delà, Ollama coupe le prompt sans prévenir : relancez l'application avec `OLLAMA_NUM_CTX=24576` pour 60 000 caractères (si la mémoire le permet), ou gardez la petite fenêtre et montrez dans vos chiffres ce que la coupure fait perdre. Notez la fenêtre utilisée à côté de chaque mesure.
 4. 🧠 Pour chaque lancement, calculez par stratégie : jetons moyens, latence moyenne, coût total, nombre de réponses exactes.
 
 ```csv
 question;strategie;position;bruit;jetons_entree;jetons_sortie;latence_ms;cout_estime;exactitude
-Q1;A;-;-;1250;35;6120;0.002710;0
+Q1;A;debut;-;1262;35;6120;0.002734;1
 Q1;B;-;-;460;42;1310;0.001172;1
 ```
 
-**Point de contrôle.** Trois fichiers de 20 lignes. Vous savez répondre, chiffres à l'appui : à partir de quelle taille la stratégie A n'est plus raisonnable, et sur quel critère d'abord (erreur, coût, latence ou exactitude).
+**Point de contrôle.** Au moins deux fichiers de 20 lignes. Vous savez répondre, chiffres à l'appui : à partir de quelle taille la stratégie A n'est plus raisonnable avec votre modèle, et sur quel critère d'abord (erreur, coût, latence ou exactitude). Si l'exactitude de A reste bonne, c'est aussi un résultat : c'est alors le coût et la latence qui tranchent.
 
 ### Étape 6 — Synthèse
 
@@ -216,7 +220,7 @@ Q1;B;-;-;460;42;1310;0.001172;1
 **Pas à pas.**
 
 1. 🧠 Dans `JOURNAL.md`, remplissez le tableau de synthèse (une ligne par stratégie et par `tailleMax` : jetons moyens, latence moyenne, coût, exactitude).
-2. 🧠 Écrivez **cinq lignes de conclusion**, chacune avec un chiffre. Modèle : « À 20 000 caractères, la stratégie A coûte trois fois plus que B pour une exactitude de 6/10 contre 9/10. »
+2. 🧠 Écrivez **cinq lignes de conclusion**, chacune avec un chiffre. Modèle (chiffres fictifs) : « À 20 000 caractères, la stratégie A coûte huit fois plus que B pour une exactitude équivalente (9/10 contre 10/10), et répond quatre fois moins vite. »
 3. 🧠 Revenez au tableau de l'étape 0 : corrigez ce que l'expérience ou le code vous a appris, et complétez la dernière colonne.
 
 **Point de contrôle.** Cinq conclusions chiffrées, un tableau d'étape 0 corrigé. Rendez le dossier et le journal (voir « Livrable »).
@@ -229,7 +233,8 @@ Q1;B;-;-;460;42;1310;0.001172;1
 | `UnsupportedOperationException : À écrire` | un outil n'est pas encore écrit | c'est normal tant que vous n'avez pas fait l'étape : repérez le `TODO TD3` correspondant |
 | Le test échoue sur un texte (« expected … to contain … ») | votre phrase ne contient pas le mot attendu | lisez le test : il dit ce que la réponse doit contenir (« 80,00 », « rupture », « illisible »…) |
 | Exactitude à 0 partout, quelle que soit la stratégie | profil `simule` : le modèle simulé ne lit pas le contexte | relancer avec un vrai modèle (`lmstudio`, `groq`…) |
-| « context length exceeded » en stratégie A | corpus plus grand que la fenêtre du modèle | c'est un résultat : notez la taille qui fait échouer |
+| « context length exceeded » en stratégie A | extrait plus grand que la fenêtre du modèle | c'est un résultat : notez la taille qui fait échouer |
+| La stratégie A se trompe d'un coup sur presque tout, sans erreur (Ollama) | prompt coupé sans prévenir : la fenêtre est plus petite que l'extrait | `ollama ps` affiche la fenêtre ; relever `OLLAMA_NUM_CTX`, ou noter ce seuil comme résultat |
 | Le modèle n'appelle pas l'outil, ou l'appelle avec un argument inventé | description trop vague, ou modèle sans appel d'outils | reformuler la description, ajouter un exemple de valeur dans `@ToolParam` ; vérifier avec les logs `DEBUG` ; essayer un autre modèle |
 
 ## Questions de réflexion
@@ -251,11 +256,10 @@ Q1;B;-;-;460;42;1310;0.001172;1
 Si le socle est terminé avant la fin de la séance :
 
 - faites varier la position du passage utile (début, milieu, fin) et la quantité de texte parasite (aucune, moitié, double) avec la stratégie A (`ExperienceContexte.avecVariation` est fourni) et notez les résultats dans le journal ;
-- implémentez la stratégie C (similarité, magasin vectoriel en mémoire) et comparez-la à B.
+- implémentez la stratégie C (similarité, magasin vectoriel en mémoire, avec un vrai modèle d'embeddings) et comparez-la à B.
 
 ## Pour aller plus loin
 
 - Mettez en cache les pages Wikipedia déjà lues.
-- Faites la stratégie C avec un vrai modèle d'embeddings et comparez-la à B.
 - Ajoutez un outil `comparerTarifs(espece1, espece2)` et observez si le modèle l'utilise à bon escient.
 - **Brancher le vrai Google Agenda** (facultatif, demande un compte Google personnel). `GoogleAgendaAdapter` est fourni. Dans Google Cloud (gratuit), créez un projet, activez l'API Google Calendar, créez un compte de service et générez une clé JSON (le fichier ne va jamais dans Git). Dans Google Agenda, créez un agenda de test vide et partagez-le avec l'adresse du compte de service (`…@….iam.gserviceaccount.com`) avec le droit « Apporter des modifications aux événements ». Puis renseignez `agenda.mode=google`, `agenda.google.calendar-id` (identifiant de l'agenda) et `agenda.google.credentials-file` (chemin de la clé) dans `application-local.yml`. Si Google répond par une erreur d'authentification, vérifiez le partage et l'identifiant ; en cas de doute, revenez à `agenda.mode=simule`.

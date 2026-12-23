@@ -36,7 +36,7 @@ Notez ici, à chaque TD : ce que vous avez fait, ce qui a cassé, ce que vous av
 | Parle-moi de Marcel, le griffon. | | | |
 
 ### Étapes 3, 5 et 6 — Observations
-- Mémoire (oubli après 10 messages, persistance) :
+- Mémoire (oubli : prédit à la question …, observé à la question … ; persistance) :
 - Triage (texte ambigu, texte hors sujet) :
 - Confirmation (deux fois, expirée, créneau pris) :
 

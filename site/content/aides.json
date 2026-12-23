@@ -142,9 +142,9 @@
     "memoire-conversation"
    ],
    "indices": [
-    "La fenêtre est de 10 messages : au-delà, les plus anciens sont oubliés.",
+    "La fenêtre est de 10 messages, soit 5 échanges (question + réponse) : au-delà, les plus anciens sont oubliés.",
     "L'identifiant de conversation est passé à chaque appel par `ChatController`.",
-    "Pas de persistance après redémarrage ? Ajoutez le profil `persistant`."
+    "Pas de persistance après redémarrage ? Ajoutez le profil `persistant` (et `--spring.sql.init.mode=always` au premier lancement, sinon la clinique est vide)."
    ]
   },
   "4": {
@@ -275,7 +275,7 @@
     "proposer-confirmer"
    ],
    "indices": [
-    "`AgendaSimule` est fourni : il démarre avec deux créneaux occupés le 3 décembre 2026 (10 h et 14 h 30) ; testez sur ce jour.",
+    "`AgendaSimule` est fourni : il démarre avec deux créneaux occupés demain (10 h et 14 h 30) ; testez sur ce jour.",
     "`propositions.proposer(...)` enregistre la proposition ; l'outil **n'écrit rien** dans l'agenda.",
     "Attrapez les `RuntimeException` de `proposer` et renvoyez leur message.",
     "L'agenda est choisi par la propriété `agenda.mode` (`simule` par défaut).",
@@ -294,8 +294,8 @@
    "indices": [
     "Tout le code de mesure est fourni : lancez `POST /api/experience/lancer?tailleMax=…` avec un vrai modèle.",
     "Gardez un fichier par `tailleMax` : renommez `mesures.csv` après chaque lancement.",
-    "20 lignes attendues : 10 questions × 2 stratégies.",
-    "Les jetons sont estimés (1 pour 4 caractères) : c'est suffisant pour comparer A et B."
+    "20 lignes attendues : 10 questions × 2 stratégies. L'extrait de la stratégie A contient toujours la réponse.",
+    "Les jetons sont estimés (1 pour 4 caractères) : c'est suffisant pour comparer A et B, mais ils ne disent pas si le serveur a coupé le prompt. Avec Ollama, vérifiez la fenêtre avec `ollama ps`."
    ]
   },
   "6": {

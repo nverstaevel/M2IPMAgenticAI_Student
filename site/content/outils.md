@@ -101,7 +101,7 @@ Ce sont des méthodes Java annotées `@Tool` : le modèle les voit par leur **no
 
 | Classe (TD) | Outils |
 |---|---|
-| `OutilsClinique` (TD2) | `rechercherProprietaires`, `trouverProprietaire`, `creaturesDuProprietaire`, `consultationsDeLaCreature`, `soigneursPourEspece`, `proposerConsultation` (propose seulement : le personnel confirme) |
+| `OutilsClinique` (TD2) | `rechercherProprietaires`, `trouverProprietaire`, `rechercherCreatures`, `creaturesDuProprietaire`, `consultationsDeLaCreature`, `soigneursPourEspece`, `proposerConsultation` (propose seulement : le personnel confirme) |
 | `OutilsExternes` (TD3) | `chercherDansWikipedia`, `consulterTarif` et `stockPharmacie` (fichier Excel), `chercherMedicament` (catalogue), `creneauxLibres` et `proposerEvenementAgenda` (agenda) |
 | `OutilsBestiaire`, `OutilsPharmacie`, `OutilsAgenda` (TD5) | les mêmes, répartis par **rôle** pour que chaque agent n'ait que les outils de son métier |
 | Jeu MCP (TD6) | les 9 outils du tableau ci-dessus, découverts à la connexion |

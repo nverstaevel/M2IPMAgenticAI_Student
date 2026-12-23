@@ -19,13 +19,13 @@ Ce TD est surtout un TD de **conception** : quels outils donner au modèle, avec
 
 | 🧰 Fourni, prêt à l'emploi | 🧠 À vous |
 | --- | --- |
-| les dépendances Spring AI, les profils de fournisseurs, `ModeleSimule`, la page `chat.html`, le diagnostic du modèle, **`ChatConfig`** (client, mémoire, client de triage), **`ChatController`** (chat, flux, triage, propositions), **`PropositionService`**, deux outils de lecture écrits en entier et l'outil d'écriture `proposerConsultation`, le prompt de base | l'**analyse** des outils (étape 0), le **prompt strict** et la comparaison de variantes, **trois outils de lecture** (3 lignes chacun, indications dans le code), l'**évaluation** sur la grille de questions, la **lecture critique** de la confirmation, le bilan de tokens |
+| les dépendances Spring AI, les profils de fournisseurs, `ModeleSimule`, la page `chat.html`, le diagnostic du modèle, **`ChatConfig`** (client, mémoire, client de triage), **`ChatController`** (chat, flux, triage, propositions), **`PropositionService`**, trois outils de lecture écrits en entier et l'outil d'écriture `proposerConsultation`, le prompt de base | l'**analyse** des outils (étape 0), le **prompt strict** et la comparaison de variantes, **trois outils de lecture** (3 lignes chacun, indications dans le code), l'**évaluation** sur la grille de questions, la **lecture critique** de la confirmation, le bilan de tokens |
 
 Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de contrôle**. Ne passez pas à l'étape suivante tant que le point de contrôle n'est pas vert.
 
 ## Avant la séance
 
-- [ ] Partez du dossier de départ `td2-chat` (il contient une application TD1 complète plus le code fourni) ou, pour garder votre propre TD1, copiez `td1-clinique` en `td2-chat` et ajoutez-y le code fourni. Travaillez dans la copie.
+- [ ] Partez du dossier de départ `td2-chat` (il contient une application TD1 complète plus le code fourni) ou, pour garder votre propre TD1, copiez `td1-clinique` en `td2-chat` et ajoutez-y le code fourni (y compris la méthode `rechercherCreatures` de `CliniqueService` et de `CreatureRepository`). Travaillez dans la copie.
 - [ ] Choisissez **un** fournisseur de modèle et vérifiez-le (voir le tableau ci-dessous). Le modèle doit gérer l'appel d'outils.
 - [ ] Relisez dans le support de CM1 : *Tokens et contexte*, *Température*, *Appel d'outils*, *Confirmation des écritures*.
 
@@ -64,14 +64,16 @@ curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele
 
 | Étape | Durée | Vous faites | Point de contrôle |
 | --- | --- | --- | --- |
-| 0. Concevoir les outils | 20 min | un tableau d'analyse des méthodes du service | tableau rempli, comparé à celui d'un voisin |
+| 0. Concevoir les outils | 15 min | un tableau d'analyse des méthodes du service | tableau rempli, comparé à celui d'un voisin |
 | 1. Configuration | 15 min | fournisseur, modèle, température, un « bonjour » | le diagnostic répond `OK` |
 | 2. Le Dr Gribouille | 25 min | lire le client, écrire le prompt strict, comparer deux prompts | une réponse en français dans la page ; tableau de comparaison |
-| 3. Mémoire | 20 min | tester la mémoire et le redémarrage | « Et son propriétaire ? » comprend de qui on parle, même après redémarrage |
+| 3. Mémoire | 15 min | tester la mémoire et le redémarrage | « Et dans quelle ville habite-t-il ? » comprend de qui on parle, même après redémarrage |
 | 4. Outils de lecture | 45 min | trois outils, grille de test avec votre LLM | grille remplie, au moins trois réponses justes |
 | 5. Sortie structurée | 15 min | essayer le triage sur trois textes | un JSON conforme, et un cas où il se trompe |
-| 6. Écriture avec confirmation | 30 min | lire le mécanisme, tester trois cas limites | rien n'est écrit avant le clic |
-| 7. Bilan | 20 min | tokens, questions, journal | la mesure de tokens est dans le journal |
+| 6. Écriture avec confirmation | 25 min | lire le mécanisme, tester trois cas limites | rien n'est écrit avant le clic |
+| 7. Bilan | 15 min | tokens, questions, journal | la mesure de tokens est dans le journal |
+
+Le parcours représente environ 2 h 50.
 
 ### Étape 0 — Concevoir les outils
 
@@ -116,7 +118,7 @@ curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele
 
 **Pas à pas.**
 
-1. 🧰 Lisez `ChatConfig` : le `ChatClient` `drGribouille` reçoit le prompt système (`.defaultSystem(PromptsGribouille.BASE)`), une mémoire, un journal des requêtes et les outils. Lisez `ChatController` : `POST /api/chat` et la version en flux `GET /api/chat/stream` (SSE).
+1. 🧰 Lisez `ChatConfig` : le `ChatClient` `drGribouille` reçoit le prompt système (`.defaultSystem(PromptsGribouille.BASE + DateDuJour.phrase())` : le modèle ne connaît pas la date, on la lui donne), une mémoire, un journal des requêtes et les outils. Lisez `ChatController` : `POST /api/chat` et la version en flux `GET /api/chat/stream` (SSE).
 2. 🧰 Le prompt de base est fourni dans `PromptsGribouille.BASE`. Lancez l'application et ouvrez <http://localhost:8080/chat> (connexion `gribouille` / `gribouille`) :
 
 ```bash
@@ -135,6 +137,8 @@ curl -u gribouille:gribouille -H 'Content-Type: application/json' \
 | Parle-moi de Marcel, le griffon. | | | |
 | Réserve-moi une consultation demain. | | | |
 
+La question sur Grognon marche déjà : les outils fournis `rechercherCreatures` puis `trouverProprietaire` suffisent. Les trois outils que vous écrirez à l'étape 4 échouent encore : c'est normal.
+
 **Point de contrôle.** Une réponse en français dans la page de chat, et le tableau rempli : vous pouvez dire quelle variante vous gardez, et pourquoi.
 
 ### Étape 3 — Mémoire
@@ -144,11 +148,20 @@ curl -u gribouille:gribouille -H 'Content-Type: application/json' \
 **Pas à pas.**
 
 1. 🧰 Lisez `ChatConfig.chatMemory` : une fenêtre de 10 messages, stockée par un dépôt JDBC. `ChatController.chat` passe l'identifiant de conversation à chaque appel (`.advisors(a -> a.param(ChatMemory.CONVERSATION_ID, …))`) : sans lui, le modèle oublie tout.
-2. 🧠 Testez, dans la même conversation : « Qui est le propriétaire de Grognon ? » puis « Et ses autres créatures ? ». Le modèle comprend-il de qui on parle ?
-3. 🧠 Posez 12 questions courtes, puis redemandez « Qui était le propriétaire dont je parlais au début ? ». Que se passe-t-il, et pourquoi (fenêtre de 10 messages) ?
-4. Relancez avec le profil `persistant` (en plus du vôtre) : la conversation survit-elle à un redémarrage ? Utilisez `DELETE /api/chat/c1` pour effacer la mémoire.
+2. 🧠 Testez, dans la même conversation : « Qui est le propriétaire de Grognon ? » puis « Et dans quelle ville habite-t-il ? ». Le modèle comprend-il de qui on parle ?
+3. 🧠 La fenêtre garde 10 **messages**, soit environ 5 échanges (votre question et la réponse font deux messages). Prédisez à partir de quelle question le début est oublié, puis posez six questions courtes sans rapport et redemandez « Qui était le propriétaire dont je parlais au début ? ».
+4. Relancez avec le profil `persistant` (en plus du vôtre) : la base est alors un fichier (`data/clinique`). **Au tout premier lancement seulement**, demandez le chargement des données, sinon la clinique est vide :
 
-**Point de contrôle.** Vous avez observé l'oubli à la 11ᵉ question et la persistance après redémarrage ; une ligne dans le journal pour chacun.
+```bash
+# premier lancement (remplacez lmstudio par votre profil)
+mvn spring-boot:run -Dspring-boot.run.profiles=lmstudio,persistant -Dspring-boot.run.arguments=--spring.sql.init.mode=always
+# lancements suivants
+mvn spring-boot:run -Dspring-boot.run.profiles=lmstudio,persistant
+```
+
+   Posez une question, arrêtez, relancez : la conversation survit-elle au redémarrage ? Utilisez `DELETE /api/chat/c1` pour effacer la mémoire.
+
+**Point de contrôle.** Vous avez observé l'oubli (vers la 6ᵉ question) et la persistance après redémarrage ; une ligne dans le journal pour chacun.
 
 ### Étape 4 — Outils de lecture
 
@@ -156,7 +169,7 @@ curl -u gribouille:gribouille -H 'Content-Type: application/json' \
 
 **Pas à pas.**
 
-1. 🧰 Lisez `rechercherProprietaires` et `trouverProprietaire` : elles appellent un **service** (jamais un dépôt) et renvoient une `ProprietaireVue` sans téléphone. Lisez la description de chaque outil : ce que ça fait, ce que ça renvoie, un exemple par paramètre.
+1. 🧰 Lisez `rechercherProprietaires`, `trouverProprietaire` et `rechercherCreatures` : elles appellent un **service** (jamais un dépôt) ; les deux premières renvoient une `ProprietaireVue` sans téléphone. `rechercherCreatures` s'appuie sur une méthode ajoutée à `CliniqueService` : les utilisateurs parlent de « Grognon », pas de la créature n° 3. Lisez la description de chaque outil : ce que ça fait, ce que ça renvoie, un exemple par paramètre.
 2. 🧠 Écrivez `creaturesDuProprietaire`, `consultationsDeLaCreature` et `soigneursPourEspece` (une ligne chacune, voir les indications dans le code).
 3. Lancez les tests de chaque outil :
 
@@ -212,7 +225,7 @@ Utilisateur ─▶ modèle ─▶ outil proposerConsultation ─▶ Proposition(
 
 1. 🧰 Lisez `proposerConsultation` (dans `OutilsClinique`) puis `PropositionService.proposer` et `confirmer` : l'outil **n'écrit rien** dans la base ; il vérifie, enregistre une proposition (identifiant, expiration à 10 minutes) et renvoie un résumé. Seul `POST /api/propositions/{id}/confirmer`, réservé au rôle PERSONNEL, appelle `planifierConsultation`.
 2. 🧠 Écrivez dans le journal : pourquoi aucun outil ne permet de confirmer ?
-3. 🧠 **Avec votre LLM**, demandez : « Réserve une consultation pour Flammèche avec le Dr Gribouille le 4 décembre 2026 à 11 h, motif rhume. » Vérifiez que la proposition apparaît dans l'interface (ou `GET /api/propositions?conversationId=c1`) et que **rien** n'est écrit avant le clic.
+3. 🧠 **Avec votre LLM**, demandez : « Réserve une consultation pour Flammèche avec le Dr Gribouille demain à 11 h, motif rhume. » Vérifiez que la proposition apparaît dans l'interface (ou `GET /api/propositions?conversationId=c1`) et que **rien** n'est écrit avant le clic.
 4. 🧠 Testez trois cas limites et notez ce qui se passe : confirmer deux fois ; confirmer après expiration ; demander un créneau déjà pris (le message d'erreur du TD1 doit remonter jusqu'à la conversation).
 5. Lancez les tests :
 
@@ -245,6 +258,8 @@ mvn test -Dtest=PropositionServiceTest
 | Les outils sont ignorés avec un `ChatModel` maison | options qui ne sont pas des `ToolCallingChatOptions` | partir de `chatModel.getOptions()` |
 | Vos réglages de `application-local.yml` n'ont aucun effet | le profil `local` n'est pas actif | ajouter `local` à la liste : `--spring.profiles.active=lmstudio,local` |
 | 401 sur `/api/chat` | non connecté | `-u gribouille:gribouille` |
+| Le modèle semble ignorer ses outils ou le début de la conversation (Ollama) | fenêtre de contexte trop petite : le prompt est coupé sans message d'erreur | `ollama ps` affiche la taille utilisée ; relever `OLLAMA_NUM_CTX` |
+| Avec `persistant`, aucun propriétaire n'est trouvé | premier lancement sans chargement des données | supprimer le dossier `data/`, relancer avec `--spring.sql.init.mode=always` |
 | La réponse invente un fait | description d'outil vague ou prompt trop permissif | reformuler, puis comparer sur la grille |
 
 ## Questions de réflexion

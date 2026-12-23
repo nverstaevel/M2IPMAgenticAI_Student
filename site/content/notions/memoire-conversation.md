@@ -12,10 +12,10 @@ Un modèle n'a **aucune mémoire** : c'est l'application qui renvoie l'historiqu
 ## Comprendre
 {{fig:memoire}}
 
-- `MessageWindowChatMemory` garde les **N derniers messages** (fenêtre glissante, 10 au TD2).
+- `MessageWindowChatMemory` garde les **N derniers messages** (fenêtre glissante, 10 au TD2, soit 5 échanges : une question et sa réponse font deux messages).
 - `MessageChatMemoryAdvisor` ajoute cet historique à chaque requête.
-- Le **dépôt** (`ChatMemoryRepository`) décide où c'est stocké : en mémoire (perdu au redémarrage) ou en base (profil `persistant`).
-- L'**identifiant de conversation** est obligatoire : sans lui, toutes les conversations se mélangent.
+- Le **dépôt** (`ChatMemoryRepository`) décide où c'est stocké : ici toujours en base (JDBC). Mais la base H2 des TD est elle-même en mémoire, donc perdue au redémarrage ; le profil `persistant` la place dans un fichier.
+- L'**identifiant de conversation** est obligatoire : sans lui, l'appel est refusé ; avec le même identifiant pour tous, les conversations se mélangent.
 
 ## Dans la clinique
 « Parle-moi de Flammèche. » puis « Et son propriétaire ? » : sans mémoire, le modèle ne sait pas qui est « son ». Avec, l'historique contient la réponse précédente.
@@ -30,4 +30,4 @@ Un modèle n'a **aucune mémoire** : c'est l'application qui renvoie l'historiqu
 
 ## Auto-test
 Q: Après redémarrage, la conversation a disparu. Pourquoi ?
-R: Le dépôt de mémoire est en mémoire vive. Avec le profil `persistant`, il est stocké en base (JDBC).
+R: Elle est bien stockée en base, mais cette base H2 vit en mémoire vive. Avec le profil `persistant`, la base est un fichier et la conversation survit.
