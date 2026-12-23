@@ -18,6 +18,24 @@ import org.springframework.test.context.ActiveProfiles;
 class LiaisonMcpTest {
 
     @Autowired JeuMcp jeu;
+    @Autowired fr.m2ipm.clinique.scenario.ScenarioLoader chargeur;
+    @Autowired fr.m2ipm.clinique.scenario.Orchestrateur orchestrateur;
+    @Autowired @org.springframework.beans.factory.annotation.Qualifier("filtre-regles") fr.m2ipm.clinique.scenario.Agent filtre;
+
+    /** Les graphes du jeu sont valides quand ses outils sont connectés (agents, outils, flèches). */
+    @Test
+    void lesScenariosDuJeuSontValides() {
+        chargeur.charger().stream().filter(d -> d.id().startsWith("jeu-"))
+                .forEach(d -> assertThat(orchestrateur.valider(d)).as(d.id()).isEmpty());
+    }
+
+    /** Le filtre lit les patients, les fiches et la pharmacie du vrai jeu : une ligne inventée ne passe pas. */
+    @Test
+    void leFiltreRetireUnPatientInconnuDuVraiJeu() {
+        var entree = new fr.m2ipm.clinique.scenario.Entree("test", "filtre", "filtre", "", java.util.Map.of(), java.util.List.of(), 1,
+                fr.m2ipm.clinique.scenario.Resultat.texte("P99 : eau-de-glacier"), java.util.List.of(jeu.outils()), null);
+        assertThat(filtre.executer(entree).texte()).contains("aucune ligne sûre", "P99 : patient inconnu");
+    }
 
     @Test
     void lesOutilsDuJeuSontDecouvertsEtAppelables() {
