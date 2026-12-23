@@ -55,6 +55,13 @@ public class CliniqueService {
                 .map(CliniqueService::versDto).toList();
     }
 
+    /** Recherche partielle sur le nom de la créature, insensible à la casse (ajoutée au TD2 pour l'outil du même nom). */
+    public List<CreatureDto> rechercherCreatures(String nom) {
+        String motif = nom == null ? "" : nom.trim();
+        return creatures.findByNomContainingIgnoreCaseOrderByNom(motif).stream()
+                .map(CliniqueService::versDto).toList();
+    }
+
     /** Historique d'une créature, consultation la plus récente d'abord. */
     public List<ConsultationDto> consultationsDeLaCreature(Long creatureId) {
         creature(creatureId);

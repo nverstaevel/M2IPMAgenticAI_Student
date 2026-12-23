@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CopyOnWriteArraySet;
 
-/** Agenda en mémoire pour les tests et le travail hors ligne. Quelques créneaux sont déjà occupés. */
+/** Agenda en mémoire pour les tests et le travail hors ligne. Demain, 10 h et 14 h 30 sont déjà occupés. */
 public class AgendaSimule implements AgendaPort {
 
     public record Evenement(String id, String titre, LocalDateTime debut, int dureeMinutes) {}
@@ -18,8 +18,9 @@ public class AgendaSimule implements AgendaPort {
     private final List<Evenement> crees = new CopyOnWriteArrayList<>();
 
     public AgendaSimule() {
-        occupes.add(LocalDateTime.of(2026, 12, 3, 10, 0));
-        occupes.add(LocalDateTime.of(2026, 12, 3, 14, 30));
+        LocalDate demain = LocalDate.now().plusDays(1);
+        occupes.add(demain.atTime(10, 0));
+        occupes.add(demain.atTime(14, 30));
     }
 
     @Override

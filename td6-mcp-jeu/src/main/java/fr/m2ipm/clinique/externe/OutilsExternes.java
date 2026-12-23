@@ -77,12 +77,12 @@ public class OutilsExternes {
     }
 
     @Tool(description = "Créneaux libres de 30 minutes (9h à 18h) dans l'agenda de la clinique pour un jour donné.")
-    public String creneauxLibres(@ToolParam(description = "Jour au format AAAA-MM-JJ, par exemple 2026-12-03") String jour) {
+    public String creneauxLibres(@ToolParam(description = "Jour au format AAAA-MM-JJ, par exemple 2027-03-12") String jour) {
         LocalDate date;
         try {
             date = LocalDate.parse(jour);
         } catch (DateTimeParseException e) {
-            return "Date illisible : « " + jour + " ». Utilisez le format 2026-12-03.";
+            return "Date illisible : « " + jour + " ». Utilisez le format 2027-03-12.";
         }
         List<LocalTime> libres = agenda.creneauxLibres(date);
         return libres.isEmpty() ? "Aucun créneau libre le " + date + "."
@@ -93,14 +93,14 @@ public class OutilsExternes {
             + "Vérifie que le créneau est libre. Renvoie un résumé ou un message d'erreur.")
     public String proposerEvenementAgenda(
             @ToolParam(description = "Identifiant de la créature") Long creatureId,
-            @ToolParam(description = "Date et heure ISO 8601, par exemple 2026-12-03T14:30:00") String dateHeure,
+            @ToolParam(description = "Date et heure ISO 8601, par exemple 2027-03-12T14:30:00") String dateHeure,
             @ToolParam(description = "Motif de la consultation") String motif,
             ToolContext contexte) {
         LocalDateTime dh;
         try {
             dh = LocalDateTime.parse(dateHeure);
         } catch (DateTimeParseException e) {
-            return "Date illisible : « " + dateHeure + " ». Utilisez le format 2026-12-03T14:30:00.";
+            return "Date illisible : « " + dateHeure + " ». Utilisez le format 2027-03-12T14:30:00.";
         }
         String conversationId = String.valueOf(contexte.getContext().getOrDefault("conversationId", "inconnue"));
         try {

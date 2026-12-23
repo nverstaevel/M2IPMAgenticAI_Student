@@ -28,16 +28,35 @@ class ExperienceContexteTest {
     }
 
     @Test
-    void strategieBRetrouveLesFaitsLa_ouLaStrategieATronqueeEchoue() throws Exception {
+    void lExtraitDeLaStrategieAContientToujoursLaReponseEtCoutePlusCher() throws Exception {
         Path csv = Path.of("target/mesures-test.csv");
-        List<Mesure> mesures = experience.lancer(5000, csv);
-        int exactA = mesures.stream().filter(m -> m.strategie().equals("A")).mapToInt(Mesure::exactitude).sum();
-        int exactB = mesures.stream().filter(m -> m.strategie().equals("B")).mapToInt(Mesure::exactitude).sum();
-        assertThat(exactB).isGreaterThanOrEqualTo(8).isGreaterThan(exactA);
-        long tokensA = mesures.stream().filter(m -> m.strategie().equals("A")).mapToInt(Mesure::jetonsEntree).sum();
-        long tokensB = mesures.stream().filter(m -> m.strategie().equals("B")).mapToInt(Mesure::jetonsEntree).sum();
-        assertThat(tokensB).isLessThan(tokensA);
+        for (int taille : List.of(5000, 60000, 200000)) {
+            List<Mesure> mesures = experience.lancer(taille, csv);
+            assertThat(exactes(mesures, "A")).isEqualTo(10);
+            assertThat(exactes(mesures, "B")).isGreaterThanOrEqualTo(8);
+            assertThat(jetons(mesures, "B")).isLessThan(jetons(mesures, "A"));
+            assertThat(jetons(mesures, "A") / 10).isLessThanOrEqualTo(taille / 4 + 100);
+        }
         assertThat(Files.readAllLines(csv)).hasSize(21).first().asString().startsWith("question;strategie");
+        assertThat(experience.lancer(5000, csv)).filteredOn(m -> m.strategie().equals("A"))
+                .extracting(Mesure::position).contains("debut", "milieu", "fin");
+    }
+
+    /** Un serveur dont la fenêtre est trop petite coupe le prompt sans prévenir : A perd des réponses, B n'en perd pas. */
+    @Test
+    void uneFenetreTropPetiteFaitEchouerLaStrategieA() {
+        int fenetre = 16000;
+        var coupe = new ExperienceContexte(p -> p.length() > fenetre ? p.substring(p.length() - fenetre) : p);
+        List<Mesure> mesures = coupe.lancer(60000, Path.of("target/mesures-coupe.csv"));
+        assertThat(exactes(mesures, "A")).isLessThan(exactes(mesures, "B"));
+    }
+
+    private static int exactes(List<Mesure> l, String strategie) {
+        return l.stream().filter(m -> m.strategie().equals(strategie)).mapToInt(Mesure::exactitude).sum();
+    }
+
+    private static int jetons(List<Mesure> l, String strategie) {
+        return l.stream().filter(m -> m.strategie().equals(strategie)).mapToInt(Mesure::jetonsEntree).sum();
     }
 
     @Test

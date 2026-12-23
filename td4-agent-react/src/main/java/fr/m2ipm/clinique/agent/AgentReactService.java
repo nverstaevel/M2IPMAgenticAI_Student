@@ -1,5 +1,6 @@
 package fr.m2ipm.clinique.agent;
 
+import fr.m2ipm.clinique.ai.DateDuJour;
 import fr.m2ipm.clinique.ai.OutilsClinique;
 import fr.m2ipm.clinique.externe.OutilsExternes;
 import java.util.ArrayList;
@@ -82,7 +83,7 @@ public class AgentReactService {
         suivi.demarrer(runId, "ReAct : " + abreger(demande));
         suivi.noeud(runId, "demande", List.of(), Evenement.UTILISATEUR, "Demande", Evenement.OK, demande, null, null, null);
         ToolCallingChatOptions options = optionsAppel(Map.of("conversationId", runId), null);
-        Prompt prompt = new Prompt(List.<Message>of(new SystemMessage(PROMPT_SYSTEME), new UserMessage(demande)), options);
+        Prompt prompt = new Prompt(List.<Message>of(new SystemMessage(PROMPT_SYSTEME + DateDuJour.phrase()), new UserMessage(demande)), options);
         List<Etape> etapes = new ArrayList<>();
         int tokens = 0;
         String appelPrecedent = null;

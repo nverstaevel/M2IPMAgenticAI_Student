@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import fr.m2ipm.clinique.ai.OutilsClinique;
 import fr.m2ipm.clinique.externe.*;
 import fr.m2ipm.clinique.service.ConflitDeCreneauException;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ToolContext;
@@ -23,6 +23,9 @@ class OutilsExternesTest {
     @Autowired OutilsClinique clinique;
     @Autowired AgendaPort agenda;
     @Autowired PropositionAgendaService propositions;
+
+    /** L'agenda simulé a deux créneaux occupés demain : 10 h et 14 h 30. */
+    private static final LocalDate DEMAIN = LocalDate.now().plusDays(1);
 
     private static ToolContext contexte() {
         return new ToolContext(Map.of("conversationId", "test-agenda"));
@@ -64,7 +67,7 @@ class OutilsExternesTest {
 
     @Test
     void creneauxLibresExcluentLesCreneauxOccupes() {
-        String libres = outils.creneauxLibres("2026-12-03");
+        String libres = outils.creneauxLibres(DEMAIN.toString());
         assertThat(libres).contains("09:00").doesNotContain("10:00").doesNotContain("14:30");
         assertThat(outils.creneauxLibres("pas-une-date")).contains("illisible");
     }
@@ -73,12 +76,12 @@ class OutilsExternesTest {
     void proposerEvenementAgendaNEcritRienAvantConfirmation() {
         AgendaSimule simule = (AgendaSimule) agenda;
         int avant = simule.evenementsCrees().size();
-        String reponse = outils.proposerEvenementAgenda(flammecheId(), "2026-12-04T11:00:00", "Rhume", contexte());
+        String reponse = outils.proposerEvenementAgenda(flammecheId(), DEMAIN.plusDays(1) + "T11:00:00", "Rhume", contexte());
         assertThat(reponse).contains("pas encore créée").contains("Consultation — Flammèche (Dragon)");
         assertThat(simule.evenementsCrees()).hasSize(avant);
 
         var proposition = propositions.enAttente("test-agenda").stream()
-                .filter(p -> p.dateHeure().equals(LocalDateTime.of(2026, 12, 4, 11, 0))).findFirst().orElseThrow();
+                .filter(p -> p.dateHeure().equals(DEMAIN.plusDays(1).atTime(11, 0))).findFirst().orElseThrow();
         String id = propositions.confirmer(proposition.id());
         assertThat(simule.evenementsCrees()).hasSize(avant + 1);
         assertThat(simule.evenementsCrees().get(avant).titre()).isEqualTo("Consultation — Flammèche (Dragon)");
@@ -88,9 +91,9 @@ class OutilsExternesTest {
 
     @Test
     void proposerSurUnCreneauOccupeEstRefuse() {
-        assertThat(outils.proposerEvenementAgenda(flammecheId(), "2026-12-03T10:00:00", "Rhume", contexte()))
+        assertThat(outils.proposerEvenementAgenda(flammecheId(), DEMAIN + "T10:00:00", "Rhume", contexte()))
                 .contains("Impossible").contains("pas libre");
-        assertThatThrownBy(() -> propositions.proposer("c", flammecheId(), LocalDateTime.of(2026, 12, 3, 10, 0), "x"))
+        assertThatThrownBy(() -> propositions.proposer("c", flammecheId(), DEMAIN.atTime(10, 0), "x"))
                 .isInstanceOf(ConflitDeCreneauException.class);
     }
 }

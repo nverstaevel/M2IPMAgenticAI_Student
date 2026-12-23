@@ -32,7 +32,7 @@ public class ChatConfig {
     ChatClient drGribouille(ChatClient.Builder builder, ChatMemory memoire, OutilsClinique outils,
                          fr.m2ipm.clinique.externe.OutilsExternes externes) {
         return builder
-                .defaultSystem(PromptsGribouille.BASE)
+                .defaultSystem(PromptsGribouille.BASE + DateDuJour.phrase()) // la date est lue au démarrage
                 .defaultAdvisors(
                         MessageChatMemoryAdvisor.builder(memoire).build(),
                         new SimpleLoggerAdvisor())

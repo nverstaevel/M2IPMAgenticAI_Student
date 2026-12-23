@@ -6,4 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface CreatureRepository extends JpaRepository<Creature, Long> {
     List<Creature> findByProprietaireIdOrderByNom(Long proprietaireId);
+
+    List<Creature> findByNomContainingIgnoreCaseOrderByNom(String nom);
 }

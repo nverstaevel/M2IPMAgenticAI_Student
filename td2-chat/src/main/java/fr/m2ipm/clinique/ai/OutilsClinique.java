@@ -11,7 +11,7 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 
 /**
- * Outils exposés au modèle : cinq lectures et une proposition d'écriture.
+ * Outils exposés au modèle : six lectures et une proposition d'écriture.
  * Deux outils sont écrits en entier (rechercherProprietaires, trouverProprietaire) : ils sont votre modèle ;
  * la proposition d'écriture aussi (proposerConsultation, avec PropositionService) : lisez-la attentivement.
  * Vous écrivez les trois autres lectures. La description (@Tool) est ce que le modèle lit pour choisir : relisez-les.
@@ -42,6 +42,13 @@ public class OutilsClinique {
         return vue(service.trouverProprietaire(id));
     }
 
+    @Tool(description = "Cherche une créature par son nom (ou une partie de son nom). Renvoie id, nom, date de naissance, espèce "
+            + "et l'identifiant de son propriétaire. À utiliser d'abord quand la question cite une créature.")
+    public List<CreatureDto> rechercherCreatures(
+            @ToolParam(description = "Nom de la créature ou partie du nom, par exemple Grognon") String nom) {
+        return service.rechercherCreatures(nom);
+    }
+
     @Tool(description = "Liste les créatures d'un propriétaire : id, nom, date de naissance, espèce.")
     public List<CreatureDto> creaturesDuProprietaire(
             @ToolParam(description = "Identifiant du propriétaire") Long proprietaireId) {
@@ -70,14 +77,14 @@ public class OutilsClinique {
     public String proposerConsultation(
             @ToolParam(description = "Identifiant de la créature") Long creatureId,
             @ToolParam(description = "Identifiant du soigneur") Long soigneurId,
-            @ToolParam(description = "Date et heure au format ISO 8601, par exemple 2026-12-03T14:30:00") String dateHeure,
+            @ToolParam(description = "Date et heure au format ISO 8601, par exemple 2027-03-12T14:30:00") String dateHeure,
             @ToolParam(description = "Motif de la consultation") String motif,
             ToolContext contexte) {
         LocalDateTime dh;
         try {
             dh = LocalDateTime.parse(dateHeure);
         } catch (DateTimeParseException e) {
-            return "Date illisible : « " + dateHeure + " ». Utilisez le format 2026-12-03T14:30:00.";
+            return "Date illisible : « " + dateHeure + " ». Utilisez le format 2027-03-12T14:30:00.";
         }
         String conversationId = String.valueOf(contexte.getContext().getOrDefault("conversationId", "inconnue"));
         PropositionConsultation p = propositions.proposer(conversationId, creatureId, soigneurId, dh, motif);

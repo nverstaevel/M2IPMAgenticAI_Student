@@ -31,7 +31,7 @@ public class ChatConfig {
     @org.springframework.context.annotation.Primary
     ChatClient drGribouille(ChatClient.Builder builder, ChatMemory memoire, OutilsClinique outils) {
         return builder
-                .defaultSystem(PromptsGribouille.BASE)   // pour comparer les variantes du prompt : remplacez BASE par STRICTE, relancez
+                .defaultSystem(PromptsGribouille.BASE + DateDuJour.phrase()) // la date est lue au démarrage   // pour comparer les variantes du prompt : remplacez BASE par STRICTE, relancez
                 .defaultAdvisors(
                         MessageChatMemoryAdvisor.builder(memoire).build(),
                         new SimpleLoggerAdvisor())

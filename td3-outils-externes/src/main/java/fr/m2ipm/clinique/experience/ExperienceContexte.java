@@ -13,7 +13,7 @@ import org.springframework.core.io.ClassPathResource;
 /**
  * Expérience « contexte » : comment donner au modèle la bonne information dans un grand corpus ?
  * <ul>
- *   <li>Stratégie A : tout le texte dans le prompt (tronqué à {@code tailleMax} caractères) ;</li>
+ *   <li>Stratégie A : un gros extrait du corpus ({@code tailleMax} caractères, passage utile compris) dans le prompt ;</li>
  *   <li>Stratégie B : un outil de recherche renvoie au plus 3 passages de 800 caractères ;</li>
  *   <li>variations : position du passage utile (début, milieu, fin) et bruit (aucun, moitié, double).</li>
  * </ul>
@@ -48,11 +48,29 @@ public class ExperienceContexte {
         return questions;
     }
 
-    /** Stratégie A : le corpus complet, tronqué, est collé dans le prompt. */
-    public Mesure strategieA(Question q, int tailleMax) {
-        String contexte = String.join("\n\n", paragraphes);
-        if (contexte.length() > tailleMax) contexte = contexte.substring(0, tailleMax);
-        return mesurer(q, "A", "-", "-", prompt(contexte, q));
+    /**
+     * Stratégie A : un gros extrait du corpus, d'environ {@code taille} caractères, est collé dans le prompt. L'extrait contient
+     * TOUJOURS le passage utile, à une position qui change d'une question à l'autre (Q1 au début, Q10 à la fin) : on mesure donc
+     * l'effet de la taille du contexte, pas celui d'une réponse coupée. À partir de la taille du corpus, tout y est.
+     */
+    public Mesure strategieA(Question q, int taille) {
+        String utile = passageUtile(q);
+        List<String> contexte = new ArrayList<>();
+        int longueur = utile.length();
+        for (String p : paragraphes) {
+            if (p.equals(utile)) continue;
+            if (longueur + p.length() + 2 > taille) break;
+            contexte.add(p);
+            longueur += p.length() + 2;
+        }
+        double fraction = questions.size() < 2 ? 0 : (double) questions.indexOf(q) / (questions.size() - 1);
+        contexte.add((int) Math.round(fraction * contexte.size()), utile);
+        String position = fraction < 1 / 3.0 ? "debut" : fraction <= 2 / 3.0 ? "milieu" : "fin";
+        return mesurer(q, "A", position, "-", prompt(String.join("\n\n", contexte), q));
+    }
+
+    private String passageUtile(Question q) {
+        return paragraphes.stream().filter(p -> contient(p, q.attendu())).findFirst().orElseThrow();
     }
 
     /** Stratégie B : seuls les passages retrouvés par {@link #chercherDansBestiaire} sont fournis. */
@@ -65,7 +83,7 @@ public class ExperienceContexte {
      * dont la taille dépend du bruit (« aucun » = 10 paragraphes, « moitie » = 15, « double » = 30 autour du passage).
      */
     public Mesure avecVariation(Question q, String position, String bruit) {
-        String utile = paragraphes.stream().filter(p -> contient(p, q.attendu())).findFirst().orElseThrow();
+        String utile = passageUtile(q);
         List<String> remplissage = paragraphes.stream().filter(p -> !p.equals(utile)).toList();
         int n = switch (bruit) { case "aucun" -> 10; case "moitie" -> 15; case "double" -> 30; default -> throw new IllegalArgumentException(bruit); };
         List<String> contexte = new ArrayList<>(remplissage.subList(0, Math.min(n, remplissage.size())));
@@ -86,7 +104,7 @@ public class ExperienceContexte {
                 .toList();
     }
 
-    /** Exécute les 10 questions avec A (contexte tronqué) et B, et écrit le CSV. */
+    /** Exécute les 10 questions avec A (extrait de {@code tailleMaxA} caractères) et B, et écrit le CSV. */
     public List<Mesure> lancer(int tailleMaxA, Path sortie) {
         List<Mesure> mesures = new ArrayList<>();
         for (Question q : questions) {

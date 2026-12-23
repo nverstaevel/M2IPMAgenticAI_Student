@@ -43,10 +43,10 @@ public class SuperviseurAgent {
     @Autowired
     public SuperviseurAgent(ChatClient.Builder builder, OutilsClinique dossier, OutilsPharmacie pharmacie,
                             OutilsAgenda agenda, TraceStore traces, SuiviExecution suivi) {
-        this(builder.clone().defaultSystem(SYSTEME_SUPERVISEUR).defaultAdvisors(ComptageJetons.advisor()).build(),
+        this(builder.clone().defaultSystem(SYSTEME_SUPERVISEUR + fr.m2ipm.clinique.ai.DateDuJour.phrase()).defaultAdvisors(ComptageJetons.advisor()).build(),
                 Map.of(Plan.Travailleur.DOSSIER, builder.clone().defaultSystem("Tu es DossierWorker : tu réponds avec tes outils, sans rien inventer.").defaultToolCallbacks(SuiviOutils.envelopper(ToolCallbacks.from(dossier))).defaultAdvisors(ComptageJetons.advisor()).build(),
                         Plan.Travailleur.PHARMACIE, builder.clone().defaultSystem("Tu es PharmacieWorker : tu réponds avec tes outils, sans rien inventer.").defaultToolCallbacks(SuiviOutils.envelopper(ToolCallbacks.from(pharmacie))).defaultAdvisors(ComptageJetons.advisor()).build(),
-                        Plan.Travailleur.AGENDA, builder.clone().defaultSystem("Tu es AgendaWorker : tu réponds avec tes outils ; tu ne fais que PROPOSER un événement.").defaultToolCallbacks(SuiviOutils.envelopper(ToolCallbacks.from(agenda))).defaultAdvisors(ComptageJetons.advisor()).build()),
+                        Plan.Travailleur.AGENDA, builder.clone().defaultSystem("Tu es AgendaWorker : tu réponds avec tes outils ; tu ne fais que PROPOSER un événement." + fr.m2ipm.clinique.ai.DateDuJour.phrase()).defaultToolCallbacks(SuiviOutils.envelopper(ToolCallbacks.from(agenda))).defaultAdvisors(ComptageJetons.advisor()).build()),
                 traces, suivi);
     }
 

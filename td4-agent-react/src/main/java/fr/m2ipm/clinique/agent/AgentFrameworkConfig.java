@@ -12,6 +12,6 @@ public class AgentFrameworkConfig {
 
     @Bean
     ChatClient agentFrameworkClient(ChatClient.Builder builder, OutilsClinique clinique, OutilsExternes externes) {
-        return builder.defaultSystem(AgentReactService.PROMPT_SYSTEME).defaultTools(clinique, externes).build();
+        return builder.defaultSystem(AgentReactService.PROMPT_SYSTEME + fr.m2ipm.clinique.ai.DateDuJour.phrase()).defaultTools(clinique, externes).build();
     }
 }

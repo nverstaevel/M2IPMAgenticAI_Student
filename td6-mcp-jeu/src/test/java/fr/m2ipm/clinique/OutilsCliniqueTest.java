@@ -40,6 +40,14 @@ class OutilsCliniqueTest {
     }
 
     @Test
+    void rechercherCreaturesDonneLeProprietaire() {
+        var grognon = outils.rechercherCreatures("grognon");
+        assertThat(grognon).extracting(c -> c.nom()).containsExactly("Grognon");
+        assertThat(outils.trouverProprietaire(grognon.get(0).proprietaireId()).nom()).isEqualTo("Fumerolle");
+        assertThat(outils.rechercherCreatures("Marcel")).isEmpty();
+    }
+
+    @Test
     void creaturesDuProprietaire() {
         Long id = outils.rechercherProprietaires("clairdelune").get(0).id();
         assertThat(outils.creaturesDuProprietaire(id)).extracting(c -> c.nom())

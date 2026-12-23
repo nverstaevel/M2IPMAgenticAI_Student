@@ -30,7 +30,7 @@ public class ExperienceController {
         this.modele = modele;
     }
 
-    /** @param tailleMax nombre de caractères du corpus collés dans le prompt par la stratégie A */
+    /** @param tailleMax taille (en caractères) de l'extrait du corpus collé dans le prompt par la stratégie A ; il contient toujours la réponse */
     @PostMapping("/lancer")
     public Map<String, Object> lancer(@RequestParam(defaultValue = "20000") int tailleMax) {
         ChatModel m = modele.getIfAvailable();

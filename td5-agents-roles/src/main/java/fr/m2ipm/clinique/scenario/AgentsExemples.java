@@ -4,6 +4,7 @@ import fr.m2ipm.clinique.agent.AgentReactService;
 import fr.m2ipm.clinique.agent.ComptageJetons;
 import fr.m2ipm.clinique.agent.MotifArret;
 import fr.m2ipm.clinique.agent.SuiviOutils;
+import fr.m2ipm.clinique.ai.DateDuJour;
 import fr.m2ipm.clinique.roles.*;
 import java.util.Map;
 import org.springframework.ai.chat.client.ChatClient;
@@ -89,7 +90,8 @@ public class AgentsExemples {
         ChatClient client = builder.clone().defaultAdvisors(ComptageJetons.advisor()).build();
         return e -> Resultat.texte(client.prompt()
                 .system("Tu es le travailleur « " + e.noeud() + " » de la clinique. Tu réponds avec tes outils, sans rien inventer ; "
-                        + "si tu n'as pas l'outil qu'il faut, dis-le. Tu ne fais que PROPOSER une consultation ou un événement.")
+                        + "si tu n'as pas l'outil qu'il faut, dis-le. Tu ne fais que PROPOSER une consultation ou un événement."
+                        + DateDuJour.phrase())
                 .user(e.texte())
                 .toolCallbacks(e.outilsAutorises())
                 .toolContext(Map.of("conversationId", e.runId(), "roles", "ROLE_PERSONNEL"))

@@ -51,8 +51,8 @@ class JeuTest {
     void lesPointsDActionLimitentLaJournee() {
         Jeu j = new Jeu(5, 5, 3);
         var p = j.patients().get(0);
-        for (int i = 0; i < Jeu.POINTS_PAR_JOUR; i++) { assertThat(j.soigner(p.id(), "tisane-de-sauge").ok()).isTrue(); }
-        assertThat(j.soigner(p.id(), "tisane-de-sauge").ok()).isFalse();
+        for (int i = 0; i < Jeu.POINTS_PAR_JOUR; i++) { assertThat(j.examiner(p.id()).ok()).isTrue(); }
+        assertThat(j.examiner(p.id()).ok()).isFalse();
         j.finDeJournee();
         assertThat(j.etat().pointsAction()).isEqualTo(Jeu.POINTS_PAR_JOUR);
     }
@@ -114,8 +114,9 @@ class JeuTest {
         var p = j.patients().get(0);
         String r = remede(j, p);
         j.soigner(p.id(), r);
-        assertThat(j.carnet()).hasSize(1);
-        var o = j.carnet().get(0);
+        // L'examen (fait par remede) et le soin : deux lignes.
+        assertThat(j.carnet()).extracting(Jeu.Observation::effet).containsExactly("EXAMEN", "GUERISON");
+        var o = j.carnet().get(1);
         assertThat(o.espece()).isEqualTo(p.espece());
         assertThat(o.medicament()).isEqualTo(r);
         assertThat(o.effet()).isEqualTo("GUERISON");

@@ -98,20 +98,20 @@ public class OutilsExternes {
 
     // ---------------------------------------------------------------------------------------------
     // À VOUS 4 — creneauxLibres
-    //   1. transformer le texte « 2026-12-03 » en LocalDate (LocalDate.parse) ; si le format est faux,
-    //      répondre « Date illisible… Utilisez le format 2026-12-03. » (attraper DateTimeParseException) ;
+    //   1. transformer le texte « 2027-03-12 » en LocalDate (LocalDate.parse) ; si le format est faux,
+    //      répondre « Date illisible… Utilisez le format 2027-03-12. » (attraper DateTimeParseException) ;
     //   2. agenda.creneauxLibres(date) renvoie une List<LocalTime> ;
     //   3. liste vide : « Aucun créneau libre le … » ; sinon : « Créneaux libres le … : [09:00, 09:30, …] ».
     // ---------------------------------------------------------------------------------------------
     @Tool(description = "Créneaux libres de 30 minutes (9h à 18h) dans l'agenda de la clinique pour un jour donné.")
-    public String creneauxLibres(@ToolParam(description = "Jour au format AAAA-MM-JJ, par exemple 2026-12-03") String jour) {
+    public String creneauxLibres(@ToolParam(description = "Jour au format AAAA-MM-JJ, par exemple 2027-03-12") String jour) {
         // TODO TD3 : à écrire
         throw new UnsupportedOperationException("À écrire : creneauxLibres");
     }
 
     // ---------------------------------------------------------------------------------------------
     // À VOUS 5 — proposerEvenementAgenda  (proposer, jamais écrire : recette « Proposer, confirmer »)
-    //   1. LocalDateTime.parse(dateHeure) ; format faux → message « Date illisible… 2026-12-03T14:30:00 » ;
+    //   1. LocalDateTime.parse(dateHeure) ; format faux → message « Date illisible… 2027-03-12T14:30:00 » ;
     //   2. l'identifiant de conversation est dans le contexte :
     //        String conversationId = String.valueOf(contexte.getContext().getOrDefault("conversationId", "inconnue"));
     //   3. propositions.proposer(conversationId, creatureId, dh, motif) enregistre la proposition (rien n'est créé
@@ -124,7 +124,7 @@ public class OutilsExternes {
             + "Vérifie que le créneau est libre. Renvoie un résumé ou un message d'erreur.")
     public String proposerEvenementAgenda(
             @ToolParam(description = "Identifiant de la créature") Long creatureId,
-            @ToolParam(description = "Date et heure ISO 8601, par exemple 2026-12-03T14:30:00") String dateHeure,
+            @ToolParam(description = "Date et heure ISO 8601, par exemple 2027-03-12T14:30:00") String dateHeure,
             @ToolParam(description = "Motif de la consultation") String motif,
             ToolContext contexte) {
         // TODO TD3 : à écrire

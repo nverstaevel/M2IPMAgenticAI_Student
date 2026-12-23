@@ -26,13 +26,13 @@ class LiaisonMcpTest {
                 "examiner_patient", "soigner", "commander", "fin_de_journee");
         JeuMcp.Etat etat = jeu.etat();
         assertThat(etat.jour()).isEqualTo(1);
-        assertThat(etat.pointsAction()).isEqualTo(5);
+        assertThat(etat.pointsAction()).isEqualTo(8);
         assertThat(etat.terminee()).isFalse();
         // Une action : examiner un patient coûte un point d'action et 5 de trésorerie.
         String patients = jeu.appeler("lister_patients", "{}");
         assertThat(patients).contains("P01");
         jeu.appeler("examiner_patient", "{\"idPatient\":\"P01\"}");
-        assertThat(jeu.etat().pointsAction()).isEqualTo(4);
+        assertThat(jeu.etat().pointsAction()).isEqualTo(7);
         assertThat(jeu.appeler("fin_de_journee", "{}")).contains("Jour 2");
     }
 }

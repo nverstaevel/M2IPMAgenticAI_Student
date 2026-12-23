@@ -21,7 +21,7 @@ public class OutilsAgenda {
 
     @Tool(description = "PROPOSE un événement d'agenda pour une consultation, sans le créer : le personnel confirme.")
     public String proposerEvenementAgenda(@ToolParam(description = "Identifiant de la créature") Long creatureId,
-                                          @ToolParam(description = "Date et heure ISO 8601, ex. 2026-12-03T14:30:00") String dateHeure,
+                                          @ToolParam(description = "Date et heure ISO 8601, ex. 2027-03-12T14:30:00") String dateHeure,
                                           @ToolParam(description = "Motif") String motif,
                                           ToolContext contexte) {
         return externes.proposerEvenementAgenda(creatureId, dateHeure, motif, contexte);
