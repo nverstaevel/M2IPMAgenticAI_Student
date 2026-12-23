@@ -126,6 +126,9 @@
   "cm3-arret",
   "seq-react",
   "cm3-trace",
+  "trace-faits",
+  "trace-causes",
+  "trace-remedes",
   "cm3-boucle",
   "arch-td4",
   "cm3-duo",
@@ -154,8 +157,15 @@
   "cm3-confiance",
   "cm3-eval",
   "cm3-limites",
+  "spec-fiche",
+  "spec-exemple",
+  "spec-criteres",
   "td6-guide",
   "arch-evolution",
+  "sma-composants",
+  "sma-nouveau",
+  "sma-autonomie",
+  "sma-critique",
   "fin"
  ],
  "sections": {
@@ -198,6 +208,10 @@
   "s3": {
    "description": "CM3 : le jeu de la clinique en MCP, architectures pour jouer et mesure (TD6)",
    "start": "cm3"
+  },
+  "s4": {
+   "description": "Agents LLM et systèmes multi-agents : autonomie, contrôle, esprit critique",
+   "start": "sma-composants"
   }
  },
  "faces": {

@@ -3,9 +3,13 @@ import html, json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 COURS = ROOT / "cours"
-CMS = {"cm1": ("CM1", 0, 92, "Appeler un modèle, mémoire, outils, confirmation des écritures"),
-       "cm2": ("CM2", 92, 127, "Sources externes, contexte, boucle d'agent (ReAct), rôles et graphe en .md"),
-       "cm3": ("CM3", 127, 143, "Le protocole MCP, le jeu de la clinique, architectures et mesure")}
+# Bornes lues dans deck.json : une slide ajoutée est publiée sans rien changer ici.
+_ORDRE = json.loads((COURS / "deck.json").read_text(encoding="utf-8"))["order"]
+def _debut(slide): return _ORDRE.index(slide)
+
+CMS = {"cm1": ("CM1", 0, _debut("cm2"), "Appeler un modèle, mémoire, outils, confirmation des écritures"),
+       "cm2": ("CM2", _debut("cm2"), _debut("cm3"), "Sources externes, contexte, boucle d'agent (ReAct), rôles et graphe en .md"),
+       "cm3": ("CM3", _debut("cm3"), len(_ORDRE), "Le protocole MCP, le jeu de la clinique, architectures et mesure")}
 
 def deck():
     d = json.loads((COURS / "deck.json").read_text(encoding="utf-8"))
