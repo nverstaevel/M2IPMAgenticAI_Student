@@ -97,6 +97,25 @@ def css_shadow():
             "section::after{content:var(--pg,'')}")
     return "\n".join(out) + "\n" + base + "\n"
 
+SITE_URL = "https://nverstaevel.github.io/M2IPMAgenticAI_Student/"
+_CONTENU = ROOT / "site" / "content"
+_LIENS = json.loads((_CONTENU / "liens_cours.json").read_text(encoding="utf-8"))
+
+def _titre_fiche(genre, ident):
+    f = _CONTENU / genre / f"{ident}.md"
+    if not f.exists(): raise SystemExit(f"liens_cours.json : fiche introuvable {genre}/{ident}")
+    return re.search(r"^title:\s*(.+)$", f.read_text(encoding="utf-8"), flags=re.M).group(1).strip()
+
+def liens(slide):
+    """Bandeau « Sur le site » en bas de la slide : notions et recettes liées (site/content/liens_cours.json)."""
+    l = _LIENS.get(slide)
+    if not l: return ""
+    def groupe(nom, genre):
+        # Titre court : ce qui précède la parenthèse ou les deux-points, pour tenir sur une ligne.
+        ids = l.get(genre, [])
+        return (f"{nom}{'s' if len(ids) > 1 else ''} : " + " ".join(f'<a href="{SITE_URL}{genre}/{i}.html" target="_blank" rel="noopener">{html.escape(re.split(r" : | [(]", _titre_fiche(genre, i))[0])}</a>' for i in ids)) if ids else ""
+    return '<p class="liens">' + " ".join(x for x in (groupe("Notion", "notions"), groupe("Recette", "recettes")) if x) + "</p>"
+
 def slides(cm):
     nom, a, b, _ = CMS[cm]
     order, sections = deck()
@@ -105,7 +124,7 @@ def slides(cm):
     for i in range(a, b):
         f = COURS / "slides" / f"{order[i]}.html"
         if not f.exists(): continue
-        res.append({"i": i, "id": order[i], "html": convertir(f.read_text(encoding="utf-8")), "debut": debuts.get(i)})
+        res.append({"i": i, "id": order[i], "html": convertir(f.read_text(encoding="utf-8")).replace("</section>", liens(order[i]) + "</section>"), "debut": debuts.get(i)})
     for s in res: s["titre"] = titre(s["html"]); s["eyebrow"] = eyebrow(s["html"])
     return res
 

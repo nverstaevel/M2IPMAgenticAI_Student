@@ -1,0 +1,5 @@
+<section id="code-md" class="">
+<p class="eyebrow b">OUTIL · DANS LES FICHIERS DU TD5</p>
+<h2>Le duo vétérinaire / gardien, en entier</h2><div class="cols"><div class="col" style="flex:1"><p class="code s" data-src="td5-agents-roles/src/main/resources/scenarios/duo-veterinaire-gardien.md" data-f="td5-agents-roles · scenarios/duo-veterinaire-gardien.md">## Agents<br>- veterinaire : outils dossier, pharmacie<br>- gardien : outils bestiaire<br><br>## Graphe<br>entrée -&gt; veterinaire -&gt; gardien<br>gardien -&gt; veterinaire : REJETE (max 2)<br>gardien -&gt; humain : APPROUVE, DOUTE, REJETE<br>humain -&gt; fin</p></div><div class="col" style="flex:1"><p class="lab">À faire deviner</p><ul class="s"><li>Combien de tours au plus ? <b>Trois</b> : le premier et deux reprises</li><li>Que se passe-t-il après le troisième rejet ? L’humain décide</li><li>Que change <b>(max 1)</b> ? Et si on retire REJETE de la flèche vers l’humain ?</li><li>Pourquoi le gardien n’a-t-il pas l’outil <b>pharmacie</b> ?</li></ul></div></div>
+<p class="foot">Fichier à placer dans scenarios/, à côté du pom.xml : il est relu sans redémarrer.</p>
+</section>
