@@ -15,14 +15,18 @@
  "cover": "cover",
  "order": [
   "cover",
+  "ue-pourquoi",
+  "ue-vous",
+  "clinique",
+  "parcours",
+  "ue-pratique",
+  "autonomie",
+  "cm1-matrice",
+  "cm1",
+  "cm1-obj",
   "ouv-question",
   "ouv-agent",
   "ouv-lignee",
-  "parcours",
-  "autonomie",
-  "cm1",
-  "cm1-obj",
-  "cm1-matrice",
   "sb",
   "sb-archi",
   "sb-demarrage",
@@ -193,11 +197,11 @@
  ],
  "sections": {
   "s0": {
-   "description": "CM1 · Partie 1 : qu’est-ce qu’un agent ?",
+   "description": "Présentation de l’UE et de la clinique",
    "start": "cover"
   },
   "s1": {
-   "description": "CM1 · Partie 1 : objectifs",
+   "description": "CM1 · Partie 1 : qu’est-ce qu’un agent ?",
    "start": "cm1"
   },
   "s1sb": {
