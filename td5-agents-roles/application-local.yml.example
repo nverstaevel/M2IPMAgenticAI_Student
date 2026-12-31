@@ -12,5 +12,5 @@ spring:
       base-url: http://localhost:1234/v1   # LM Studio ; pour une API hébergée : l'URL du fournisseur
       api-key: lm-studio                   # une vraie clé ne va JAMAIS dans Git
       chat:
-        model: qwen3.5-4b
+        model: qwen/qwen3.5-4b
         temperature: 0.3
