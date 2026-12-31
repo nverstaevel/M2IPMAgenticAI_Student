@@ -26,3 +26,14 @@ Format d'auto-test dans un Markdown : deux lignes `Q: …` puis `R: …`.
 
 ## Cours (diapositives)
 `cours/` à la racine du dépôt contient les diapositives : `python3 site/import_cours.py <chemin du dossier supports/cm enseignant>` les copie **sans les notes de l'enseignant** (balises `<aside>`), puis `python3 site/pdf_cours.py` régénère `CM1.pdf` à `CM3.pdf` (Playwright + Chrome). Le build les convertit en pages `cours/cm1.html`… (formes et connecteurs de l'éditeur de slides convertis en HTML/SVG, CSS limité à `.deck`) et relie les notions aux diapositives par le titre (champ `cm:` des notions).
+
+## Conception de l'interface
+
+- **Navigation** : quatre entrées, par intention (Séances, Comprendre, Faire, Aide). Elles sont définies par `GROUPES` dans `build.py`.
+- **Couleurs** : vert = la séance et ce qui est acquis ; indigo = comprendre ; brique = faire, « à vous ». Le reste est neutre.
+- **Polices** : Atkinson Hyperlegible Next et Mono (lecture et code), Bricolage Grotesque (titres), hébergées ici, licence OFL (`site/assets/fonts/LICENCES.txt`).
+- **Page de TD** : le build découpe le sujet en parties. Dans une étape, l'aide (`aides.json`) vient après l'énoncé et avant le point de contrôle. Les durées viennent du tableau « Parcours guidé ». Les pictogrammes des sujets deviennent « À vous » et « Fourni ».
+- **Accueil** : ce que chaque TD ajoute à l'application est dans `CROISSANCE` et `schema_croissance()`.
+- **Dépannage** : pannes communes dans `site/content/depannage-commun.md`, les autres viennent des sujets.
+- **Hors ligne** : `sw.js` garde une copie des pages. Le réseau passe toujours en premier.
+- **Progression, dernière étape, préférences** : dans le navigateur de l'étudiant seulement (`localStorage`).

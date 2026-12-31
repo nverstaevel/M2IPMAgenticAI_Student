@@ -4,7 +4,7 @@
 Usage : python site/build.py          (depuis la racine du dépôt)
 Dépendances : pip install markdown pygments
 """
-import json, re, shutil, html, pathlib, datetime, subprocess, zipfile
+import unicodedata, json, re, shutil, html, pathlib, datetime, subprocess, zipfile
 import markdown
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -85,7 +85,7 @@ for rid, r in RECETTES.items():
 SEARCH = []
 def add_search(titre, url, texte, genre):
     texte = re.sub(r"```.*?```", " ", texte, flags=re.S)
-    texte = re.sub(r"[#>*`|\[\]()_-]+", " ", texte)
+    texte = re.sub(r"[#>*`|\[\]()]+", " ", texte)
     SEARCH.append({"t": titre, "u": url, "g": genre, "x": re.sub(r"\s+", " ", texte)[:1500]})
 
 # ----------------------------------------------------------------------------- code : cartes des TODO
@@ -125,31 +125,82 @@ def scan_todos():
 TODOS = scan_todos()
 
 # ----------------------------------------------------------------------------- gabarit
-NAV = [("index.html", "Accueil"), ("notions/index.html", "Notions"), ("recettes/index.html", "Recettes"), ("architectures/index.html", "Architectures"), ("cours/index.html", "Cours"), ("code.html", "Code"), ("outils.html", "Outils"),
-       ("depannage.html", "Dépannage"), ("ressources.html", "Ressources"), ("commun.html", "Infos")]
+GROUPES = {
+    "comprendre": ("Comprendre", [("notions/index.html", "Notions", "Une idée du cours, un schéma, un auto-test"),
+                                  ("architectures/index.html", "Architectures", "Les montages d'agents, et quand les choisir"),
+                                  ("cours/index.html", "Cours", "Les diapositives des trois CM")]),
+    "faire": ("Faire", [("recettes/index.html", "Recettes", "Le geste technique, pas à pas"),
+                        ("code.html", "Code", "Les dossiers de départ, sur GitHub ou en ZIP"),
+                        ("outils.html", "Outils", "Les pages qui montrent ce que fait un agent")]),
+    "aide": ("Aide", [("depannage.html", "Dépannage", "Retrouver une erreur par son symptôme"),
+                      ("preparation.html", "Préparer son ordinateur", "Java, Maven, Git et un modèle, Windows ou Mac"),
+                      ("commun.html", "Organisation et règles", "Rythme, journal, Git, sécurité"),
+                      ("ressources.html", "Ressources", "Les documentations citées, TD par TD")]),
+}
 
-def page(rel, titre, corps, side="", extra_head="", td_ctx=None):
-    depth = rel.count("/")
-    root = "../" * depth
-    tdmenu = "".join(f'<a href="{root}td/{k}.html">{v[0]} · {esc(v[1])}</a>' for k, v in TDS.items())
-    nav = "".join(f'<a href="{root}{h}"{" aria-current=page" if h == rel else ""}>{t}</a>' for h, t in NAV[:1])
-    nav += f'<details class="menu"><summary>TD</summary><div>{tdmenu}</div></details>'
-    nav += "".join(f'<a href="{root}{h}"{" aria-current=page" if h == rel else ""}>{t}</a>' for h, t in NAV[1:])
+def ic(nom):
+    d = {"loupe": '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.6-4.6"/>', "theme": '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+         "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>', "liste": '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'}[nom]
+    return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">{d}</svg>'
+
+# Croix de clinique dont le cœur est une flamme
+LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 1h10v10h10v10H21v10H11V21H1V11h10z" fill="#0b6353"/>'
+        '<path d="M16.6 7c.6 3.4 5 5.2 5 10a5.6 5.6 0 0 1-11.2 0c0-2.3 1.1-3.6 2-4.8.3 1.3.9 2 1.7 2.3C14 11.800 15 9.200 16.600 7z" fill="#ffc68a"/></svg>')
+FAVICON = "data:image/svg+xml," + __import__("urllib.parse", fromlist=["quote"]).quote(LOGO.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))
+
+def fil_html(rel, titre, root, fil):
+    """Fil d'Ariane : Accueil / groupe ou liste parente / page."""
+    if fil is None:
+        fil = []
+        if rel.count("/") and not rel.endswith("index.html"):
+            parent = rel.split("/")[0] + "/index.html"
+            nom = next((n for _, (_, ps) in GROUPES.items() for h, n, _d in ps if h == parent), None)
+            if nom: fil = [(parent, nom)]
+    items = [("index.html", "Accueil")] + fil
+    return ('<nav class="fil" aria-label="Fil d\'Ariane">' + "".join(f'<a href="{root}{h}">{esc(n)}</a>' for h, n in items) + f'<span aria-current="page">{esc(titre)}</span></nav>')
+
+def typo(h):
+    """Espaces insécables devant ? ! : ; » % et après « , hors code, scripts et attributs."""
+    out, saute = [], 0
+    for m in re.split(r"(<[^>]+>)", h):
+        if m.startswith("<"):
+            b = re.match(r"<(/?)(pre|code|script|style|template|svg)\b", m)
+            if b: saute += -1 if b.group(1) else 1
+        elif not saute: m = re.sub(r" (?=[?!:;»%])", "\u00a0", m).replace("« ", "«\u00a0")
+        out.append(m)
+    return "".join(out)
+
+def page(rel, titre, corps, side="", extra_head="", td_ctx=None, fil=None, hero="", large=False, root=None):
+    if root is None: root = "../" * rel.count("/")
+    cour = lambda h: ' aria-current="page"' if h == rel else ""
+    sea = ""
+    for s in SEANCES:
+        if s in TDS: sea += f'<a class="sea" href="{root}td/{s}.html"{cour(f"td/{s}.html")}><b>{TDS[s][0]}</b><span>{esc(TDS[s][1])}</span></a>'
+        else: sea += f'<a class="sea cm" href="{root}cours/{s}.html"{cour(f"cours/{s}.html")}><b>{CM.CMS[s][0]}</b><span>{esc(CM.CMS[s][3])}</span></a>'
+    nav = f'<details class="menu{" ici" if rel.startswith("td/") else ""}"><summary>Séances</summary><div>{sea}</div></details>'
+    for g, (nom, ps) in GROUPES.items():
+        ici = any(h == rel or ("/" in h and rel.startswith(h.split("/")[0] + "/")) for h, _, _ in ps)
+        nav += (f'<details class="menu{" ici" if ici else ""}"><summary>{nom}</summary><div>'
+                + "".join(f'<a href="{root}{h}"{cour(h)}>{esc(n)}<small>{esc(d)}</small></a>' for h, n, d in ps) + "</div></details>")
+    corps, side = typo(corps), typo(side)
+    corps = corps.replace("<table>", '<div class="tw"><table>').replace("</table>", "</table></div>")
+    haut = "" if hero else f'<div class="haut-page">{fil_html(rel, titre, root, fil)}</div>'
+    base = f'<base href="{SITE_URL}">' if root == SITE_URL else ""
     doc = f"""<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(titre)} · IA agentiques — aide aux TD</title>
-<meta name="description" content="Aide à la réalisation des TD « IA agentiques avec Spring AI » (M2 MIAGE IPM)">
-<script>try{{var t=localStorage.getItem('m2ipm:theme');if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐉%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="{root}assets/site.css"><link rel="stylesheet" href="{root}assets/pygments.css">{extra_head}
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{base}
+<title>{esc(titre)} | IA agentiques avec Spring AI</title>
+<meta name="description" content="Sujets, notions, recettes et dépannage pour les TD « IA agentiques avec Spring AI » (M2 MIAGE IPM, Université Toulouse Capitole)">
+<script>(function(){{var d=document.documentElement,t=null;d.classList.add('js');try{{t=localStorage.getItem('m2ipm:theme')}}catch(e){{}}d.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}})()</script>
+<link rel="icon" href="{FAVICON}"><link rel="preload" href="{root}assets/fonts/texte.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="{root}assets/fonts/titres.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{root}assets/site.css"><link rel="stylesheet" href="{root}assets/pygments.css">{extra_head}
 </head><body data-root="{root}"{f' data-td="{td_ctx}"' if td_ctx else ''}>
 <a class="skip" href="#contenu">Aller au contenu</a>
-<header class="top"><a class="brand" href="{root}index.html"><span class="logo">🐉</span><span>Clinique des créatures<small>IA agentiques · aide aux TD</small></span></a>
-<nav>{nav}</nav>
-<div class="tools"><button id="btn-search" title="Rechercher (touche /)" aria-label="Rechercher">🔍</button><button id="btn-theme" title="Thème clair / sombre" aria-label="Changer de thème">🌓</button></div></header>
-<div id="search" hidden><div class="box"><input id="q" type="search" placeholder="Rechercher : outil, mémoire, MCP, 403…" autocomplete="off"><ul id="res"></ul><p class="hint">Échap pour fermer</p></div></div>
-<div class="layout{' with-side' if side else ''}">{f'<aside class="side">{side}</aside>' if side else ''}<main id="contenu">{corps}</main></div>
-<footer>Cours « IA agentiques avec Spring AI » · M2 MIAGE IPM · Université Toulouse Capitole ·
-<a href="{GITHUB}">dépôt étudiant</a> · <a href="{root}credits.html">Crédits et usage de l'IA</a> · Version du {datetime.date.today().strftime('%d/%m/%Y')}<br><small>Statistiques de visite anonymes (GoatCounter), sans cookie ni donnée personnelle.</small></footer>
+<header class="top"><a class="brand" href="{root}index.html">{LOGO}<span>Clinique des créatures</span></a>
+<nav aria-label="Navigation principale">{nav}</nav>
+<div class="tools"><button id="btn-search" type="button" aria-label="Rechercher">{ic("loupe")}<span>Rechercher</span><kbd>/</kbd></button><button id="btn-theme" type="button" aria-label="Passer du thème clair au thème sombre" title="Thème clair ou sombre">{ic("theme")}</button><button id="btn-menu" type="button" aria-expanded="false" aria-label="Menu">{ic("menu")}</button></div></header>
+<dialog id="search" aria-label="Rechercher dans le site"><form method="dialog"><input id="q" type="search" placeholder="Un mot, un message d'erreur, une classe…" autocomplete="off" aria-label="Rechercher"><button type="submit" value="ok" class="sr" tabindex="-1">Ouvrir</button><button type="submit" value="fermer">Fermer</button></form><ul id="res"></ul><p class="hint"><span id="nres" role="status"></span>Flèches pour choisir, Entrée pour ouvrir.</p></dialog>
+{hero}<div class="layout{' with-side' if side else ''}">{f'<aside class="side" id="somm">{side}</aside><button id="btn-somm" type="button" aria-expanded="false" aria-controls="somm">{ic("liste")}<span>Sommaire</span></button>' if side else ''}<main id="contenu"{' class="large"' if large else ''}>{haut}{corps}</main></div>
+<footer><div><span>IA agentiques avec Spring AI, M2 MIAGE IPM, Université Toulouse Capitole</span><a href="{GITHUB}">Dépôt étudiant</a><a href="{root}credits.html">Crédits et usage de l'IA</a><span>Version du {datetime.date.today().strftime('%d/%m/%Y')}</span><span>Statistiques de visite anonymes (GoatCounter), sans cookie ni donnée personnelle.</span></div></footer>
 <script data-goatcounter="https://nverstae.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="{root}assets/site.js" defer></script></body></html>"""
     p = OUT / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(doc, encoding="utf-8")
@@ -158,15 +209,31 @@ def chips(ids, kind, root):
     base = {"n": "notions", "r": "recettes"}[kind]; src = NOTIONS if kind == "n" else RECETTES
     return "".join(f'<a class="chip {kind}" href="{root}{base}/{i}.html">{esc(src[i]["title"])}</a>' for i in ids if i in src)
 
-def toc_html(tokens):
-    out = ["<nav class='toc' aria-label='Sommaire'><p class='toc-t'>Sur cette page</p><ul>"]
-    for t in tokens:
-        out.append(f"<li><a href='#{t['id']}'>{esc(re.sub(r'<[^>]+>','',t['name']))}</a>")
-        if t.get("children"):
-            out.append("<ul>" + "".join(f"<li><a href='#{c['id']}'>{esc(c['name'])}</a></li>" for c in t["children"]) + "</ul>")
+def propre(s): return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+
+def toc_html(tokens, durees=None, td=None, profond=True):
+    """Sommaire de la page. Pour un TD, les étapes portent leur numéro, leur durée et leur état."""
+    def lien(x):
+        nom = propre(x["name"]); m = re.match(r"Étape (\d+) — (.*)", nom)
+        if td and m:
+            n, court = m.groups()
+            return (f'<a class="et" href="#{x["id"]}" data-k="{td}-s{n}" data-court="Étape {n}"><i>{n}</i><span>{esc(court)}<span class="sr"></span></span>'
+                    f'<small>{esc("".join(re.findall(r"^[0-9h ]+(?:min)?", (durees or {}).get(n, ""))))}</small></a>')
+        return f'<a href="#{x["id"]}">{esc(nom)}</a>'
+    out = ["<nav class='toc' aria-label='Sommaire'><p>Sur cette page</p><ul>"]
+    for x in tokens:
+        out.append("<li>" + lien(x))
+        if profond and x.get("children"): out.append("<ul>" + "".join(f"<li>{lien(c)}</li>" for c in x["children"]) + "</ul>")
         out.append("</li>")
-    out.append("</ul></nav>")
-    return "".join(out)
+    return "".join(out) + "</ul></nav>"
+
+def index_sections(h, url, titre_page, genre):
+    """Une entrée de recherche par section, pour arriver au bon endroit et pas en haut de la page."""
+    for ch in re.split(r'(?=<h[23] id=)', h)[1:]:
+        m = re.match(r'<h[23] id="([^"]+)">(.*?)<a class="headerlink".*?</h[23]>', ch, flags=re.S)
+        if not m: continue
+        x = re.sub(r"\s+", " ", propre(re.sub(r"<(/?)(p|li|td|th|tr|pre|div|h\d)[^>]*>", r" \g<0>", ch[m.end():])))
+        SEARCH.append({"t": propre(m.group(2)), "p": titre_page, "u": f"{url}#{m.group(1)}", "g": genre, "x": x[:1100]})
 
 # ----------------------------------------------------------------------------- pages TD
 def step_key(titre):
@@ -175,12 +242,43 @@ def step_key(titre):
     if titre.startswith("Avant la séance — "): return "avant"
     return None
 
+FICHES = None
+SANS_LIEN = set()
+ALIAS = {   # titre court employé dans les sujets -> fiche
+    "API REST et validation": "notions/api-rest-validation.html", "Appel d'outils": "notions/appel-outils.html", "Arrêts de l'agent": "notions/arrets-agent.html",
+    "Comparer des prompts": "recettes/comparer-prompts.html", "Mesurer les tokens": "recettes/mesurer-tokens.html", "Profils de lancement": "recettes/profils-lancement.html",
+    "Scénarios en Markdown": "notions/scenarios-md.html", "Tester avec le modèle simulé": "recettes/tester-avec-modele-simule.html", "Vérifier le modèle": "recettes/verifier-modele.html",
+    "Écrire un prompt système": "recettes/ecrire-prompt-systeme.html", "Évaluer un agent": "notions/evaluer-agent.html"}
+def lier_fiches(h, root):
+    """« Notion : *Couches Spring* » : le titre en italique devient un lien vers la fiche."""
+    global FICHES
+    if FICHES is None:
+        FICHES = [(CM.norm(f["title"]), f"{d}/{i}.html") for d, src in (("notions", NOTIONS), ("recettes", RECETTES), ("architectures", PATTERNS)) for i, f in src.items()]
+    def lien(m):
+        n = CM.norm(m.group(1)); ident = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", m.group(1).lower()).encode("ascii", "ignore").decode()).strip("-")
+        exact = next((u for _, u in FICHES if u.split("/")[1] == ident + ".html"), None)
+        exact = exact or ALIAS.get(html.unescape(m.group(1)).replace("’", "'"))
+        if exact: return f'<a href="{root}{exact}">{m.group(1)}</a>'
+        hit = next((u for k, u in FICHES if k == n), None) or (next((u for k, u in FICHES if len(n) > 7 and k.startswith(n)), None))
+        if not hit: SANS_LIEN.add(m.group(1))
+        return f'<a href="{root}{hit}">{m.group(1)}</a>' if hit else m.group(0)
+    return re.sub(r"<p>(?:(?!</p>).)*?(?:Notion|Recette|Architecture)s? :.*?</p>", lambda p: re.sub(r"<em>([^<]+)</em>", lien, p.group(0)), h, flags=re.S)
+
+def qui_fait(h):
+    """Les pictogrammes des sujets deviennent des étiquettes lisibles : « À vous », « Fourni »."""
+    h = re.sub(r"(<li>\s*(?:<p>)?)🧠\s*", r'\1<span class="qui v">À vous</span>', h)
+    h = re.sub(r"(<li>\s*(?:<p>)?)🧰\s*", r'\1<span class="qui f">Fourni</span>', h)
+    h = re.sub(r"🧠 (à vous)", r'<span class="nb"><span class="pt v" aria-hidden="true"></span>\1</span>', h)
+    h = re.sub(r"🧰 (\w+)", r'<span class="nb"><span class="pt f" aria-hidden="true"></span>\1</span>', h)
+    return h.replace("🧠 ", '<span class="pt v" aria-hidden="true"></span>').replace("🧰 ", '<span class="pt f" aria-hidden="true"></span>')
+
 def build_td(td):
     num, theme, dossier, fichier, livrable = TDS[td]
     meta_txt = (CONTENT / "sujets" / fichier).read_text(encoding="utf-8")
     body_md = re.sub(r"^# .*\n", "", meta_txt, count=1)
-    body_md = body_md.replace("## Avant la séance", "**Où vous allez coder** (carte générée depuis le dossier de départ) :\n\n{{fig:carte_" + td + "}}\n\n## Avant la séance", 1)
+    body_md = body_md.replace("## Avant la séance", "**Où vous allez coder**\n\n{{fig:carte_" + td + "}}\n\n## Avant la séance", 1)
     h, tokens = md_render(body_md)
+    brut = h
     root = "../"
     # cases à cocher
     n_chk = [0]
@@ -188,26 +286,41 @@ def build_td(td):
         n_chk[0] += 1
         return f'<li class="task"><label><input type="checkbox" data-k="{td}-c{n_chk[0]}"> {m.group(1)}</label></li>'
     h = re.sub(r"<li>\[ \] (.*?)</li>", chk, h, flags=re.S)
-    # étapes : bloc d'aide + point de contrôle
+    h = lier_fiches(qui_fait(h), root)
+    durees = {n: d.strip() for n, d in re.findall(r"^\| (\d+)\. [^|]+ \| ([^|]+) \|", body_md, flags=re.M)}
+    ids_etapes = {}
+    # une <section> par partie ; dans une étape : énoncé, puis aide, puis point de contrôle
     morceaux = re.split(r"(?=<h[23] id=)", h)
     out, n_steps = [], 0
     for ch in morceaux:
-        m = re.match(r"<h3 id=\"([^\"]+)\">(.*?)<a class=\"headerlink\"", ch, flags=re.S)
-        if m:
-            k = step_key(re.sub(r"<[^>]+>", "", m.group(2)).strip())
-            a = AIDES.get(td, {}).get(k) if k else None
-            if a:
-                n_steps += 1
-                ind = "".join(f'<details class="indice"><summary>Indice {i}</summary><div>{inline(x)}</div></details>'
-                              for i, x in enumerate(a.get("indices", []), 1))
-                bloc = (f'<div class="aide"><p class="aide-t">🧭 Besoin d\'aide pour cette étape ?</p>{ind}'
-                        + (f'<p class="aide-l"><span>Notions :</span> {chips(a.get("notions", []), "n", root)}</p>' if a.get("notions") else "")
-                        + (f'<p class="aide-l"><span>Recettes :</span> {chips(a.get("recettes", []), "r", root)}</p>' if a.get("recettes") else "")
-                        + "</div>")
-                ch = re.sub(r"(</h3>)", r"\1" + bloc.replace("\\", "\\\\"), ch, count=1)
-                ch += f'<p class="ctl"><label><input type="checkbox" data-k="{td}-s{k}"> Point de contrôle validé</label></p>'
-        out.append(ch)
+        m = re.match(r"<h([23]) id=\"([^\"]+)\">(.*?)(<a class=\"headerlink\".*?</a>)</h[23]>", ch, flags=re.S)
+        if not m: out.append(ch); continue
+        niv, hid, titre_h, perma = m.groups(); reste = ch[m.end():]
+        k = step_key(propre(titre_h)) if niv == "3" else None
+        a = AIDES.get(td, {}).get(k) if k else None
+        num_e = re.match(r"Étape (\d+) — (.*)", titre_h, flags=re.S)
+        if num_e:
+            ids_etapes[num_e.group(1)] = hid
+            tete = (f'<h3 id="{hid}" data-court="Étape {num_e.group(1)}"><span class="no">{num_e.group(1)}<span class="sr"> : </span></span><span>{num_e.group(2)}</span>'
+                    f'<span class="du">{esc(durees.get(num_e.group(1), ""))}</span></h3>')
+            reste = re.sub(r"<p><strong>Objectif\.</strong>", '<p class="objectif"><strong>Objectif.</strong>', reste, count=1)
+        else: tete = m.group(0)
+        if a:
+            n_steps += 1
+            ind = "".join(f'<details class="indice"><summary>Indice {q}</summary><div>{inline(x)}</div></details>' for q, x in enumerate(a.get("indices", []), 1))
+            bloc = ('<div class="aide"><p class="aide-t">Bloqué ? Ouvrez un indice, un seul à la fois.</p>' + ind
+                    + (f'<p class="aide-l"><span>Comprendre</span>{chips(a.get("notions", []), "n", root)}</p>' if a.get("notions") else "")
+                    + (f'<p class="aide-l"><span>Faire</span>{chips(a.get("recettes", []), "r", root)}</p>' if a.get("recettes") else "") + "</div>")
+            valider = f'<label class="valider"><input type="checkbox" data-k="{td}-s{k}"> J\'ai validé ce point de contrôle</label>'
+            i_c = reste.find("<p><strong>Point de contrôle")
+            if i_c >= 0:
+                fin = reste.find("<blockquote>", i_c); fin = fin if fin >= 0 else len(reste)
+                reste = reste[:i_c] + bloc + f'<div class="controle">{reste[i_c:fin]}{valider}</div>' + reste[fin:]
+            else: reste += bloc + f'<div class="controle">{valider}</div>'
+        out.append(f'<section class="partie{" etape" if num_e else ""}">{tete}{reste}</section>')
     h = "".join(out)
+    # le tableau « Parcours guidé » mène aux étapes
+    h = re.sub(r"<td>(\d+)\. ([^<]+)</td>", lambda m: f'<td><a href="#{ids_etapes[m.group(1)]}">{m.group(1)}. {m.group(2)}</a></td>' if m.group(1) in ids_etapes else m.group(0), h)
     total = n_chk[0] + n_steps
     # fiche « dossier de départ »
     todos = TODOS[td]
@@ -222,7 +335,7 @@ def build_td(td):
                 % (GITHUB, f, ts[0]["ligne"], esc(court), len(ts), "s" if len(ts) > 1 else "", sous))
     lignes = "".join(li_fichier(f, ts) for f, ts in par_fichier.items())
     fiche = (f'<section class="depart"><h2 class="nodot">Dossier de départ</h2>'
-             f'<p><a class="btn" href="{GITHUB}/tree/main/{dossier}">📁 Ouvrir <code>{dossier}</code> sur GitHub</a> '
+             f'<p><a class="btn" href="{GITHUB}/tree/main/{dossier}">Ouvrir <code>{dossier}</code> sur GitHub</a> '
              f'<a class="btn ghost" href="{GITHUB}/blob/main/{dossier}/README.md">README du dossier</a> {lien_zip(td, root)}</p>'
              + (f'<details><summary><strong>{len(todos)} marqueurs <code>TODO {num}</code></strong> dans {len(par_fichier)} fichier{"s" if len(par_fichier) > 1 else ""}</summary><ul class="todos">{lignes}</ul>'
                 f'<p class="note">Dans Eclipse : vue <em>Tasks</em> ; IntelliJ : fenêtre <em>TODO</em>. Les tests des squelettes échouent tant que les TODO ne sont pas traités : c\'est normal.</p></details>'
@@ -230,17 +343,20 @@ def build_td(td):
              + "</section>")
     prec = list(TDS)[list(TDS).index(td) - 1] if td != "td1" else None
     suiv = list(TDS)[list(TDS).index(td) + 1] if td != "td6" else None
-    pager = '<nav class="pager">' + (f'<a href="{prec}.html">← {TDS[prec][0]} · {esc(TDS[prec][1])}</a>' if prec else "<span></span>") \
-            + (f'<a href="{suiv}.html">{TDS[suiv][0]} · {esc(TDS[suiv][1])} →</a>' if suiv else "<span></span>") + "</nav>"
+    pager = '<nav class="pager" aria-label="TD précédent et suivant">' + (f'<a href="{prec}.html"><small>{TDS[prec][0]}, le précédent</small>{esc(TDS[prec][1])}</a>' if prec else "<span></span>") \
+            + (f'<a href="{suiv}.html"><small>{TDS[suiv][0]}, le suivant</small>{esc(TDS[suiv][1])}</a>' if suiv else "") + "</nav>"
     pats_td = PAT_PAR_TD.get(td, [])
-    chips_p = ('<p class="pats">🧩 Architectures de ce TD : ' + "".join(f'<a class="chip p" href="../architectures/{q}.html">{esc(PATTERNS[q]["title"])}</a>' for q in pats_td) + '</p>') if pats_td else ''
-    head = (f'<header class="td-head"><p class="kicker">{num} · séance de 3 h · seul ou à deux</p><h1>{esc(theme)}</h1>'
-            f'<p class="livrable"><strong>Vous livrez :</strong> {esc(livrable)}</p>{chips_p}'
-            f'<div class="progress" data-prefix="{td}-" data-total="{total}"><div class="bar"><i></i></div><span class="pct">0 %</span></div></header>')
-    corps = head + fiche + f'<article class="sujet">{h}</article>' + pager
-    side = toc_html(tokens)
-    page(f"td/{td}.html", f"{num} — {theme}", corps, side=side, td_ctx=td)
-    add_search(f"{num} — {theme}", f"td/{td}.html", body_md, "TD")
+    chips_p = ('<p class="pats">Architectures de ce TD : ' + "".join(f'<a class="chip p" href="../architectures/{q}.html">{esc(PATTERNS[q]["title"])}</a>' for q in pats_td) + '</p>') if pats_td else ''
+    head = (f'<header class="td-head"><h1>{num}. {esc(theme)}</h1>'
+            f'<p class="livre"><strong>Vous livrez :</strong> {esc(livrable)}. Séance de 3 h, seul ou à deux.</p>'
+            f'<div class="progress" data-prefix="{td}-" data-total="{total}"><span class="bar"><i></i></span><span class="pct">0 %</span></div></header>')
+    vue = ('<div class="vue"><span id="l-vue">Afficher</span><span class="seg" role="group" aria-labelledby="l-vue"><button type="button" data-v="tout" aria-pressed="true">Tout le sujet</button>'
+           '<button type="button" data-v="un" aria-pressed="false">Une partie à la fois</button></span></div>')
+    pas = '<div class="pas"><button class="btn ghost" type="button">Précédent</button><button class="btn" type="button">Suivant</button></div>'
+    corps = head + fiche + chips_p + vue + f'<article class="sujet">{h}</article>' + pas + pager
+    page(f"td/{td}.html", f"{num}. {theme}", corps, side=toc_html(tokens, durees, td), td_ctx=td, fil=[])
+    add_search(f"{num}. {theme}", f"td/{td}.html", livrable, "Séance")
+    index_sections(brut, f"td/{td}.html", f"{num}. {theme}", "Séance")
     return total
 
 # ----------------------------------------------------------------------------- notions, recettes, patterns
@@ -255,13 +371,48 @@ for pid, p in PATTERNS.items():
     for r in lst(p.get("recettes", "")): PAT_PAR_RECETTE.setdefault(r, []).append(pid)
     for t in lst(p.get("td", "")): PAT_PAR_TD.setdefault(t, []).append(pid)
 
+def reperes(lignes):
+    """Bandeau de repères d'une fiche : d'où elle vient, où elle sert."""
+    return '<dl class="reperes">' + "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in lignes if b) + "</dl>"
+
+def liens_td(uses, root):
+    vus = {}
+    for td, s in uses: vus.setdefault(td, []).append(s)
+    return "".join(f'<a href="{root}td/{td}.html">{TDS[td][0]}' + (", étape" + ("s " if len(e) > 1 else " ") + " et ".join([", ".join(e[:-1]), e[-1]] if len(e) > 1 else e) if (e := [s for s in ss if s.isdigit()]) else "") + "</a>" for td, ss in vus.items())
+
+def fratrie(parcours, ident, numero, nom):
+    """Colonne de gauche des fiches : les voisines de la même famille, puis les autres familles."""
+    fid = dict(parcours)[ident].get("famille")
+    f = next(x for x in FAM_REC if x[0] == fid)
+    return (f'<nav aria-label="{nom} de la même famille"><p>{esc(f[1].split(" :")[0])}</p><ul>'
+            + "".join(f'<li><a href="{k}.html"{" aria-current=page" if k == ident else ""}>{esc(x["title"])}</a></li>' for k, x in parcours if x.get("famille") == fid)
+            + f'</ul><p>Autres familles</p><ul>' + "".join(f'<li><a href="index.html#{g[0]}">{esc(g[1].split(" :")[0])}</a></li>' for g in FAM_REC if g[0] != fid) + "</ul></nav>")
+
+def pager_fiches(pv, nx):
+    return ('<nav class="pager" aria-label="Fiche précédente et suivante">' + (f'<a href="{pv[0]}.html"><small>Fiche précédente</small>{esc(pv[1]["title"])}</a>' if pv else "<span></span>")
+            + (f'<a href="{nx[0]}.html"><small>Fiche suivante</small>{esc(nx[1]["title"])}</a>' if nx else "") + "</nav>")
+
+def filtres():
+    return ('<div class="filtres" id="filtres"><div role="group" aria-label="Filtrer par TD"><span>TD</span><button type="button" data-f="td" data-v="">Tous</button>'
+            + "".join(f'<button type="button" data-f="td" data-v="{x}">{TDS[x][0]}</button>' for x in TDS)
+            + '</div><div role="group" aria-label="Filtrer par famille"><span>Famille</span><button type="button" data-f="fam" data-v="">Toutes</button>'
+            + "".join(f'<button type="button" data-f="fam" data-v="{f[0]}">{esc(f[1].split(" :")[0])}</button>' for f in FAM_REC) + '</div></div><p id="nb" role="status"></p>')
+
+def rang(ident, f, numero, tds):
+    return (f'<a class="rec" href="{ident}.html" data-fam="{f.get("famille")}" data-td="{" ".join(tds)}"><span class="num">{numero}</span><b>{esc(f["title"])}</b>'
+            f'<span class="res">{inline(f.get("resume", ""))}</span><span class="ou">{", ".join(TDS[x][0] for x in tds if x in TDS)}</span></a>')
+
+def familles(parcours, intros, numero, tds_de):
+    return "".join(f'<section class="famrec" id="{fid}"><h2>{esc(titre)} <small>{quand}</small></h2><p class="intro">{esc(intros[fid])}</p><div class="rangs">'
+                   + "".join(rang(k, x, numero(x), tds_de(k, x)) for k, x in parcours if x.get("famille") == fid) + "</div></section>" for fid, titre, _i, quand in FAM_REC)
+
 def liens_recettes(ids, root):
     return '<div class="liens">' + "".join(
-        f'<a href="{root}recettes/{r}.html"><b>🍳 {esc(RECETTES[r]["title"])}</b><span>{esc(RECETTES[r].get("resume", ""))}</span></a>' for r in ids if r in RECETTES) + "</div>"
+        f'<a href="{root}recettes/{r}.html"><b>{esc(RECETTES[r]["title"])}</b><span>{inline(RECETTES[r].get("resume", ""))}</span></a>' for r in ids if r in RECETTES) + "</div>"
 
 def liens_patterns(ids, root):
     return '<div class="liens">' + "".join(
-        f'<a href="{root}architectures/{p}.html"><b>🧩 {esc(PATTERNS[p]["title"])}</b><span>{esc(PATTERNS[p].get("resume", ""))}</span></a>' for p in ids if p in PATTERNS) + "</div>"
+        f'<a href="{root}architectures/{p}.html"><b>{esc(PATTERNS[p]["title"])}</b><span>{inline(PATTERNS[p].get("resume", ""))}</span></a>' for p in ids if p in PATTERNS) + "</div>"
 
 _IDX = None
 def lien_slide(texte, root="../"):
@@ -294,49 +445,24 @@ def parcours_not():
 
 def build_notions():
     PARCN = parcours_not(); POSN = {k: i for i, (k, _) in enumerate(PARCN)}
-    cards = []
+    tds_de = lambda k, n: sorted({td for td, _ in USAGE_N[k]} | set(lst(n.get("td", ""))))
     for nid, n in NOTIONS.items():
-        h, _ = md_render(n["body"])
-        tds = sorted({td for td, _ in USAGE_N[nid]} | set(lst(n.get("td", ""))))
+        h, toks = md_render(n["body"])
         rec = RECETTES_PAR_NOTION.get(nid, [])
         if not rec: print("ATTENTION : notion sans recette :", nid)
-        cm = "".join(f"<li>{lien_slide(x.strip())}</li>" for x in re.split(r"\s*;\s*", n.get("cm", "")) if x.strip())
-        haut = (f'<p class="aller">👉 <strong>Passer à la pratique :</strong> {chips(rec, "r", "../")}</p>' if rec else "")
-        pratique = (f'<section class="pratique"><h2>Passer à la pratique</h2><p>Vous avez compris la notion ? Mettez-la en œuvre avec :</p>{liens_recettes(rec, "../")}</section>' if rec else "")
-        pats = PAT_PAR_NOTION.get(nid, [])
-        patblock = (f'<section class="card"><h2 class="nodot">Architectures qui s\'appuient sur cette notion</h2>{liens_patterns(pats, "../")}</section>' if pats else "")
-        fam = next((f for f in FAM_REC if f[0] == n.get("famille")), None)
-        i = POSN[nid]; pv = PARCN[i - 1] if i > 0 else None; nx = PARCN[i + 1] if i + 1 < len(PARCN) else None
-        nav_pn = ('<nav class="pager">' + (f'<a href="{pv[0]}.html">← {num_not(pv[1])} {esc(pv[1]["title"])}</a>' if pv else "<span></span>")
-                  + (f'<a href="{nx[0]}.html">{num_not(nx[1])} {esc(nx[1]["title"])} →</a>' if nx else "<span></span>") + "</nav>")
-        corps = (f'<p class="kicker"><a href="index.html">Notions</a> · {f"famille {FAM_IDX[fam[0]]} · {esc(fam[1])} · " if fam else ""}<strong>{num_not(n)}</strong></p><h1>{esc(n["title"])}</h1><p class="lead">{esc(n.get("resume",""))}</p>{haut}'
-                 f'<div class="grid2"><section class="card"><h2 class="nodot">Dans le cours</h2><ul>{cm}</ul>'
-                 f'<p class="note">Les titres cliquables ouvrent la diapositive correspondante dans la page <a href="../cours/index.html">Cours</a>.</p></section>'
-                 f'<section class="card"><h2 class="nodot">Où le retrouver en TD</h2>{usage_html(USAGE_N[nid], "../") or ""}</section></div>'
-                 f'<article class="prose">{h}</article>{pratique}{patblock}{nav_pn}')
-        page(f"notions/{nid}.html", n["title"], corps)
-        add_search(n["title"], f"notions/{nid}.html", n["body"] + " " + n.get("resume", ""), "Notion")
-        cards.append((nid, n, tds, rec))
-    byid = {c[0]: c for c in cards}
-    def carte(nid, n, tds, rec):
-        return (f'<a class="card link rec" href="{nid}.html" data-fam="{n.get("famille")}" data-td="{" ".join(tds)}"><h3><span class="num">{num_not(n)}</span> {esc(n["title"])}</h3><p>{esc(n.get("resume",""))}</p>'
-                f'<p class="tags">{"".join(f"<span>{TDS[t][0]}</span>" for t in tds)}<span class="rec">🍳 {len(rec)} recette{"s" if len(rec) > 1 else ""}</span></p></a>')
-    sect = ""
-    for k, (fid, titre, _i, quand) in enumerate(FAM_REC, 1):
-        cs = "".join(carte(*byid[nid]) for nid, n in PARCN if n.get("famille") == fid)
-        sect += f'<section class="famrec" id="{fid}"><h2><span class="num">{k}</span> {esc(titre)} <small>{quand}</small></h2><p class="intro">{esc(INTRO_NOT[fid])}</p><div class="cards">{cs}</div></section>'
-    filtre = ('<div class="filtres" id="filtres"><span>Famille :</span><button class="chip on" data-f="fam" data-v="">Toutes</button>'
-              + "".join(f'<button class="chip" data-f="fam" data-v="{f[0]}">{FAM_IDX[f[0]]} · {esc(f[1].split(":")[0])}</button>' for f in FAM_REC)
-              + '<br><span>TD :</span><button class="chip on" data-f="td" data-v="">Tous</button>'
-              + "".join(f'<button class="chip" data-f="td" data-v="{t}">{TDS[t][0]}</button>' for t in TDS) + '</div>')
-    js = ("<script>(function(){var s={fam:'',td:''},bs=document.querySelectorAll('#filtres button');"
-          "function ap(){document.querySelectorAll('a.rec').forEach(function(c){var ok=(!s.fam||c.dataset.fam===s.fam)&&(!s.td||c.dataset.td.split(' ').indexOf(s.td)>=0);c.style.display=ok?'':'none';});"
-          "document.querySelectorAll('.famrec').forEach(function(f){var v=[].some.call(f.querySelectorAll('a.rec'),function(c){return c.style.display!=='none';});f.style.display=v?'':'none';});}"
-          "bs.forEach(function(b){b.addEventListener('click',function(){s[b.dataset.f]=b.dataset.v;bs.forEach(function(x){if(x.dataset.f===b.dataset.f)x.classList.toggle('on',x===b);});ap();});});})();</script>")
-    page("notions/index.html", "Notions du cours",
-         '<h1>Notions du cours</h1><p class="lead">Chaque fiche explique une notion avec un schéma, un exemple de la clinique, les erreurs fréquentes et un auto-test, puis vous envoie vers les <strong>recettes</strong> qui la mettent en pratique. Elles sont rangées <strong>dans l\'ordre du parcours</strong> : la famille 1 sert à tous les TD, les familles 2 à 5 suivent les séances.</p>'
-         '<p class="note">Parcours conseillé : <strong>notion</strong> (comprendre) → <strong>recette</strong> (faire) → <strong>architecture</strong> (savoir quand l\'utiliser).</p>' + filtre + sect + js)
-
+        cm = "<br>".join(lien_slide(x.strip()).replace(" — ", " : ", 1) for x in re.split(r"\s*;\s*", n.get("cm", "")) if x.strip())
+        pats = PAT_PAR_NOTION.get(nid, []); i = POSN[nid]
+        corps = (f'<h1>{esc(n["title"])}</h1><p class="lead">{inline(n.get("resume",""))}</p>'
+                 + reperes([("Dans le cours", cm), ("Dans les TD", liens_td(USAGE_N[nid], "../"))])
+                 + f'<article class="prose">{h}</article>'
+                 + (f'<section class="pratique"><h2>Passer à la pratique</h2>{liens_recettes(rec, "../")}</section>' if rec else "")
+                 + (f'<section class="suite"><h2>Architectures qui s\'appuient sur cette notion</h2>{liens_patterns(pats, "../")}</section>' if pats else "")
+                 + pager_fiches(PARCN[i - 1] if i > 0 else None, PARCN[i + 1] if i + 1 < len(PARCN) else None))
+        page(f"notions/{nid}.html", n["title"], corps, side=toc_html(toks, profond=False) + fratrie(PARCN, nid, num_not, "Notions"))
+        add_search(n["title"], f"notions/{nid}.html", n.get("resume", "") + " " + n["body"], "Notion")
+    page("notions/index.html", "Notions",
+         '<h1>Notions</h1><p class="lead">Une idée du cours par fiche : un schéma, un exemple de la clinique, les erreurs fréquentes, un auto-test. Elles suivent l\'ordre des séances.</p>'
+         + filtres() + familles(PARCN, INTRO_NOT, num_not, tds_de), fil=[], large=True)
 
 def num_rec(r): return f'{FAM_IDX.get(r.get("famille"), 0)}.{r.get("ordre", "0")}'
 
@@ -347,43 +473,22 @@ def parcours_rec():
 def build_recettes():
     PARC = parcours_rec(); POS = {rid: i for i, (rid, _) in enumerate(PARC)}
     for rid, r in RECETTES.items():
-        h, _ = md_render(r["body"])
+        h, toks = md_render(r["body"])
         notions = [n for n in lst(r.get("notions", "")) if n in NOTIONS]
         if len(notions) < 2: print("ATTENTION : recette avec moins de 2 notions :", rid)
-        mob = ('<section class="mobilise"><h2>🧠 Notions mobilisées</h2><ul>' + "".join(
-            f'<li><a href="../notions/{n}.html"><strong>{esc(NOTIONS[n]["title"])}</strong></a> — {esc(NOTIONS[n].get("resume", ""))}</li>' for n in notions) + "</ul></section>") if notions else ""
-        pats = PAT_PAR_RECETTE.get(rid, [])
-        patblock = f'<section class="card"><h2 class="nodot">Architectures où cette recette sert</h2>{liens_patterns(pats, "../")}</section>' if pats else ""
-        fam = next((f for f in FAM_REC if f[0] == r.get("famille")), None)
-        i = POS[rid]; pv = PARC[i - 1] if i > 0 else None; nx = PARC[i + 1] if i + 1 < len(PARC) else None
-        nav_pn = ('<nav class="pager">' + (f'<a href="{pv[0]}.html">← {num_rec(pv[1])} {esc(pv[1]["title"])}</a>' if pv else "<span></span>")
-                  + (f'<a href="{nx[0]}.html">{num_rec(nx[1])} {esc(nx[1]["title"])} →</a>' if nx else "<span></span>") + "</nav>")
-        corps = (f'<p class="kicker"><a href="index.html">Recettes</a> · {f"famille {FAM_IDX[fam[0]]} · {esc(fam[1])} · " if fam else ""}<strong>{num_rec(r)}</strong> · {" ".join(TDS[t][0] for t in lst(r.get("td","")) if t in TDS)}</p>'
-                 f'<h1>{esc(r["title"])}</h1><p class="lead">{esc(r.get("resume",""))}</p>{mob}'
-                 f'<article class="prose">{h}</article>{patblock}'
-                 + (f'<section class="card"><h2 class="nodot">Utilisée dans</h2>{usage_html(USAGE_R[rid], "../")}</section>' if USAGE_R[rid] else "") + nav_pn)
-        page(f"recettes/{rid}.html", r["title"], corps)
-        add_search(r["title"], f"recettes/{rid}.html", r["body"] + " " + r.get("resume", ""), "Recette")
-    def carte(rid, r):
-        tds = lst(r.get("td", ""))
-        return (f'<a class="card link rec" href="{rid}.html" data-fam="{r.get("famille")}" data-td="{" ".join(tds)}"><h3><span class="num">{num_rec(r)}</span> {esc(r["title"])}</h3><p>{esc(r.get("resume",""))}</p>'
-                f'<p class="tags">{"".join(f"<span>{TDS[t][0]}</span>" for t in tds if t in TDS)}'
-                f'<span class="rec">🧠 {len([n for n in lst(r.get("notions","")) if n in NOTIONS])} notions</span></p></a>')
-    sect = ""
-    for k, (fid, titre, intro, quand) in enumerate(FAM_REC, 1):
-        cs = "".join(carte(rid, r) for rid, r in PARC if r.get("famille") == fid)
-        sect += f'<section class="famrec" id="{fid}" data-fam="{fid}"><h2><span class="num">{k}</span> {esc(titre)} <small>{quand}</small></h2><p class="intro">{esc(intro)}</p><div class="cards">{cs}</div></section>'
-    filtre = ('<div class="filtres" id="filtres"><span>Famille :</span><button class="chip on" data-f="fam" data-v="">Toutes</button>'
-              + "".join(f'<button class="chip" data-f="fam" data-v="{f[0]}">{FAM_IDX[f[0]]} · {esc(f[1].split(":")[0])}</button>' for f in FAM_REC)
-              + '<br><span>TD :</span><button class="chip on" data-f="td" data-v="">Tous</button>'
-              + "".join(f'<button class="chip" data-f="td" data-v="{t}">{TDS[t][0]}</button>' for t in TDS) + '</div>')
-    js = ("<script>(function(){var s={fam:'',td:''},bs=document.querySelectorAll('#filtres button');"
-          "function ap(){document.querySelectorAll('a.rec').forEach(function(c){var ok=(!s.fam||c.dataset.fam===s.fam)&&(!s.td||c.dataset.td.split(' ').indexOf(s.td)>=0);c.style.display=ok?'':'none';});"
-          "document.querySelectorAll('.famrec').forEach(function(f){var v=[].some.call(f.querySelectorAll('a.rec'),function(c){return c.style.display!=='none';});f.style.display=v?'':'none';});}"
-          "bs.forEach(function(b){b.addEventListener('click',function(){s[b.dataset.f]=b.dataset.v;bs.forEach(function(x){if(x.dataset.f===b.dataset.f)x.classList.toggle('on',x===b);});ap();});});})();</script>")
+        pats = PAT_PAR_RECETTE.get(rid, []); i = POS[rid]
+        vus = USAGE_R[rid] or [(x, "") for x in lst(r.get("td", "")) if x in TDS]
+        corps = (f'<h1>{esc(r["title"])}</h1><p class="lead">{inline(r.get("resume",""))}</p>'
+                 + reperes([("À comprendre avant", "".join(f'<a href="../notions/{n}.html">{esc(NOTIONS[n]["title"])}</a>' for n in notions)), ("Dans les TD", liens_td(vus, "../"))])
+                 + f'<article class="prose">{h}</article>'
+                 + (f'<section class="suite"><h2>Architectures où cette recette sert</h2>{liens_patterns(pats, "../")}</section>' if pats else "")
+                 + pager_fiches(PARC[i - 1] if i > 0 else None, PARC[i + 1] if i + 1 < len(PARC) else None))
+        page(f"recettes/{rid}.html", r["title"], corps, side=toc_html(toks, profond=False) + fratrie(PARC, rid, num_rec, "Recettes"))
+        add_search(r["title"], f"recettes/{rid}.html", r.get("resume", "") + " " + r["body"], "Recette")
+        index_sections(h, f"recettes/{rid}.html", r["title"], "Recette")
     page("recettes/index.html", "Recettes",
-         '<h1>Recettes</h1><p class="lead">Des marches à suivre courtes : objectif, ingrédients, squelette de code, vérification, pièges. Elles sont rangées <strong>dans l\'ordre du parcours</strong> : commencez par la famille 1 (méthode), puis suivez les familles 2 à 5 au rythme des TD. Chaque recette dit <strong>quelles notions elle mobilise</strong>.</p>'
-         + filtre + sect + js)
+         '<h1>Recettes</h1><p class="lead">Un geste technique par fiche : l\'objectif, le squelette de code, la vérification, les pièges. Adaptez le code, ne le recopiez pas tel quel.</p>'
+         + filtres() + familles(PARC, {f[0]: f[2] for f in FAM_REC}, num_rec, lambda k, x: lst(x.get("td", ""))), fil=[], large=True)
 
 FAMILLES = [("Outils et sources", "Donner au modèle de quoi lire ou agir"), ("Humain dans la boucle", "Garder la main sur les écritures"),
             ("Enchaînements et boucles", "Du workflow fixe à l'agent qui décide"), ("Plusieurs agents", "Répartir les rôles"), ("Interopérabilité", "Brancher des outils venus d'ailleurs")]
@@ -391,23 +496,23 @@ FAMILLES = [("Outils et sources", "Donner au modèle de quoi lire ou agir"), ("H
 def build_patterns():
     comp = []
     for pid, p in PATTERNS.items():
-        h, _ = md_render(p["body"])
+        h, toks = md_render(p["body"])
         niv = int(p.get("niveau", "1") or 1)
         tds = lst(p.get("td", ""))
         notions = [n for n in lst(p.get("notions", "")) if n in NOTIONS]; recs = [r for r in lst(p.get("recettes", "")) if r in RECETTES]
-        meta = (f'<div class="pattern-meta"><div><small>Famille</small>{esc(p.get("famille", ""))}</div><div><small>Complexité</small><span class="niv">{"●" * niv}{"○" * (3 - niv)}</span></div>'
-                f'<div><small>Coût en tokens</small>{esc(p.get("cout", ""))}</div><div><small>Qui décide ?</small>{esc(p.get("controle", ""))}</div>'
-                f'<div><small>Vu en</small>{" ".join(f"<a href=\"../td/{t}.html\">{TDS[t][0]}</a>" for t in tds if t in TDS)}</div></div>')
+        meta = reperes([("Famille", esc(p.get("famille", ""))), ("Complexité", f'<span class="niv" role="img" aria-label="{niv} sur 3">{"●" * niv}{"○" * (3 - niv)}</span>'), ("Coût en tokens", esc(p.get("cout", ""))),
+                        ("Qui décide ?", esc(p.get("controle", ""))), ("Dans les TD", " ".join(f'<a href="../td/{x}.html">{TDS[x][0]}</a>' for x in tds if x in TDS))])
         aka = f'<p class="note">Aussi appelé : {esc(p["aka"])}</p>' if p.get("aka") else ""
-        bas = (f'<section class="mobilise"><h2>🧠 Notions à connaître</h2><ul>' + "".join(
-            f'<li><a href="../notions/{n}.html"><strong>{esc(NOTIONS[n]["title"])}</strong></a> — {esc(NOTIONS[n].get("resume",""))}</li>' for n in notions) + "</ul></section>") if notions else ""
+        bas = (f'<section class="suite"><h2>Notions à connaître</h2><div class="liens">' + "".join(
+            f'<a href="../notions/{n}.html"><b>{esc(NOTIONS[n]["title"])}</b><span>{inline(NOTIONS[n].get("resume",""))}</span></a>' for n in notions) + "</div></section>") if notions else ""
         pra = f'<section class="pratique"><h2>Pour l\'implémenter</h2>{liens_recettes(recs, "../")}</section>' if recs else ""
         autres = [q for q in PATTERNS if q != pid and (set(lst(PATTERNS[q].get("notions", ""))) & set(lst(p.get("notions", ""))))][:4]
-        voisins = f'<section class="card"><h2 class="nodot">Patterns voisins</h2>{liens_patterns(autres, "../")}</section>' if autres else ""
-        corps = (f'<p class="kicker"><a href="index.html">Architectures</a> · design pattern</p><h1>{esc(p["title"])}</h1>{aka}<p class="lead">{esc(p.get("resume",""))}</p>{meta}'
+        voisins = f'<section><h2>Architectures voisines</h2>{liens_patterns(autres, "../")}</section>' if autres else ""
+        corps = (f'<h1>{esc(p["title"])}</h1><p class="lead">{inline(p.get("resume",""))}</p>{aka}{meta}'
                  f'<article class="prose">{h}</article>{bas}{pra}{voisins}')
-        page(f"architectures/{pid}.html", p["title"], corps)
-        add_search(p["title"] + " (design pattern)", f"architectures/{pid}.html", p["body"] + " " + p.get("resume", "") + " " + p.get("aka", ""), "Architecture")
+        page(f"architectures/{pid}.html", p["title"], corps, side=toc_html(toks, profond=False)
+             + '<nav aria-label="Toutes les architectures"><p>Architectures</p><ul>' + "".join(f'<li><a href="{q}.html"{" aria-current=page" if q == pid else ""}>{esc(PATTERNS[q]["title"])}</a></li>' for q in PATTERNS) + "</ul></nav>")
+        add_search(p["title"], f"architectures/{pid}.html", p["body"] + " " + p.get("resume", "") + " " + p.get("aka", ""), "Architecture")
         comp.append((pid, p, niv, tds))
     lignes = "".join(f'<tr><td><a href="{pid}.html"><strong>{esc(p["title"])}</strong></a></td><td>{esc(p.get("probleme", p.get("resume", "")))}</td><td>{esc(p.get("controle", ""))}</td><td>{esc(p.get("cout", ""))}</td>'
                      f'<td>{" ".join(TDS[t][0] for t in tds if t in TDS)}</td></tr>' for pid, p, niv, tds in comp)
@@ -415,9 +520,9 @@ def build_patterns():
     for fam, sous in FAMILLES:
         cs = [c for c in comp if c[1].get("famille") == fam]
         if not cs: continue
-        sect += f'<h2>{fam}</h2><p class="note">{sous}</p><div class="cards">' + "".join(
-            f'<a class="card link" href="{pid}.html"><h3>{esc(p["title"])}</h3><p>{esc(p.get("resume", ""))}</p><p class="tags"><span class="niv">{"●" * niv}{"○" * (3 - niv)}</span>{"".join(f"<span>{TDS[t][0]}</span>" for t in tds if t in TDS)}</p></a>'
-            for pid, p, niv, tds in cs) + "</div>"
+        sect += f'<section class="famrec"><h2>{fam}</h2><p class="intro">{sous}</p><div class="rangs">' + "".join(
+            f'<a class="rec" href="{pid}.html"><span class="num"></span><b>{esc(p["title"])}</b><span class="res">{inline(p.get("resume", ""))}</span><span class="ou">{", ".join(TDS[x][0] for x in tds if x in TDS)}</span></a>'
+            for pid, p, niv, tds in cs) + "</div></section>"
     idx = ('<h1>Architectures d\'agents</h1><p class="lead">Les montages que nous explorons dans le cours, présentés comme des <strong>design patterns</strong> : une intention, un problème, une structure, une dynamique, des conséquences. Un pattern n\'est pas une recette de code : c\'est un choix d\'architecture que vous justifierez avec des mesures.</p>'
            '\n\n{{fig:spectre}}\n\n'
            '<h2>Choisir son pattern</h2><table><thead><tr><th>Votre besoin</th><th>Commencez par</th></tr></thead><tbody>'
@@ -436,7 +541,7 @@ def build_patterns():
            '<h2>Comparer d\'un coup d\'œil</h2><table><thead><tr><th>Pattern</th><th>Problème résolu</th><th>Qui décide ?</th><th>Coût en tokens</th><th>Vu en</th></tr></thead><tbody>' + lignes + '</tbody></table>'
            '<div class="callout"><strong>Règle d\'ingénieur.</strong> Prenez l\'architecture la plus simple qui résout le problème, puis <strong>mesurez</strong> avant d\'en changer. Au TD5, le workflow classique est la référence à laquelle comparer les agents ; au TD6, le score du jeu fait foi.</div>')
     h, _ = md_render(idx)
-    page("architectures/index.html", "Architectures d'agents", h)
+    page("architectures/index.html", "Architectures", h.replace('<a class="headerlink"', '<a class="headerlink" hidden'), fil=[], large=True)
 
 # ----------------------------------------------------------------------------- pages transverses
 def collecter_sections(titre_h2):
@@ -448,24 +553,33 @@ def collecter_sections(titre_h2):
     return res
 
 def build_depannage():
-    parts = ['<h1>Dépannage</h1><p class="lead">Les symptômes classiques de chaque TD, rassemblés. Commencez par la <a href="recettes/diagnostiquer-une-panne.html">recette de diagnostic en cinq minutes</a>.</p>']
-    parts.append('<div class="card"><h2 class="nodot">Les trois vérifications universelles</h2><ol><li><code>curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele</code> doit répondre <code>"statut":"OK"</code>.</li>'
-                 '<li>Le profil attendu est actif (log de démarrage : <em>The following profiles are active</em>).</li>'
-                 '<li>Reproduisez avec le profil <code>simule</code> : si ça marche, c\'est le modèle ; sinon, c\'est votre code.</li></ol></div>')
-    for td, num, theme, txt in collecter_sections("En cas de blocage"):
+    parts = ['<h1>Dépannage</h1><p class="lead">Tapez un mot du message d\'erreur ou ce que vous observez. Tous les symptômes connus des six TD sont ici.</p>'
+             '<label class="cherche">Votre symptôme<input id="symptome" type="search" autocomplete="off" placeholder="409, connection refused, vide, lent…"></label><p id="nb" role="status"></p>'
+             '<section class="card"><h2 class="nodot">Trois vérifications, dans l\'ordre</h2><ol><li><code>curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele</code> répond <code>"statut":"OK"</code>.</li>'
+             '<li>Le profil attendu est actif. Le journal de démarrage affiche <em>The following profiles are active</em>.</li>'
+             '<li>L\'erreur persiste avec le profil <code>simule</code> ? C\'est votre code. Elle disparaît ? C\'est le modèle.</li></ol>'
+             '<p>La méthode complète : <a href="recettes/diagnostiquer-une-panne.html">diagnostiquer une panne en cinq minutes</a>.</p></section>']
+    commun = [("commun", "Tous les TD", "", (CONTENT / "depannage-commun.md").read_text(encoding="utf-8"))]
+    for td, num, theme, txt in commun + collecter_sections("En cas de blocage"):
         h, _ = md_render(txt)
-        parts.append(f'<section id="{td}"><h2><a href="td/{td}.html">{num}</a> · {esc(theme)}</h2>{h}</section>')
-        add_search(f"Dépannage {num}", f"depannage.html#{td}", txt, "Dépannage")
+        h = qui_fait(h)
+        titre = f'<a href="td/{td}.html">{num}</a> {esc(theme)}' if theme else "Démarrage et modèle, dans tous les TD"
+        parts.append(f'<section class="sympt" id="{td}"><h2>{titre}</h2>{h}</section>')
+        for lig in re.findall(r"<tr>(.*?)</tr>", h, flags=re.S):
+            c = [propre(x) for x in re.findall(r"<td[^>]*>(.*?)</td>", lig, flags=re.S)]
+            if len(c) >= 2: SEARCH.append({"t": c[0], "p": num, "u": f"depannage.html#{td}", "g": "Dépannage", "x": ". ".join(c[1:])})
+    add_search("Dépannage", "depannage.html", "erreur panne symptôme blocage", "Aide")
     page("depannage.html", "Dépannage", "".join(parts))
 
 def build_ressources():
     parts = ['<h1>Ressources</h1><p class="lead">Documentations et lectures citées dans les sujets, par TD. Les extraits de code des sujets sont des repères : <strong>la documentation de la version fournie fait foi</strong>.</p>']
     for td, num, theme, txt in collecter_sections("Ressources"):
         h, _ = md_render(txt)
-        parts.append(f'<section id="{td}"><h2><a href="td/{td}.html">{num}</a> · {esc(theme)}</h2>{h}</section>')
+        parts.append(f'<section id="{td}"><h2><a href="td/{td}.html">{num}</a> {esc(theme)}</h2>{h}</section>')
         add_search(f"Ressources {num}", f"ressources.html#{td}", txt, "Ressource")
     page("ressources.html", "Ressources", "".join(parts))
 
+AVANT = {"cm1": ["td1", "td2"], "cm2": ["td3", "td4", "td5"], "cm3": ["td6"]}
 def build_cours():
     (OUT / "cours").mkdir(parents=True, exist_ok=True)
     (OUT / "assets" / "deck.css").write_text(CM.css_shadow(), encoding="utf-8")
@@ -482,26 +596,28 @@ def build_cours():
                 corps.append(f'<h2 class="sect">{esc(s["debut"])}</h2>')
             corps.append(f'<figure class="slide" id="{s["id"]}" data-n="{s["i"] + 1}"><div class="stage"><div class="deck" style="--pg:&quot;{s['i'] + 1}&quot;"><template shadowrootmode="open"><link rel="stylesheet" href="../assets/deck.css">{s["html"]}</template></div></div>'
                          f'<figcaption><a href="#{s["id"]}">#{s["i"] + 1}</a> · {esc(s["titre"] or s["id"])}</figcaption></figure>')
-            add_search(f"{nom} · {s['titre'] or s['id']}", f"cours/{cm}.html#{s['id']}", s["eyebrow"] + " " + re.sub(r"<[^>]+>", " ", s["html"]), "Cours")
-        side = f'<p class="sidetitle">{nom}</p><ul>{"".join(index)}</ul>'
-        entete = (f'<p class="kicker"><a href="index.html">Cours</a></p><h1>{nom} · {esc(resume)}</h1>'
-                  f'<p class="lead">{len(sl)} diapositives. Cliquez sur une diapositive pour la lire en plein écran (flèches ← → pour naviguer, Échap pour fermer).</p>'
-                  f'<p>{btn_pdf}<a class="btn ghost" href="{GITHUB}/tree/main/cours">Sources sur GitHub</a></p>')
-        page(f"cours/{cm}.html", nom, entete + "".join(corps), side=side,
+            add_search(f"{s['titre'] or s['id']}", f"cours/{cm}.html#{s['id']}", nom + " " + re.sub(r"<[^>]+>", " ", s["html"]), "Cours")
+        side = f'<nav class="toc" aria-label="Sommaire"><p>{nom}</p><ul>{"".join(index)}</ul></nav>'
+        entete = (f'<h1>{nom}. {esc(resume)}</h1>'
+                  f'<p class="lead">{len(sl)} diapositives. Cliquez sur l\'une d\'elles pour l\'agrandir, puis naviguez avec les flèches du clavier.</p>'
+                  f'<p>{btn_pdf}<a class="btn ghost" href="{GITHUB}/tree/main/cours">Sources sur GitHub</a></p>'
+                  '<div class="vue"><span id="l-vue">Afficher</span><span class="seg" role="group" aria-labelledby="l-vue"><button type="button" data-d="grand" aria-pressed="true">En grand</button><button type="button" data-d="vign" aria-pressed="false">En vignettes</button></span></div>')
+        page(f"cours/{cm}.html", nom, entete + f'<div id="diapos">{"".join(corps)}</div>', side=side,
              extra_head='<link rel="preconnect" href="https://fonts.googleapis.com">'
                         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">'
                         '<script src="../assets/cours.js" defer></script>')
-        cartes.append(f'<a class="card pick" href="{cm}.html"><h3>{nom}</h3><p>{esc(resume)}</p><p class="note">{len(sl)} diapositives</p></a>')
+        cartes.append(f'<li><a href="{cm}.html"><span class="n">{nom}</span><b>{esc(resume)}</b><span class="l">{esc(", ".join(TDS[x][0] for x in AVANT[cm]))}</span><span class="l">{len(sl)} diapositives</span></a></li>')
     page("cours/index.html", "Cours",
-         '<h1>Cours</h1><p class="lead">Les diapositives des trois cours magistraux, à relire avant un TD ou pour retrouver une notion. Les notions du site renvoient directement aux diapositives concernées.</p>'
-         f'<div class="grid3">{"".join(cartes)}</div>'
+         '<h1>Cours</h1><p class="lead">Les diapositives des trois cours magistraux, et les TD que chacun prépare.</p>'
+         f'<ul class="seances">{"".join(cartes)}</ul>'
          '<p class="note">Les PDF sont aussi dans le dossier <code>cours/</code> du dépôt étudiant, avec les sources des diapositives.</p>')
 
 def build_commun():
     t = (CONTENT / "sujets" / "00-informations-communes.md").read_text(encoding="utf-8")
     h, tokens = md_render(re.sub(r"^# .*\n", "", t, count=1))
-    page("commun.html", "Informations communes", f'<h1>Informations communes</h1><article class="sujet">{h}</article>', side=toc_html(tokens))
-    add_search("Informations communes (organisation, outils, Git, sécurité)", "commun.html", t, "Infos")
+    h = lier_fiches(qui_fait(h), "")
+    page("commun.html", "Organisation et règles", f'<h1>Organisation et règles</h1><article class="sujet">{h}</article>', side=toc_html(tokens))
+    index_sections(h, "commun.html", "Organisation et règles", "Aide")
 
 def build_preparation():
     t = (CONTENT / "preparation.md").read_text(encoding="utf-8")
@@ -509,20 +625,20 @@ def build_preparation():
     n = iter(range(1, 99))
     h = re.sub(r"<li>\[ \] (.*?)</li>", lambda m: f'<li class="task"><label><input type="checkbox" data-k="prep-c{next(n)}"> {m.group(1)}</label></li>', h, flags=re.S)
     page("preparation.html", "Préparer son ordinateur", f'<h1>Préparer son ordinateur</h1><article class="sujet">{h}</article>', side=toc_html(tokens))
-    add_search("Préparer son ordinateur : Java 21, Maven, Git Bash, LM Studio, Ollama (Windows, Mac)", "preparation.html", t, "Infos")
+    index_sections(h, "preparation.html", "Préparer son ordinateur", "Aide")
 
 def build_credits():
     t = (CONTENT / "credits.md").read_text(encoding="utf-8")
     h, tokens = md_render(t)
     page("credits.html", "Crédits", f'<h1>Crédits et usage de l\'IA</h1><article class="sujet">{h}</article>', side=toc_html(tokens))
-    add_search("Crédits : usage de l'IA pour concevoir le cours (fournisseur, modèle, tokens)", "credits.html", t, "Infos")
+    add_search("Crédits : usage de l'IA pour concevoir le cours (fournisseur, modèle, tokens)", "credits.html", t, "Aide")
 
 def build_outils():
     t = (CONTENT / "outils.md").read_text(encoding="utf-8")
     h, tokens = md_render(t)
     h = h.replace('src="img/', 'src="td/img/')
     page("outils.html", "Outils", f'<h1>Outils : voir ce que font vos agents</h1><article class="sujet">{h}</article>', side=toc_html(tokens))
-    add_search("Outils : /agents, /pilotage, /chat, jeu, MCP, API de suivi", "outils.html", t, "Outils")
+    index_sections(h, "outils.html", "Outils", "Outil")
 
 def build_code():
     lignes = []
@@ -532,9 +648,9 @@ def build_code():
                       r"|^\| (Vous écrivez[^|\n]*) \| ([^|\n]*Fourni[^|\n]*) \|\n\| ?-+.*?\n\| (.*?) \| (.*?) \|\s*$", t, flags=re.M)
         assert m, f"{fichier} : tableau « Fourni / À vous » introuvable"
         fourni, ecrit = (m.group(3), m.group(4)) if m.group(1) else (m.group(8), m.group(7))
-        ecrit, fourni = inline(ecrit), inline(fourni)
+        ecrit, fourni = qui_fait(inline(ecrit)), qui_fait(inline(fourni))
         nb = len(TODOS[td])
-        lignes.append(f'<section class="card" id="{td}"><h2 class="nodot"><a href="td/{td}.html">{num}</a> · <code>{dossier}</code></h2>'
+        lignes.append(f'<section class="card" id="{td}"><h2 class="nodot"><a href="td/{td}.html">{num}</a> <code>{dossier}</code></h2>'
                       f'<p><a class="btn" href="{GITHUB}/tree/main/{dossier}">Ouvrir sur GitHub</a> {lien_zip(td)} '
                       f'<span class="cnt">{nb} marqueur{"s" if nb > 1 else ""} TODO</span></p>'
                       f'<div class="grid2"><div><h3>Vous écrivez</h3><p>{ecrit}</p></div><div><h3>Fourni</h3><p>{fourni}</p></div></div></section>')
@@ -546,37 +662,72 @@ def build_code():
          '<li>En retard ? Repartez du dossier du TD suivant : rien n\'est perdu.</li></ol></div>' + "".join(lignes))
     add_search("Carte du code : dossiers de départ, TODO", "code.html", "dossier de départ todo squelette fourni à écrire", "Code")
 
+CROISSANCE = {   # ce que chaque TD ajoute à l'application
+    "td1": "La clinique existe, sans IA. Vous décidez où placer chaque règle, pour qu'aucun client ne puisse la contourner.",
+    "td2": "Un modèle répond en français et appelle les méthodes de la clinique. Il propose un rendez-vous, une personne confirme.",
+    "td3": "Quatre sources hors de la clinique. Vous mesurez ce que coûte chaque façon de les donner au modèle.",
+    "td4": "Le modèle choisit lui-même la suite de ses actions. Vous écrivez la boucle, et surtout ce qui l'arrête.",
+    "td5": "Le travail se partage entre deux agents, et chacun n'a que les outils de son rôle.",
+    "td6": "Vos agents jouent dans une autre application, reliée par le protocole MCP. Le score dit quelle architecture tient.",
+}
+
+def schema_croissance():
+    B = lambda x, y, w, h, a, b="": (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5"/><text x="{x + w / 2}" y="{y + h / 2 + (-3 if b else 5)}" text-anchor="middle">{a}</text>'
+                                     + (f'<text class="p" x="{x + w / 2}" y="{y + h / 2 + 16}" text-anchor="middle">{b}</text>' if b else ""))
+    F = lambda *ds: "".join(f'<path d="{d}"/>' for d in ds)
+    g = {1: B(10, 346, 200, 58, "Pages et API", "pour le personnel") + B(250, 346, 190, 58, "Règles métier", "le service") + B(480, 346, 190, 58, "Base de données", "dossiers et rendez-vous") + F("M210 375H246", "M440 375H476"),
+         2: B(250, 14, 190, 58, "Modèle", "de langage") + B(250, 128, 190, 58, "Dr Gribouille", "le chat et sa mémoire") + B(250, 242, 190, 58, "Outils internes", "lire, proposer") + F("M345 128V76", "M345 186V238", "M345 300V342"),
+         3: B(480, 128, 190, 58, "Wikipédia, tarifs", "le web, un fichier Excel") + B(480, 242, 190, 58, "Remèdes, agenda", "une base, un calendrier") + F("M440 150H476", "M440 168H460V271H476"),
+         4: B(10, 128, 200, 58, "Agent", "une boucle, des arrêts") + F("M210 146H230V43H246", "M110 186V271H246"),
+         5: B(10, 14, 200, 58, "Deux rôles", "vétérinaire et gardien") + F("M110 72V124"),
+         6: B(480, 14, 190, 58, "Jeu de la clinique", "relié par MCP") + F("M170 72V100H575V76")}
+    corps = "".join(f'<g class="g" data-n="{n}">{x}</g>' for n, x in sorted(g.items(), reverse=True))
+    desc = " ".join(f"{TDS[k][0]} : {v}" for k, v in CROISSANCE.items())
+    return (f'<svg viewBox="0 0 680 418" role="img" aria-label="Ce que chaque TD ajoute à l\'application. {esc(desc)}"><defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>{corps}</svg>')
+
 def build_index(totaux):
-    cards = []
+    lignes = ""
     for s in SEANCES:
         if s in TDS:
             num, theme, _, _, livrable = TDS[s]
-            cards.append(f'<a class="seance td" href="td/{s}.html" data-prefix="{s}-" data-total="{totaux[s]}"><span class="s-n">{num}</span><strong>{esc(theme)}</strong>'
-                         f'<span class="s-l">{esc(livrable)}</span><span class="bar"><i></i></span><span class="pct">0 %</span></a>')
-        else:
-            nom, _, _, resume = CM.CMS[s]
-            cards.append(f'<a class="seance cm" href="cours/{s}.html"><span class="s-n">{nom}</span><strong>Cours magistral</strong><span class="s-l">{esc(resume)}</span></a>')
-    corps = f"""<section class="hero"><p class="kicker">M2 MIAGE IPM · Université Toulouse Capitole</p>
-<h1>Réussir les TD <em>IA agentiques</em> avec Spring AI</h1>
-<p class="lead">Un seul endroit pour lire les sujets, retrouver la notion de cours qui manque, déplier un indice quand vous bloquez, et copier une recette qui marche. Fil rouge : la clinique des créatures fantastiques du Dr Gribouille.</p>
-<p><a class="btn" href="preparation.html">Préparer son ordinateur</a> <a class="btn" href="td/td1.html">Commencer par le TD1</a> <a class="btn ghost" href="code.html">Télécharger le code</a> <a class="btn ghost" href="depannage.html">J'ai une erreur</a> <a class="btn ghost" href="commun.html">Règles et organisation</a></p></section>
-<h2>Votre parcours</h2><div class="parcours">{"".join(cards)}</div>
-<p class="note">Votre progression (cases cochées, points de contrôle) est enregistrée dans <strong>ce navigateur</strong> uniquement.</p>
-<h2>Comment utiliser ce site pendant un TD</h2>
-<div class="cards four">
-<div class="card"><h3>1 · Lisez le sujet</h3><p>Le sujet complet de chaque TD est ici, avec un sommaire et des cases à cocher pour l'avant-séance.</p></div>
-<div class="card"><h3>2 · Bloqué ? Un indice</h3><p>Chaque étape a un bloc <em>Besoin d'aide ?</em> : des indices <strong>progressifs</strong>, à déplier un par un. Ils orientent, ils ne donnent pas la solution.</p></div>
-<div class="card"><h3>3 · Comprendre la notion</h3><p>Les <a href="notions/index.html">fiches Notions</a> rappellent l'essentiel et renvoient à la diapositive du <a href="cours/index.html">cours</a> qui en parle.</p></div>
-<div class="card"><h3>4 · Copier le geste</h3><p>Les <a href="recettes/index.html">recettes</a> donnent le squelette, la vérification et les pièges. Vous adaptez, vous ne recopiez pas.</p></div></div>
-<h2>Trois réflexes</h2>
-<div class="cards three"><div class="card"><h3>Vérifier le modèle</h3><pre><code>curl -u gribouille:gribouille \\
-  localhost:8080/api/diagnostic/modele</code></pre><p><a href="recettes/verifier-modele.html">Recette →</a></p></div>
-<div class="card"><h3>Lancer avec un profil</h3><pre><code>mvn spring-boot:run \\
- -Dspring-boot.run.profiles=lmstudio</code></pre><p><a href="recettes/profils-lancement.html">Recette →</a></p></div>
-<div class="card"><h3>Tenir le journal</h3><pre><code>JOURNAL.md
-5 à 10 lignes par TD</code></pre><p><a href="recettes/journal.html">Recette →</a></p></div></div>
-<h2>Règle d'or</h2><p class="callout">Faites chaque TD à votre rythme, avec les points de contrôle : si un point échoue, ne continuez pas, lisez le tableau « En cas de blocage ». Un assistant IA est libre en TD : notez ce que vous lui demandez et ce que vous vérifiez. Deux évaluations sont prévues (à mi-parcours et en fin d'UE) ; leur forme n'est pas encore fixée.</p>"""
-    page("index.html", "Accueil", corps)
+            lignes += (f'<li><a href="td/{s}.html"><span class="n">{num}</span><b>{esc(theme)}</b><span class="l">{esc(livrable)}</span>'
+                       f'<span class="progress" data-prefix="{s}-" data-total="{totaux[s]}"><span class="bar"><i></i></span><span class="pct">0 %</span></span></a></li>')
+        else: lignes += f'<li><a class="cm" href="cours/{s}.html"><span class="n">{CM.CMS[s][0]}</span><b>{esc(CM.CMS[s][3])}</b></a></li>'
+    onglets = "".join(f'<button type="button" aria-pressed="false">{TDS[k][0]}</button>' for k in TDS)
+    dits = "".join(f'<p class="dit"><b>{esc(TDS[k][1])}</b>{esc(CROISSANCE[k])} <a href="td/{k}.html">Ouvrir le {TDS[k][0]}</a></p>' for k in TDS)
+    hero = f"""<section class="hero"><div><div><h1>Une clinique, six TD, et des agents à garder sous contrôle</h1>
+<p class="lead">Vous partez d'une application Spring Boot ordinaire. À chaque TD, elle gagne une capacité. À la fin, une équipe d'agents soigne des créatures fantastiques, et vous savez expliquer ses réussites comme ses échecs.</p>
+<p><a class="btn" id="reprendre" href="td/td1.html" hidden>Reprendre</a><a class="btn" id="premier" href="preparation.html">Préparer mon ordinateur</a><a class="btn ghost" href="td/td1.html">Ouvrir le TD1</a></p></div>
+<div class="crois"><div class="seg" role="group" aria-label="Voir l'application à la fin de chaque TD" hidden>{onglets}</div>{schema_croissance()}{dits}</div></div></section>"""
+    corps = f"""<h2 style="margin-top:.6em">De quoi avez-vous besoin ?</h2>
+<div class="besoin"><a href="depannage.html"><b>J'ai une erreur</b><span>Cherchez-la par son message ou son symptôme.</span></a>
+<a href="notions/index.html"><b>Je ne comprends pas une idée du cours</b><span>Une fiche par notion, avec un schéma et un auto-test.</span></a>
+<a href="recettes/index.html"><b>Je ne sais pas comment l'écrire</b><span>Des recettes : squelette de code, vérification, pièges.</span></a>
+<a href="code.html"><b>Je cherche le code de départ</b><span>Un dossier par TD, sur GitHub ou en ZIP.</span></a></div>
+<h2>Les séances</h2><ul class="seances">{lignes}</ul>
+<p class="note">Votre progression reste dans ce navigateur. Personne d'autre ne la voit.</p>
+<h2>Pendant un TD</h2>
+<p>Suivez les étapes dans l'ordre. Chacune se termine par un <strong>point de contrôle</strong> : s'il échoue, ne continuez pas. Ouvrez un indice, un seul à la fois, puis la notion ou la recette liée.</p>
+<p>Un assistant IA est autorisé en TD : notez ce que vous lui demandez, et ce que vous vérifiez.</p>
+<div class="gestes"><div><h3><a href="recettes/profils-lancement.html">Lancer avec un profil</a></h3><pre><code>mvn spring-boot:run \\
+ -Dspring-boot.run.profiles=lmstudio</code></pre></div>
+<div><h3><a href="recettes/verifier-modele.html">Vérifier le modèle</a></h3><pre><code>curl -u gribouille:gribouille \\
+ localhost:8080/api/diagnostic/modele</code></pre></div>
+<div><h3><a href="recettes/journal.html">Tenir son journal</a></h3><p>5 à 10 lignes par TD dans <code>JOURNAL.md</code>. Il prépare la comparaison du TD6.</p></div></div>
+<p class="callout"><strong>Évaluation.</strong> Deux évaluations sont prévues, à mi-parcours et en fin d'UE. Leur forme n'est pas encore fixée. <a href="commun.html">Organisation et règles</a></p>"""
+    page("index.html", "Accueil", corps, hero=hero, large=True)
+
+def build_404():
+    page("404.html", "Page introuvable", '<h1>Cette page n\'existe pas</h1><p class="lead">L\'adresse est incomplète, ou la page a changé de nom.</p><p><button class="btn" type="button" data-chercher>Rechercher dans le site</button><a class="btn ghost" href="index.html">Retour à l\'accueil</a></p>', root=SITE_URL, fil=[])
+
+def build_hors_ligne():
+    """Service worker : réseau d'abord, copie locale si le réseau tombe (salle de TD saturée)."""
+    base = ["./", "index.html", "depannage.html", "preparation.html", "commun.html", "code.html", "notions/index.html", "recettes/index.html"] + [f"td/{k}.html" for k in TDS] \
+        + [f"notions/{k}.html" for k in NOTIONS] + [f"recettes/{k}.html" for k in RECETTES] + [f"assets/{x}" for x in ("site.css", "site.js", "pygments.css", "search-index.json")] + [f"assets/fonts/{x.name}" for x in sorted((SITE / "assets" / "fonts").glob("*.woff2"))]
+    import hashlib
+    v = hashlib.sha256(b"".join((OUT / (b if b != "./" else "index.html")).read_bytes() for b in base)).hexdigest()[:12]
+    js = (SITE / "assets" / "sw.js").read_text(encoding="utf-8").replace("__VERSION__", v).replace("__PAGES__", json.dumps(base))
+    (OUT / "sw.js").write_text(js, encoding="utf-8"); (OUT / "assets" / "sw.js").unlink()
 
 # ----------------------------------------------------------------------------- main
 def main():
@@ -584,16 +735,17 @@ def main():
     OUT.mkdir(parents=True)
     shutil.copytree(SITE / "assets", OUT / "assets")
     if (CONTENT / "sujets" / "img").exists(): shutil.copytree(CONTENT / "sujets" / "img", OUT / "td" / "img")   # images des sujets (chemin relatif identique à celui du dépôt)
-    (OUT / "assets" / "pygments.css").write_text(
-        HtmlFormatter(style="default").get_style_defs(".codehilite") + "\n" +
-        HtmlFormatter(style="monokai").get_style_defs('[data-theme="dark"] .codehilite'), encoding="utf-8")
+    sombre = HtmlFormatter(style="github-dark").get_style_defs('[data-theme="dark"] .codehilite')
+    clair = HtmlFormatter(style="xcode").get_style_defs(".codehilite")
+    garder = lambda css: "\n".join(l for l in css.splitlines() if re.search(r"\.codehilite \.\w+ ?\{", l) and ".err " not in l)   # couleurs des mots seulement : fond et cadre viennent de site.css
+    (OUT / "assets" / "pygments.css").write_text(garder(clair).replace("#836C28", "#6A5520") + "\n" + garder(sombre), encoding="utf-8")
     ZIPS.update(construire_zips())
     totaux = {td: build_td(td) for td in TDS}
-    build_notions(); build_recettes(); build_patterns(); build_depannage(); build_ressources(); build_cours(); build_commun(); build_code(); build_outils(); build_preparation(); build_credits(); build_index(totaux)
-    add_search("Accueil", "index.html", "accueil parcours TD CM progression", "Accueil")
+    build_notions(); build_recettes(); build_patterns(); build_depannage(); build_ressources(); build_cours(); build_commun(); build_code(); build_outils(); build_preparation(); build_credits(); build_index(totaux); build_404()
     (OUT / "assets" / "search-index.json").write_text(json.dumps(SEARCH, ensure_ascii=False), encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
-    (OUT / "404.html").write_text('<meta http-equiv="refresh" content="0; url=index.html">', encoding="utf-8")
+    build_hors_ligne()
+    if SANS_LIEN: print("titres cités sans fiche correspondante :", ", ".join(sorted(SANS_LIEN)))
     print(f"site généré : {len(list(OUT.rglob('*.html')))} pages dans {OUT}")
 
 if __name__ == "__main__":
