@@ -26,7 +26,7 @@ application-local.yml             vos réglages et secrets (ignoré par Git) : p
 ## Dans la clinique
 | Profil | Effet |
 |---|---|
-| `lmstudio`, `groq`, `claude`, `gemini` | choisit le fournisseur |
+| `lmstudio`, `gemini`, `nvidia`, `cloudflare`, `groq`, `openrouter`, `ragarenn`, `claude` | choisit le fournisseur (voir la recette *Choisir son modèle*) |
 | `simule` | modèle simulé déterministe (tests) |
 | `persistant` | base dans un fichier : données et conversations survivent au redémarrage |
 | `jeu` | active le client MCP (TD6) |

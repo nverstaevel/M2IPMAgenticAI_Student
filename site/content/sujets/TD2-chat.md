@@ -25,20 +25,26 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 
 ## Avant la séance
 
-- [ ] Partez du dossier de départ `td2-chat` (il contient une application TD1 complète plus le code fourni) ou, pour garder votre propre TD1, copiez `td1-clinique` en `td2-chat` et ajoutez-y le code fourni (y compris la méthode `rechercherCreatures` de `CliniqueService` et de `CreatureRepository`). Travaillez dans la copie.
+- [ ] Partez du dossier de départ `td2-chat` (il contient une application TD1 complète plus le code fourni) ou, pour garder votre propre TD1, copiez `td1-clinique` en `td2-chat` et ajoutez-y le code fourni (y compris les méthodes `rechercherCreatures`, `trouverSoigneur` et `verifierPlanification` de `CliniqueService`, et `findByNomContainingIgnoreCaseOrderByNom` de `CreatureRepository`). Travaillez dans la copie.
 - [ ] Choisissez **un** fournisseur de modèle et vérifiez-le (voir le tableau ci-dessous). Le modèle doit gérer l'appel d'outils.
-- [ ] Lisez la partie *Outillage* du support de CM1 (douze slides, à la fin) et arrivez avec un modèle qui répond.
+- [ ] Lisez la partie *À lire avant le TD2 · Outillage* du support de CM1 et arrivez avec un modèle qui répond.
 - [ ] Relisez aussi dans le support de CM1 : *Écrire un prompt système*, *Tokens et contexte*, *Température*, *Appel d'outils*, *Confirmation des écritures*.
 
 ### Choisir son fournisseur
 
 | Fournisseur | Mise en route | Profil Spring |
 | --- | --- | --- |
-| [Ollama](https://ollama.com) (local, défaut) | `ollama pull qwen2.5:7b` | aucun |
+| [Ollama](https://ollama.com) (local, défaut) | `ollama pull qwen3.5:4b` (3,4 Go) | aucun |
 | [LM Studio](https://lmstudio.ai) (local) | démarrer le serveur local (port 1234) | `lmstudio` |
-| Claude (API Anthropic) | clé dans `ANTHROPIC_API_KEY` | `claude` |
-| Gemini (API Google) | clé dans `GEMINI_API_KEY` | `gemini` |
-| Groq (compatible OpenAI) | clé dans `GROQ_API_KEY` | `groq` |
+| Gemini (API Google), gratuit | clé dans `GEMINI_API_KEY` | `gemini` |
+| NVIDIA, gratuit | clé dans `NVIDIA_API_KEY` | `nvidia` |
+| Cloudflare, gratuit | `CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_API_TOKEN` | `cloudflare` |
+| Groq, gratuit (100 requêtes par jour) | clé dans `GROQ_API_KEY` | `groq` |
+| OpenRouter, gratuit (50 requêtes par jour) | clé dans `OPENROUTER_API_KEY` | `openrouter` |
+| RAGaRenn, avec votre compte universitaire | `RAGARENN_API_KEY` et `RAGARENN_MODEL` | `ragarenn` |
+| Claude (API Anthropic), payant | clé dans `ANTHROPIC_API_KEY` | `claude` |
+
+La page [Choisir son modèle, gratuitement](https://nverstaevel.github.io/M2IPMAgenticAI_Student/recettes/choisir-son-modele.html) compare ces offres, leurs quotas et la mise en route. Une question avec outils coûte au moins deux requêtes : **préparez deux fournisseurs**, au cas où le premier atteindrait son quota en séance.
 
 Lancement : `mvn spring-boot:run -Dspring-boot.run.profiles=lmstudio` (ou dans Spring Tools : *Run Configurations… > Profile*). Les clés vont dans des variables d'environnement, **jamais dans Git**. Sans modèle disponible, le profil `simule` répond de façon déterministe : `outil:rechercherProprietaires:{"nom":"brume"}` déclenche l'appel de l'outil.
 

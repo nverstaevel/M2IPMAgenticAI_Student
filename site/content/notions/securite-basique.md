@@ -1,13 +1,13 @@
 ---
 title: Sécurité : rôles, authentification, CSRF
-resume: Deux rôles (PERSONNEL, ADMIN) et une règle simple pour l'API.
-cm: CM1 — Rappel Spring Boot : Tester l’API sans navigateur ; Confirmation des écritures
+resume: Deux rôles (PERSONNEL pour écrire, LECTURE pour consulter) et une règle simple pour l'API.
+cm: CM1 — Tester l’API sans navigateur ; Proposer, puis confirmer
 td: td1, td2
 famille: spring
 ordre: 5
 ---
 ## L'idée
-Spring Security protège les URL par **rôle**. Deux rôles suffisent ici : `PERSONNEL` et `ADMIN`.
+Spring Security protège les URL par **rôle**. Deux rôles suffisent ici : `PERSONNEL`, qui consulte et écrit, et `LECTURE`, qui consulte seulement.
 
 ## Comprendre
 
@@ -19,9 +19,9 @@ Spring Security protège les URL par **rôle**. Deux rôles suffisent ici : `PER
 
 | Symptôme | Cause probable |
 |---|---|
-| 401 | pas d'identifiants |
-| 403 sur un `GET` | mauvais rôle |
-| 403 sur un `POST` | CSRF non ignoré pour `/api/**` |
+| 401, ou 302 vers la page de connexion | pas d'identifiants, ou identifiants faux |
+| 403 sur un `POST` avec `visiteur` | mauvais rôle : c'est la règle, pas une panne |
+| 403 sur un `POST` avec `gribouille` | CSRF non ignoré pour `/api/**` |
 
 ## Dans la clinique
 Le bouton **Confirmer** du TD2 appelle un endpoint réservé à `PERSONNEL`. **Le modèle n'a aucun outil pour l'appeler** : c'est ce qui rend la confirmation fiable.
@@ -36,5 +36,5 @@ Le bouton **Confirmer** du TD2 appelle un endpoint réservé à `PERSONNEL`. **L
 - Mettre un mot de passe en clair ailleurs que dans le TD.
 
 ## Auto-test
-Q: Un `POST` sur `/api/…` répond 403 alors que vous êtes connecté. Premier réflexe ?
-R: Vérifier la configuration CSRF : elle doit être ignorée pour `/api/**`.
+Q: Un `POST` sur `/api/…` répond 403 alors que vous êtes connecté. Quelles deux causes vérifier ?
+R: D'abord le rôle : `LECTURE` n'a pas le droit d'écrire. Ensuite CSRF, qui doit être ignoré pour `/api/**`.

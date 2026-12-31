@@ -2,10 +2,10 @@
  "sb-archi": {"notions": ["couches-spring"], "recettes": []},
  "sb-entite": {"notions": ["jpa-entites"], "recettes": ["entites-et-donnees"]},
  "sb-repo": {"notions": ["spring-data-services"], "recettes": []},
- "sb-service": {"notions": ["spring-data-services"], "recettes": ["regle-metier-et-test"]},
+ "sb-service": {"notions": ["spring-data-services"], "recettes": []},
  "sb-rest": {"notions": ["api-rest-validation"], "recettes": ["endpoint-rest"]},
  "sb-erreurs": {"notions": ["api-rest-validation"], "recettes": ["endpoint-rest"]},
- "sb-test": {"notions": ["securite-basique"], "recettes": ["securiser-api", "regle-metier-et-test"]},
+ "sb-test": {"notions": ["securite-basique"], "recettes": ["regle-metier-et-test"]},
  "arch-td1": {"notions": ["couches-spring", "securite-basique"], "recettes": []},
  "seq-td1": {"notions": ["couches-spring", "api-rest-validation"], "recettes": []},
  "sb-config": {"notions": ["profils-secrets"], "recettes": ["profils-lancement"]},
@@ -41,7 +41,7 @@
  "cm1-descr": {"notions": ["appel-outils"], "recettes": ["ajouter-un-outil"]},
  "cm1-confirm": {"notions": ["confirmation-ecritures"], "recettes": ["proposer-confirmer"]},
  "seq-confirm": {"notions": ["confirmation-ecritures"], "recettes": ["proposer-confirmer"]},
- "cm1-modeles": {"notions": ["tester-sans-modele"], "recettes": ["verifier-modele", "tester-avec-modele-simule"]},
+ "cm1-modeles": {"notions": ["tester-sans-modele"], "recettes": ["choisir-son-modele", "verifier-modele"]},
  "td2-guide": {"notions": ["appel-outils", "confirmation-ecritures"], "recettes": ["ajouter-un-outil", "comparer-prompts"]},
  "cm2-ports": {"notions": ["port-adaptateur"], "recettes": ["port-adaptateur-profils"]},
  "arch-ports": {"notions": ["port-adaptateur"], "recettes": ["port-adaptateur-profils"]},
@@ -94,5 +94,9 @@
  "spec-criteres": {"notions": ["evaluer-agent"], "recettes": ["comparer-deux-architectures"]},
  "td6-guide": {"notions": ["mcp"], "recettes": ["client-mcp", "comparer-deux-architectures"]},
  "sma-nouveau": {"notions": ["agents-roles"], "recettes": []},
- "sma-autonomie": {"notions": ["workflow-ou-agent", "arrets-agent"], "recettes": []}
+ "sma-autonomie": {"notions": ["workflow-ou-agent", "arrets-agent"], "recettes": []},
+ "ouv-agent": {"notions": ["workflow-ou-agent"], "recettes": []},
+ "sb-question": {"notions": ["couches-spring"], "recettes": []},
+ "outil-question": {"notions": ["appel-outils"], "recettes": ["ajouter-un-outil"]},
+ "out-paysage": {"notions": ["profils-secrets"], "recettes": ["choisir-son-modele"]}
 }

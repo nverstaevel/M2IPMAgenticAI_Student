@@ -28,7 +28,7 @@ SecurityFilterChain chaine(HttpSecurity http) throws Exception {
 ## Vérifier
 | Appel | Attendu |
 |---|---|
-| `curl localhost:8080/api/creatures` | 401 |
+| `curl localhost:8080/api/proprietaires` | 401, ou 302 vers la page de connexion |
 | `curl -u gribouille:gribouille …` | 200 |
 | `POST` avec identifiants | pas de 403 CSRF |
 | confirmer avec un rôle sans `PERSONNEL` | 403 |

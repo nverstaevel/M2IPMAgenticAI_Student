@@ -3,7 +3,7 @@
 
 ## Organisation
 
-Six TD de 3 h, faits seul ou à deux (comme vous préférez), construisent une même application sur tout le semestre : la clinique des créatures fantastiques et son assistant, le Dr Gribouille. Chaque TD part du résultat du précédent. Si vous êtes en retard, vous récupérez un dossier de reprise (le dossier `tdN-…` du TD précédent, fourni par l'enseignant) au début de la séance suivante.
+Six TD de 3 h, en blocs d'environ 1 h 30 alternés avec le cours, faits seul ou à deux (comme vous préférez), construisent une même application sur tout le semestre : la clinique des créatures fantastiques et son assistant, le Dr Gribouille. Chaque TD part du résultat du précédent. Si vous êtes en retard, vous récupérez un dossier de reprise (le dossier `tdN-…` du TD précédent, fourni par l'enseignant) au début de la séance suivante.
 
 Ordre des séances : CM1, TD1, TD2, CM2, TD3, TD4, TD5, CM3, TD6. Le CM2 couvre les sources externes, la gestion du contexte et la boucle d'agent (ReAct) : il prépare TD3, TD4 et TD5. Le CM3 présente le protocole MCP et le jeu de la clinique (architecture, confiance, évaluation) et prépare le TD6.
 
@@ -36,7 +36,7 @@ Un **point de contrôle** est une vérification que vous pouvez faire seul (une 
 
 ## Outils communs
 
-- **Fournisseur de modèle.** Du TD2 au TD6, choisissez un fournisseur (Ollama ou LM Studio en local, ou une API : Claude, Gemini, Groq) par un profil Spring. Le tableau et les commandes sont au TD2. Le contrôle est toujours le même : `curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele` doit répondre `"statut":"OK"`.
+- **Fournisseur de modèle.** Du TD2 au TD6, choisissez un fournisseur par un profil Spring : un modèle local (Ollama, LM Studio) ou une API, dont plusieurs sont gratuites. La page [Choisir son modèle](https://nverstaevel.github.io/M2IPMAgenticAI_Student/recettes/choisir-son-modele.html) les compare. Le tableau et les commandes sont au TD2. Le contrôle est toujours le même : `curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele` doit répondre `"statut":"OK"`.
 - **Date du jour.** Un modèle ne la connaît pas : le code fourni l'ajoute à la fin des prompts système (classe `DateDuJour`). Sans elle, « demain » ou « jeudi » serait une date inventée.
 - **Fenêtre de contexte (Ollama).** Un prompt plus long que la fenêtre est coupé **sans message d'erreur** : le modèle répond alors sans avoir tout lu. Les TD demandent 8 192 tokens ; pour changer : variable d'environnement `OLLAMA_NUM_CTX` (plus grand = plus de mémoire). Avec LM Studio, la taille se règle au chargement du modèle.
 - **Profil `simule`.** Sans modèle disponible, ce profil remplace le modèle par une réponse déterministe : il sert aux tests et à travailler hors ligne. Il ne dit rien de la qualité d'un vrai modèle.

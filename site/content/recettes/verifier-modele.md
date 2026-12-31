@@ -14,9 +14,10 @@ Avant tout TD à partir du TD2, et dès qu'un comportement vous paraît bizarre.
 
 | Fournisseur | Mise en route | Profil |
 |---|---|---|
-| Ollama (défaut) | `ollama pull qwen2.5:7b` | aucun |
+| Ollama (défaut) | `ollama pull qwen3.5:4b` | aucun |
 | LM Studio | démarrer le serveur local (port 1234) | `lmstudio` |
-| Claude / Gemini / Groq | variable `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` / `GROQ_API_KEY` | `claude` / `gemini` / `groq` |
+| Une API gratuite | une clé dans une variable d'environnement : voir *Choisir son modèle* | `gemini`, `nvidia`, `cloudflare`, `groq`, `openrouter`, `ragarenn` |
+| Claude (payant) | variable `ANTHROPIC_API_KEY` | `claude` |
 | Aucun modèle | réponses déterministes | `simule` |
 
 2. Pour LM Studio, mettez le **nom exact du modèle** (onglet *Developer*) dans `application-local.yml` (copié depuis `application-local.yml.example`, ignoré par Git).

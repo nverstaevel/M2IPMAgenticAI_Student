@@ -1,7 +1,7 @@
 ---
 title: « Proposer, jamais écrire » : la confirmation humaine
 resume: Le modèle prépare une action d'écriture ; seul un humain, par un autre chemin, la valide.
-cm: CM1 — Confirmation des écritures ; CM2 — La proposition d’abord ; Écrire dans l’agenda : proposer, puis confirmer
+cm: CM1 — Proposer, puis confirmer ; CM2 — La proposition d’abord ; Écrire dans l’agenda : proposer, puis confirmer
 td: td2, td3, td4, td5
 famille: outils
 ordre: 2
