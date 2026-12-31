@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Je suis bloqué pendant un TD"
+    url: https://nverstaevel.github.io/M2IPMAgenticAI_Student/depannage.html
+    about: "Cherchez d'abord votre symptôme dans le dépannage. En séance, demandez à l'enseignant : ce sera plus rapide."
+  - name: "Comment écrire une bonne issue ?"
+    url: https://nverstaevel.github.io/M2IPMAgenticAI_Student/contribuer.html
+    about: "Un exemple faible, un exemple utile, et ce que devient votre message."

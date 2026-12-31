@@ -4,7 +4,7 @@
 Usage : python site/build.py          (depuis la racine du dépôt)
 Dépendances : pip install markdown pygments
 """
-import unicodedata, json, re, shutil, html, pathlib, datetime, subprocess, zipfile
+import urllib.parse, unicodedata, json, re, shutil, html, pathlib, datetime, subprocess, zipfile
 import markdown
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -135,7 +135,8 @@ GROUPES = {
     "aide": ("Aide", [("depannage.html", "Dépannage", "Retrouver une erreur par son symptôme"),
                       ("preparation.html", "Préparer son ordinateur", "Java, Maven, Git et un modèle, Windows ou Mac"),
                       ("commun.html", "Organisation et règles", "Rythme, journal, Git, sécurité"),
-                      ("ressources.html", "Ressources", "Les documentations citées, TD par TD")]),
+                      ("ressources.html", "Ressources", "Les documentations citées, TD par TD"),
+                      ("contribuer.html", "Améliorer le cours", "Signaler une erreur, critiquer, proposer")]),
 }
 
 def ic(nom):
@@ -147,6 +148,23 @@ def ic(nom):
 LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 1h10v10h10v10H21v10H11V21H1V11h10z" fill="#0b6353"/>'
         '<path d="M16.6 7c.6 3.4 5 5.2 5 10a5.6 5.6 0 0 1-11.2 0c0-2.3 1.1-3.6 2-4.8.3 1.3.9 2 1.7 2.3C14 11.800 15 9.200 16.600 7z" fill="#ffc68a"/></svg>')
 FAVICON = "data:image/svg+xml," + __import__("urllib.parse", fromlist=["quote"]).quote(LOGO.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))
+
+FORMULAIRES = [("1-erreur.yml", "Signaler une erreur", "Du code qui ne marche pas, une commande qui échoue, un texte faux."),
+               ("2-pas-clair.yml", "Dire que ce n'est pas clair", "Une consigne ambiguë, une notion mal expliquée."),
+               ("3-critique.yml", "Contester une affirmation", "Vous n'êtes pas d'accord, et vous avez de quoi l'appuyer."),
+               ("4-proposition.yml", "Proposer un ajout", "Une panne résolue, un exemple, une ressource, une idée.")]
+
+def lien_issue(modele, rel=None, td=None):
+    q = {"template": modele}
+    if rel: q["page"] = SITE_URL + ("" if rel == "index.html" else rel)
+    if td: q["seance"] = td.upper()
+    return esc(f"{GITHUB}/issues/new?" + urllib.parse.urlencode(q))
+
+def bloc_retour(rel, td=None):
+    """En bas de chaque page : ouvrir une issue GitHub avec l'adresse déjà remplie (site.js ajoute la section)."""
+    m = re.match(r"cours/(cm\d)\.html", rel)
+    return ('<aside class="retour" aria-label="Améliorer cette page"><p><strong>Une erreur, un doute, un désaccord ?</strong> Aidez à améliorer cette page sur GitHub.</p><p>'
+            + "".join(f'<a data-issue href="{lien_issue(f, rel, td or (m and m.group(1)))}">{esc(n)}</a>' for f, n, _ in FORMULAIRES) + "</p></aside>")
 
 def fil_html(rel, titre, root, fil):
     """Fil d'Ariane : Accueil / groupe ou liste parente / page."""
@@ -199,7 +217,7 @@ def page(rel, titre, corps, side="", extra_head="", td_ctx=None, fil=None, hero=
 <nav aria-label="Navigation principale">{nav}</nav>
 <div class="tools"><button id="btn-search" type="button" aria-label="Rechercher">{ic("loupe")}<span>Rechercher</span><kbd>/</kbd></button><button id="btn-theme" type="button" aria-label="Passer du thème clair au thème sombre" title="Thème clair ou sombre">{ic("theme")}</button><button id="btn-menu" type="button" aria-expanded="false" aria-label="Menu">{ic("menu")}</button></div></header>
 <dialog id="search" aria-label="Rechercher dans le site"><form method="dialog"><input id="q" type="search" placeholder="Un mot, un message d'erreur, une classe…" autocomplete="off" aria-label="Rechercher"><button type="submit" value="ok" class="sr" tabindex="-1">Ouvrir</button><button type="submit" value="fermer">Fermer</button></form><ul id="res"></ul><p class="hint"><span id="nres" role="status"></span>Flèches pour choisir, Entrée pour ouvrir.</p></dialog>
-{hero}<div class="layout{' with-side' if side else ''}">{f'<aside class="side" id="somm">{side}</aside><button id="btn-somm" type="button" aria-expanded="false" aria-controls="somm">{ic("liste")}<span>Sommaire</span></button>' if side else ''}<main id="contenu"{' class="large"' if large else ''}>{haut}{corps}</main></div>
+{hero}<div class="layout{' with-side' if side else ''}">{f'<aside class="side" id="somm">{side}</aside><button id="btn-somm" type="button" aria-expanded="false" aria-controls="somm">{ic("liste")}<span>Sommaire</span></button>' if side else ''}<main id="contenu"{' class="large"' if large else ''}>{haut}{corps}{bloc_retour(rel, td_ctx) if rel not in ("404.html", "contribuer.html") else ""}</main></div>
 <footer><div><span>IA agentiques avec Spring AI, M2 MIAGE IPM, Université Toulouse Capitole</span><a href="{GITHUB}">Dépôt étudiant</a><a href="{root}credits.html">Crédits et usage de l'IA</a><span>Version du {datetime.date.today().strftime('%d/%m/%Y')}</span><span>Statistiques de visite anonymes (GoatCounter), sans cookie ni donnée personnelle.</span></div></footer>
 <script data-goatcounter="https://nverstae.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="{root}assets/site.js" defer></script></body></html>"""
@@ -555,6 +573,7 @@ def collecter_sections(titre_h2):
 def build_depannage():
     parts = ['<h1>Dépannage</h1><p class="lead">Tapez un mot du message d\'erreur ou ce que vous observez. Tous les symptômes connus des six TD sont ici.</p>'
              '<label class="cherche">Votre symptôme<input id="symptome" type="search" autocomplete="off" placeholder="409, connection refused, vide, lent…"></label><p id="nb" role="status"></p>'
+             f'<p class="note">Votre panne n\'est pas dans la liste et vous l\'avez résolue ? <a href="{lien_issue("4-proposition.yml", "depannage.html")}">Ajoutez-la</a> pour les suivants.</p>'
              '<section class="card"><h2 class="nodot">Trois vérifications, dans l\'ordre</h2><ol><li><code>curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele</code> répond <code>"statut":"OK"</code>.</li>'
              '<li>Le profil attendu est actif. Le journal de démarrage affiche <em>The following profiles are active</em>.</li>'
              '<li>L\'erreur persiste avec le profil <code>simule</code> ? C\'est votre code. Elle disparaît ? C\'est le modèle.</li></ol>'
@@ -717,12 +736,21 @@ def build_index(totaux):
 <p class="callout"><strong>Évaluation.</strong> Deux évaluations sont prévues, à mi-parcours et en fin d'UE. Leur forme n'est pas encore fixée. <a href="commun.html">Organisation et règles</a></p>"""
     page("index.html", "Accueil", corps, hero=hero, large=True)
 
+def build_contribuer():
+    t = (CONTENT / "contribuer.md").read_text(encoding="utf-8")
+    h, tokens = md_render(t)
+    formulaires = '<div class="liens">' + "".join(f'<a href="{lien_issue(f)}"><b>{esc(n)}</b><span>{esc(d)}</span></a>' for f, n, d in FORMULAIRES) + f'</div><p><a class="btn ghost" href="{GITHUB}/issues">Lire les issues déjà ouvertes</a></p>'
+    h = h.replace("<p>{{formulaires}}</p>", formulaires)
+    page("contribuer.html", "Améliorer le cours", f'<h1>Améliorer le cours</h1><article class="sujet">{h}</article>', side=toc_html(tokens))
+    index_sections(h, "contribuer.html", "Améliorer le cours", "Aide")
+    add_search("Améliorer le cours : ouvrir une issue GitHub", "contribuer.html", "signaler erreur critique proposition contribuer issue", "Aide")
+
 def build_404():
     page("404.html", "Page introuvable", '<h1>Cette page n\'existe pas</h1><p class="lead">L\'adresse est incomplète, ou la page a changé de nom.</p><p><button class="btn" type="button" data-chercher>Rechercher dans le site</button><a class="btn ghost" href="index.html">Retour à l\'accueil</a></p>', root=SITE_URL, fil=[])
 
 def build_hors_ligne():
     """Service worker : réseau d'abord, copie locale si le réseau tombe (salle de TD saturée)."""
-    base = ["./", "index.html", "depannage.html", "preparation.html", "commun.html", "code.html", "notions/index.html", "recettes/index.html"] + [f"td/{k}.html" for k in TDS] \
+    base = ["./", "index.html", "depannage.html", "preparation.html", "commun.html", "contribuer.html", "code.html", "notions/index.html", "recettes/index.html"] + [f"td/{k}.html" for k in TDS] \
         + [f"notions/{k}.html" for k in NOTIONS] + [f"recettes/{k}.html" for k in RECETTES] + [f"assets/{x}" for x in ("site.css", "site.js", "pygments.css", "search-index.json")] + [f"assets/fonts/{x.name}" for x in sorted((SITE / "assets" / "fonts").glob("*.woff2"))]
     import hashlib
     v = hashlib.sha256(b"".join((OUT / (b if b != "./" else "index.html")).read_bytes() for b in base)).hexdigest()[:12]
@@ -741,7 +769,7 @@ def main():
     (OUT / "assets" / "pygments.css").write_text(garder(clair).replace("#836C28", "#6A5520") + "\n" + garder(sombre), encoding="utf-8")
     ZIPS.update(construire_zips())
     totaux = {td: build_td(td) for td in TDS}
-    build_notions(); build_recettes(); build_patterns(); build_depannage(); build_ressources(); build_cours(); build_commun(); build_code(); build_outils(); build_preparation(); build_credits(); build_index(totaux); build_404()
+    build_notions(); build_recettes(); build_patterns(); build_depannage(); build_ressources(); build_cours(); build_commun(); build_code(); build_outils(); build_preparation(); build_credits(); build_index(totaux); build_contribuer(); build_404()
     (OUT / "assets" / "search-index.json").write_text(json.dumps(SEARCH, ensure_ascii=False), encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
     build_hors_ligne()

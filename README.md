@@ -34,6 +34,10 @@ Code fourni pour les TD « IA agentiques avec Spring AI » (M2 MIAGE IPM, Univer
 - **TD6** : lancez d'abord le jeu (`mvn spring-boot:run` dans `jeu-bestiaire`, port 8090), puis la clinique avec le profil `jeu`.
 - Les sujets et les diapositives sont sur le [site](https://nverstaevel.github.io/M2IPMAgenticAI_Student/).
 
+## Améliorer le cours
+
+Une erreur, un passage flou, un désaccord, une idée ? [Ouvrez une issue](https://github.com/nverstaevel/M2IPMAgenticAI_Student/issues/new/choose). [Comment écrire une issue utile](https://nverstaevel.github.io/M2IPMAgenticAI_Student/contribuer.html). Le dépôt est public : ni clé d'API, ni donnée personnelle.
+
 ## Crédits et usage de l'IA
 
 Ce cours a été conçu par Nicolas Verstaevel avec l'aide d'une IA générative : fournisseur **Anthropic**, modèle **Claude Sonnet 5.5** (`claude-sonnet-5-5`) pour la phase de finalisation et **Claude Opus 5.6** (`claude-opus-5-6`) pour la relecture de décembre 2026, via l'application Claude (session agentique). Sur une phase de travail de novembre 2026, seule mesurée : 115 requêtes, 107 460 tokens de sortie, 440 083 tokens écrits en cache et 29 744 221 relus depuis le cache. Le total du cours est plus élevé. Détails sur la page « Crédits et usage de l'IA » du site (`site/content/credits.md`).

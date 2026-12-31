@@ -1,0 +1,49 @@
+name: "J'ai une idée ou une ressource à ajouter"
+description: "Panne à documenter, exemple, article, outil, exercice, amélioration du site"
+title: "[Proposition] "
+labels: ["proposition"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Où ?
+      description: L'adresse de la page, le numéro de la diapositive ou le fichier et la ligne. Déjà rempli si vous venez du site.
+      placeholder: "https://nverstaevel.github.io/M2IPMAgenticAI_Student/td/td2.html, étape 3"
+    validations:
+      required: true
+  - type: dropdown
+    id: seance
+    attributes:
+      label: Séance concernée
+      options: [Aucune en particulier, CM1, CM2, CM3, TD1, TD2, TD3, TD4, TD5, TD6]
+      default: 0
+  - type: textarea
+    id: idee
+    attributes:
+      label: Votre proposition
+      description: Pour une panne, donnez le symptôme, la cause et la solution qui a marché.
+    validations:
+      required: true
+  - type: textarea
+    id: utilite
+    attributes:
+      label: À qui cela servirait, et quand
+      description: Par exemple, « à ceux qui utilisent Ollama sur Mac, au TD2 ».
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Lien ou source
+      description: Dites en une phrase ce qu'on y apprend, et si vous l'avez lu ou essayé.
+  - type: checkboxes
+    id: verif
+    attributes:
+      label: Avant d'envoyer
+      options:
+        - label: Je n'ai mis ni clé d'API, ni mot de passe, ni donnée personnelle. Cette page est publique.
+          required: true
+        - label: J'ai cherché si une issue semblable existe déjà.
+          required: true
+        - label: Si une IA m'a aidé, j'ai vérifié moi-même ce que j'écris ici, et je le dis.
+          required: true

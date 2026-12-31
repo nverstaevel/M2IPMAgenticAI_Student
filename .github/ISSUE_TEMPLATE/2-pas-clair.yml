@@ -1,0 +1,47 @@
+name: "Un passage n'est pas clair"
+description: "Consigne ambiguë, notion mal expliquée, étape où l'on se perd"
+title: "[Pas clair] "
+labels: ["pas clair"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Où ?
+      description: L'adresse de la page, le numéro de la diapositive ou le fichier et la ligne. Déjà rempli si vous venez du site.
+      placeholder: "https://nverstaevel.github.io/M2IPMAgenticAI_Student/td/td2.html, étape 3"
+    validations:
+      required: true
+  - type: dropdown
+    id: seance
+    attributes:
+      label: Séance concernée
+      options: [Aucune en particulier, CM1, CM2, CM3, TD1, TD2, TD3, TD4, TD5, TD6]
+      default: 0
+  - type: textarea
+    id: passage
+    attributes:
+      label: Le passage
+      description: Citez la phrase ou l'étape.
+    validations:
+      required: true
+  - type: textarea
+    id: compris
+    attributes:
+      label: Ce que vous avez compris, ou ce qui vous a bloqué
+      description: C'est l'information la plus utile. Une mauvaise compréhension montre où le texte trompe.
+    validations:
+      required: true
+  - type: textarea
+    id: mieux
+    attributes:
+      label: Comment l'écririez-vous ?
+      description: Facultatif, surtout si vous avez fini par comprendre.
+  - type: checkboxes
+    id: verif
+    attributes:
+      label: Avant d'envoyer
+      options:
+        - label: Je n'ai mis ni clé d'API, ni mot de passe, ni donnée personnelle. Cette page est publique.
+          required: true
+        - label: J'ai cherché si une issue semblable existe déjà.
+          required: true

@@ -67,6 +67,10 @@ Un **point de contrôle** est une vérification que vous pouvez faire seul (une 
 
 Le journal sert à l'analyse critique du TD6 et à garder une trace de votre progression.
 
+## Améliorer le cours
+
+Vous trouvez une erreur, un passage flou, une affirmation discutable ? Ouvrez une *issue* sur le dépôt étudiant. La page [Améliorer le cours](https://nverstaevel.github.io/M2IPMAgenticAI_Student/contribuer.html) donne les formulaires et des exemples. Une critique appuyée sur une mesure ou une source est la bienvenue, y compris contre ce que dit le cours.
+
 ## Règles de sécurité
 
 - **Secrets.** Clés d'API et clé JSON de votre compte de service Google ne vont jamais dans Git. Utilisez des variables d'environnement ou un fichier `application-local.yml`, déjà ignoré par le `.gitignore` fourni.

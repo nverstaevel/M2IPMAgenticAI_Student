@@ -1,0 +1,55 @@
+name: "Je ne suis pas d'accord"
+description: "Une affirmation, un choix technique ou une comparaison que vous contestez"
+title: "[Critique] "
+labels: ["critique"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Où ?
+      description: L'adresse de la page, le numéro de la diapositive ou le fichier et la ligne. Déjà rempli si vous venez du site.
+      placeholder: "https://nverstaevel.github.io/M2IPMAgenticAI_Student/td/td2.html, étape 3"
+    validations:
+      required: true
+  - type: dropdown
+    id: seance
+    attributes:
+      label: Séance concernée
+      options: [Aucune en particulier, CM1, CM2, CM3, TD1, TD2, TD3, TD4, TD5, TD6]
+      default: 0
+  - type: textarea
+    id: affirmation
+    attributes:
+      label: Ce que dit le cours
+      description: Citez l'affirmation ou décrivez le choix.
+    validations:
+      required: true
+  - type: textarea
+    id: objection
+    attributes:
+      label: Votre objection
+      description: Dites dans quel cas l'affirmation est fausse, trop générale ou dépassée.
+    validations:
+      required: true
+  - type: textarea
+    id: preuve
+    attributes:
+      label: Sur quoi vous vous appuyez
+      description: Une mesure faite en TD, une trace, une documentation, un article. Donnez le lien ou les chiffres.
+    validations:
+      required: true
+  - type: textarea
+    id: changement
+    attributes:
+      label: Ce qu'il faudrait changer
+  - type: checkboxes
+    id: verif
+    attributes:
+      label: Avant d'envoyer
+      options:
+        - label: Je n'ai mis ni clé d'API, ni mot de passe, ni donnée personnelle. Cette page est publique.
+          required: true
+        - label: J'ai cherché si une issue semblable existe déjà.
+          required: true
+        - label: Si une IA m'a aidé, j'ai vérifié moi-même ce que j'écris ici, et je le dis.
+          required: true

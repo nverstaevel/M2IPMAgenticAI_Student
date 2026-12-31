@@ -1,0 +1,54 @@
+name: "Quelque chose est faux ou ne marche pas"
+description: "Code qui ne compile pas, commande qui échoue, erreur dans une page ou une diapositive"
+title: "[Erreur] "
+labels: ["erreur"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Où ?
+      description: L'adresse de la page, le numéro de la diapositive ou le fichier et la ligne. Déjà rempli si vous venez du site.
+      placeholder: "https://nverstaevel.github.io/M2IPMAgenticAI_Student/td/td2.html, étape 3"
+    validations:
+      required: true
+  - type: dropdown
+    id: seance
+    attributes:
+      label: Séance concernée
+      options: [Aucune en particulier, CM1, CM2, CM3, TD1, TD2, TD3, TD4, TD5, TD6]
+      default: 0
+  - type: textarea
+    id: constat
+    attributes:
+      label: Ce que vous avez fait, et ce qui s'est passé
+      description: La commande tapée, puis le message d'erreur complet. Pour une erreur dans le texte, citez le passage.
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce que vous attendiez
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Votre configuration
+      description: Seulement si le problème vient du code ou de l'installation.
+      placeholder: "Windows 11, Java 21, LM Studio avec qwen/qwen3.5-4b, profil lmstudio"
+  - type: textarea
+    id: piste
+    attributes:
+      label: Votre hypothèse
+      description: Facultatif. D'où vient le problème, selon vous ? Comment l'avez-vous contourné ?
+  - type: checkboxes
+    id: verif
+    attributes:
+      label: Avant d'envoyer
+      options:
+        - label: Je n'ai mis ni clé d'API, ni mot de passe, ni donnée personnelle. Cette page est publique.
+          required: true
+        - label: J'ai cherché si une issue semblable existe déjà.
+          required: true
+        - label: Si une IA m'a aidé, j'ai vérifié moi-même ce que j'écris ici, et je le dis.
+          required: true

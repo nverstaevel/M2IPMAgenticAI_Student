@@ -115,9 +115,12 @@ const zone=$('.haut-page');
 if(zone){const page=location.pathname.replace(/^.*M2IPMAgenticAI_Student\//i,'').replace(/^\//,'')||'index.html',cle='m2ipm:avis:'+page;let prev=null;try{prev=localStorage.getItem(cle)}catch(e){}
  const b=document.createElement('div');b.className='avis';b.innerHTML='<span>Page utile ?</span><button type="button" data-v="up">Oui</button><button type="button" data-v="down">Non</button><span role="status"></span>';
  const aff=()=>{$$('button',b).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===prev))};aff();
- b.addEventListener('click',e=>{const x=e.target.closest('button');if(!x||x.dataset.v===prev)return;prev=x.dataset.v;try{localStorage.setItem(cle,prev)}catch(y){}aff();$('[role=status]',b).textContent=prev==='up'?'Merci.':'Merci. Dites à votre enseignant ce qui bloque.';
+ b.addEventListener('click',e=>{const x=e.target.closest('button');if(!x||x.dataset.v===prev)return;prev=x.dataset.v;try{localStorage.setItem(cle,prev)}catch(y){}aff();$('[role=status]',b).textContent=prev==='up'?'Merci.':'Merci. Dites-nous pourquoi en bas de page.';
   try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'avis/'+prev+'/'+page,title:(prev==='up'?'👍 ':'👎 ')+document.title,event:true})}catch(y){}});
  zone.appendChild(b)}
+
+/* issues : ajouter à l'adresse la section que l'on est en train de lire */
+$$('a[data-issue]').forEach(a=>a.addEventListener('click',()=>{const s=$('.side a.on'),h=location.hash||(s&&s.getAttribute('href'));if(!h)return;const u=new URL(a.href),p=u.searchParams.get('page');if(p){u.searchParams.set('page',p.split('#')[0]+decodeURIComponent(h));a.href=u}}));
 
 /* consultation hors ligne des pages (réseau d'abord, copie locale en secours) */
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register(root+'sw.js').catch(()=>{}));
