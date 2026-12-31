@@ -15,10 +15,15 @@ Pour qu'un modèle réponde à partir d'un gros document, deux voies : tout vers
 | Stratégie | + | − |
 |---|---|---|
 | **A** tout dans le prompt | simple | cher à chaque question, lent, passage utile noyé |
-| **B** outil de recherche | peu de tokens, rapide | la qualité dépend de la recherche |
+| **B** chercher d'abord | peu de tokens, rapide | la qualité dépend de la recherche |
 | **C** similarité (vecteurs) | trouve le sens, pas seulement les mots | infrastructure supplémentaire |
 
+Deux façons de faire B : le **code** cherche avec les mots de la question (c'est ce que mesure le TD3), ou le **modèle** appelle un outil de recherche et choisit ses mots-clés. La seconde coûte un appel de plus, mais peut reformuler et relancer.
+
 On ne tranche pas à l'intuition : on **mesure** (`mesures.csv` : tokens, latence, coût, exactitude), puis on dit **à partir de quelle taille** A cesse d'être raisonnable.
+
+## Nouveau ou pas ?
+Retrouver le bon passage est un problème de **recherche d'information**, étudié depuis les années 1960. Le mot RAG date de 2020 ([Lewis et al.](https://arxiv.org/abs/2005.11401)). **Ce qui change** : le passage retrouvé est lu par un modèle qui rédige, et une mauvaise recherche donne une réponse fausse mais fluide.
 
 ## À retenir
 - La taille du corpus décide : petit → A suffit ; grand → B.

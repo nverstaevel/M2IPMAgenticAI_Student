@@ -120,7 +120,7 @@ def jpa():
 
 @fig
 def sortie_structuree():
-    b = B(20, 40, 170, 60, "« Ma licorne boite\ndepuis ce matin… »") + B(250, 30, 200, 80, ".entity(Triage.class)\n+ schéma ajouté au prompt", "acc") + B(510, 20, 190, 100, "record Triage(\n  espece = Licorne,\n  symptome = boiterie,\n  urgence = MOYENNE)", "warn")
+    b = B(20, 40, 170, 60, "« Ma licorne boite\ndepuis ce matin… »") + B(250, 30, 200, 80, ".entity(TriageResultat.class)\n+ schéma ajouté au prompt", "acc") + B(510, 20, 190, 100, "record TriageResultat(\n  espece = Licorne,\n  urgence = MOYENNE,\n  symptomes = [boiterie])", "warn")
     b += A([(190, 70), (250, 70)]) + A([(450, 70), (510, 70)])
     b += N(350, 150, "texte libre → objet Java typé : plus besoin de parser une phrase")
     return svg(170, b, "Sortie structurée")
@@ -149,11 +149,11 @@ def port_adaptateur():
 
 @fig
 def strategies_contexte():
-    b = N(185, 14, "A · Tout dans le prompt", cls="t tb") + N(535, 14, "B · Outil de recherche", cls="t tb")
+    b = N(185, 14, "A · Tout dans le prompt", cls="t tb") + N(535, 14, "B · Chercher d'abord", cls="t tb")
     b += B(10, 26, 150, 56, "Question\n+ gros extrait\ndu corpus", "warn") + B(220, 30, 100, 44, "Modèle", "acc") + A([(160, 54), (220, 54)])
     b += N(185, 100, "lent, cher, passage utile noyé\n→ simple, mais ne passe pas à l'échelle", cls="t s")
-    b += B(330, 40, 90, 44, "Question") + B(460, 40, 80, 44, "Modèle", "acc") + B(630, 40, 80, 44, "outil\nchercher")
-    b += A([(420, 62), (460, 62)]) + A([(540, 52), (630, 52)], "mots-clés", ly=-9) + A([(630, 74), (540, 74)], "3 passages", ly=14)
+    b += B(345, 40, 80, 44, "Question") + B(465, 40, 90, 44, "Recherche\n(votre code)") + B(630, 40, 80, 44, "Modèle", "acc")
+    b += A([(425, 62), (465, 62)]) + A([(555, 62), (630, 62)], "3 passages", ly=-9)
     b += N(520, 120, "peu de tokens, plus rapide ;\nla qualité dépend de la recherche", cls="t s")
     b += N(360, 160, "On ne tranche pas à l'intuition : on mesure (tokens, latence, coût, exactitude) dans mesures.csv.")
     return svg(180, b, "Deux stratégies de contexte")
@@ -176,15 +176,15 @@ def react():
 @fig
 def arrets():
     ys = [10, 76, 142, 208, 274]
-    qs = ["le modèle demande un outil ?", "étape ≥ plafond ?", "tokens ≥ budget ?", "même appel que l'étape précédente ?", "l'outil a levé une erreur ?"]
-    sort = ["REPONSE_FINALE", "PLAFOND_ETAPES", "BUDGET_TOKENS", "BOUCLE_DETECTEE", "ERREUR"]
+    qs = ["le modèle répond ?", "il demande un outil ?", "même appel que l'étape précédente ?", "outil exécuté : tokens ≥ budget ?", "étape ≥ plafond ?"]
+    sort = ["ERREUR", "REPONSE_FINALE", "BOUCLE_DETECTEE", "BUDGET_TOKENS", "PLAFOND_ETAPES"]
     b = ""
     for i, (y, q, s) in enumerate(zip(ys, qs, sort)):
-        b += B(20, y, 270, 44, q, "acc") + B(450, y, 200, 44, s, "warn" if i else "")
-        b += A([(290, y + 22), (450, y + 22)], "non" if i == 0 else "oui", ly=-8, cls="")
-        if i < 4: b += A([(155, y + 44), (155, ys[i + 1])], "oui" if i == 0 else "non", lx=16, ly=0)
+        b += B(20, y, 270, 44, q, "acc") + B(450, y, 200, 44, s, "warn" if i != 1 else "")
+        b += A([(290, y + 22), (450, y + 22)], "non" if i < 2 else "oui", ly=-8, cls="")
+        if i < 4: b += A([(155, y + 44), (155, ys[i + 1])], "oui" if i < 2 else "non", lx=16, ly=0)
     b += B(20, 340, 270, 36, "étape suivante : rappeler le modèle") + A([(155, 318), (155, 340)], "non", lx=16, ly=0)
-    return svg(390, b, "Ordre des arrêts d'un agent", "La boucle est bornée : chaque motif d'arrêt est un signal observable, testable avec le modèle simulé.")
+    return svg(390, b, "Ordre des arrêts d'un agent", "La boucle est bornée : chaque motif d'arrêt est un signal observable, testable avec un modèle scripté. L'ordre est celui du code du TD4.")
 
 @fig
 def acteur_critique():

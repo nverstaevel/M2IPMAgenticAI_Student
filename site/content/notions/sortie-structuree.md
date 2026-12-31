@@ -7,7 +7,7 @@ famille: modele
 ordre: 6
 ---
 ## L'idée
-Au lieu de parser une phrase, on demande au modèle de **remplir un objet Java** : `.entity(Triage.class)`.
+Au lieu de parser une phrase, on demande au modèle de **remplir un objet Java** : `.entity(TriageResultat.class)`.
 
 ## Comprendre
 {{fig:sortie_structuree}}
@@ -15,17 +15,18 @@ Au lieu de parser une phrase, on demande au modèle de **remplir un objet Java**
 Spring AI ajoute au prompt le schéma attendu, puis convertit la réponse en objet. Une `enum` limite les valeurs possibles.
 
 ```java
-record Triage(String espece, String symptome, Urgence urgence) {}
-Triage t = clientTriage.prompt().user(texte).call().entity(Triage.class);
+record TriageResultat(String espece, Urgence urgence, String resume, List<String> symptomes) {}
+TriageResultat t = triage.prompt().user(texte).call().entity(TriageResultat.class);
 ```
 
 ## Dans la clinique
-- TD2 : triage d'une demande libre en `Triage`.
+- TD2 : triage d'une demande libre en `TriageResultat`.
 - TD5 : les agents rendent un `Diagnostic` ou un `Critique` structuré, ce qui permet de **chaîner** leurs réponses.
 
 ## À retenir
 - Utilisez un client **séparé**, sans mémoire ni outils.
 - Prévoyez le cas où le format est mauvais (nouvel essai, message clair).
+- Un JSON **conforme** n'est pas un JSON **juste** : devant « Quelle heure est-il ? », le modèle peut remplir une espèce au hasard.
 
 ## Erreurs fréquentes
 - `record` trop riche : plus il y a de champs, plus le modèle se trompe.

@@ -21,6 +21,7 @@ Notez ici, à chaque TD : ce que vous avez fait, ce qui a cassé, ce que vous av
 | Rejets corrects (sur 2) | | |
 | Faux rejets (sur 2) | | |
 | Faux accords (sur 2) | | |
+| Doute justifié (sur 1) | | |
 | Tours moyens | | |
 | Tokens moyens | | |
 | Ce que j'ai changé | | |
@@ -33,6 +34,8 @@ Notez ici, à chaque TD : ce que vous avez fait, ce qui a cassé, ce que vous av
 - Plan observé :
 
 ### Étape 7 — Workflow classique ou agents
+- Ma prédiction : qui gagne sur chaque ligne ?
+
 | Critère | Workflow classique | Superviseur d'agents |
 | --- | --- | --- |
 | Taux de réussite sur 5 exécutions | | |

@@ -16,6 +16,7 @@ public final class PromptsGribouille {
             et ses soigneurs. Pour tout autre sujet, tu déclines poliment.
             Tu ne proposes une consultation qu'avec l'outil proposerConsultation : tu ne peux jamais la confirmer,
             seul un membre du personnel le fait depuis l'interface.
+            Tu es une intelligence artificielle : si on te le demande, tu le dis sans détour.
             """;
 
     private PromptsGribouille() {}

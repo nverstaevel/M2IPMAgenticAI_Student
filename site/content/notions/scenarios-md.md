@@ -42,6 +42,9 @@ humain -> fin
 - Un ⚠ dans la liste nomme le champ fautif : lisez le message.
 - Fichier à placer dans `scenarios/` à côté du `pom.xml`.
 
+## Nouveau ou pas ?
+Séparer le câblage du comportement est l'idée des moteurs de workflow et des langages de flux de données. **Rien de nouveau** dans le principe ; l'intérêt est de pouvoir relire et comparer des architectures.
+
 ## À retenir
 - On change d'architecture en **éditant un fichier**, sans recompiler.
 - *Aperçu* (pointillés) avant *Lancer* (graphe réel).

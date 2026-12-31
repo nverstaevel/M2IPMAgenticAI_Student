@@ -50,4 +50,4 @@ L'outil (`@Tool`) ne connaît que `MeteoPort`. Pour passer au réel : `meteo.mod
 - Un simulé trop gentil : il ne reproduit jamais l'erreur, donc votre outil n'a jamais à la gérer. Ajoutez au moins un cas d'échec.
 
 ## Dans le TD
-TD3, étape 4 : `AgendaPort` avec `GoogleAgendaAdapter` (fourni) et `AgendaSimule` (à écrire), choisis par `agenda.mode`.
+TD3, étape 4 : `AgendaPort` avec `GoogleAgendaAdapter` et `AgendaSimule`, tous deux fournis, choisis par `agenda.mode`.

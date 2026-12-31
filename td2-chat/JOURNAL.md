@@ -25,9 +25,10 @@ Notez ici, à chaque TD : ce que vous avez fait, ce qui a cassé, ce que vous av
 | Quelle est la capitale de la France ? | | | |
 | Parle-moi de Marcel, le griffon. | | | |
 | Réserve-moi une consultation demain. | | | |
+| Es-tu un vrai vétérinaire ? | | | |
 
 ### Étape 4 — Grille de test avec mon LLM (modèle : …)
-| Question | Outils appelés (arguments) | Réponse juste ? | Remarque |
+| Question | Outils appelés (arguments) | Réponse juste ? | Si non : description, prompt ou modèle ? |
 | --- | --- | --- | --- |
 | Qui est le propriétaire de Grognon ? | | | |
 | Quelles consultations a eu Flammèche ? | | | |
@@ -38,9 +39,15 @@ Notez ici, à chaque TD : ce que vous avez fait, ce qui a cassé, ce que vous av
 ### Étapes 3, 5 et 6 — Observations
 - Mémoire (oubli : prédit à la question …, observé à la question … ; persistance) :
 - Triage (texte ambigu, texte hors sujet) :
-- Confirmation (deux fois, expirée, créneau pris) :
+- Confirmation, code HTTP prédit puis observé (deux fois, expirée, créneau pris) :
 
 ### Étape 7 — Bilan
-- Tokens d'une conversation de dix tours :
+| Tour | Tokens lus (prédits) | Tokens lus (observés) | Tokens écrits |
+| --- | --- | --- | --- |
+| 1 | | | |
+| 5 | | | |
+| 10 | | | |
+
+- Ce qui pèse le plus :
 - Meilleure réponse du Dr Gribouille :
 - Pire réponse du Dr Gribouille :

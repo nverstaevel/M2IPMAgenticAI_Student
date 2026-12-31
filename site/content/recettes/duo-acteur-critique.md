@@ -19,8 +19,8 @@ Faire vérifier le diagnostic d'un agent par un second agent doté d'**autres so
 5. Décrivez le graphe dans un scénario `.md` (voir la recette *Écrire un scénario*).
 
 ## Vérifier
-- un cas piégé (le bon traitement est contre-indiqué) provoque au moins un `REJETE` ;
-- le critique **cite** ses sources ;
+- un cas piégé (le premier remède qui vient à l'esprit est contre-indiqué) provoque au moins un `REJETE` ;
+- le critique **cite** ses sources, et la page citée dit bien ce qu'il affirme (ouvrez-la) ;
 - le nombre de tours ne dépasse jamais `max`.
 
 ## Pièges

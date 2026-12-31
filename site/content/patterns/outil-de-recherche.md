@@ -51,7 +51,7 @@ Petit corpus (quelques Ko) : tout dans le prompt est plus simple et souvent plus
 Recherche **par similarité** (vecteurs) : trouve le sens plutôt que les mots exacts.
 
 ## Dans la clinique
-TD3, étape 5 : deux stratégies mesurées dans `mesures.csv` (tokens, latence, coût, exactitude) ; vous cherchez le seuil à partir duquel la stratégie A devient déraisonnable.
+TD3, étape 5 : la recherche est faite par le code, avec les mots de la question (variante la plus simple). Deux stratégies mesurées dans `mesures.csv` (tokens, latence, coût, exactitude) ; vous cherchez le seuil à partir duquel la stratégie A devient déraisonnable.
 
 ## Mesurer
 Tokens d'entrée, latence, coût, exactitude, pour **les deux** stratégies, sur les mêmes questions.

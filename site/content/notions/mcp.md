@@ -16,9 +16,14 @@ ordre: 8
 - **Client MCP** : votre clinique les **découvre** à la connexion (*List tools*), puis les appelle.
 - Transport : *Streamable HTTP*.
 
+**Version du protocole.** Les starters du cours parlent la version 2025-11-25, où la connexion commence par une poignée de main (`initialize`). La version [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/changelog) l'a supprimée, avec les sessions. Dans un tutoriel, regardez d'abord de quelle version il parle.
+
 **À retenir : un outil MCP distant est un `ToolCallback` comme un autre.** Votre code d'agent ne change pas ; seul le point de départ des outils change.
 
 Pour explorer sans écrire de code : `npx @modelcontextprotocol/inspector`, puis *List Tools*.
+
+## Nouveau ou pas ?
+Publier des opérations à distance avec leur description : CORBA, WSDL et OpenAPI l'ont fait. **Ce qui change** : le lecteur de la description est un modèle, qui décide seul de l'appel. Une description malveillante devient donc une attaque.
 
 ## À retenir
 - Démarrez le **jeu avant** la clinique.

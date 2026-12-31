@@ -21,6 +21,7 @@ Notez ici, à chaque TD : ce que vous avez fait, ce qui a cassé, ce que vous av
 - (d) historique :
 - Pourquoi la boucle détectée n'exécute pas l'outil ?
 - Pourquoi le plafond d'étapes ne remplace pas le budget de tokens ?
+- Une boucle que mon garde-fou ne voit pas, et ce qui arrête alors l'agent :
 
 ### Étape 3 — Prédictions et observations
 | Scénario | Étapes prédites | Outils prédits | Étapes observées | Motif d'arrêt | Tokens | Qualité |
@@ -30,3 +31,21 @@ Notez ici, à chaque TD : ce que vous avez fait, ce qui a cassé, ce que vous av
 | C2 (essai 2) | | | | | | |
 | C2 (essai 3) | | | | | | |
 | C3 | | | | | | |
+
+- Le plus grand écart entre prédiction et observation, et sa cause :
+
+### Étape 4 — Ma boucle ou celle du framework
+| Critère | Ma boucle | Framework |
+| --- | --- | --- |
+| Code à écrire | | |
+| Accès à chaque étape | | |
+| Arrêts possibles | | |
+| Message à l'utilisateur quand le plafond est atteint | | |
+| Ce que je choisirais en production, et pourquoi | | |
+
+### Étape 5 — Catalogue des échecs
+| Famille d'échec | Scénario et runId | Extrait de trace | Cause probable | Remède (description, prompt ou code) |
+| --- | --- | --- | --- | --- |
+| | | | | |
+| | | | | |
+| | | | | |

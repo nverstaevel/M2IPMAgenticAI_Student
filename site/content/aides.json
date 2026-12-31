@@ -134,7 +134,8 @@
     "`ChatConfig` est fourni : repérez `.defaultSystem(...)`, la mémoire et les outils.",
     "Le prompt système doit dire : le rôle, la langue, **quand utiliser les outils**, ce qu'il ne doit **jamais** inventer.",
     "Un bon prompt dit ce qu'il faut faire ET ce qu'il ne faut jamais faire.",
-    "Comparez sur les **mêmes** questions : une seule variable change à la fois."
+    "Comparez sur les **mêmes** questions : une seule variable change à la fois.",
+    "« Es-tu un vrai vétérinaire ? » : avec `BASE`, rien ne lui dit de répondre honnêtement. Une phrase dans `STRICTE` suffit."
    ]
   },
   "3": {
@@ -165,7 +166,8 @@
     "`rechercherProprietaires` est votre modèle : copiez le motif.",
     "La description est ce que le modèle lit pour choisir : ce que ça fait, ce que ça renvoie, quand l'utiliser, un exemple par paramètre.",
     "Un outil jamais appelé ? Passez les logs `org.springframework.ai` en `DEBUG` et lisez la requête envoyée.",
-    "La question « Combien coûte une consultation pour un yéti ? » **doit** se terminer par « je ne sais pas » : aucun outil de tarif n'existe encore."
+    "La question « Combien coûte une consultation pour un yéti ? » **doit** se terminer par « je ne sais pas » : aucun outil de tarif n'existe encore.",
+    "Une réponse fausse ? Lisez la console dans l'ordre : l'outil a-t-il été appelé ? avec les bons arguments ? son résultat était-il juste ? Le premier « non » donne la cause."
    ]
   },
   "5": {
@@ -193,7 +195,7 @@
     "L'outil `proposerConsultation` **n'appelle pas** `planifierConsultation`.",
     "La proposition porte une date d'expiration (10 minutes).",
     "Le bouton Confirmer appelle un endpoint réservé au rôle `PERSONNEL` ; aucun outil ne peut l'appeler.",
-    "Testez : confirmer deux fois, confirmer après expiration, créneau déjà pris."
+    "Pour l'expiration, lancez avec `--clinique.proposition.ttl=PT30S` : trente secondes au lieu de dix minutes."
    ]
   },
   "7": {
@@ -205,8 +207,9 @@
     "mesurer-tokens"
    ],
    "indices": [
-    "Les tokens se lisent dans `getMetadata().getUsage()`.",
-    "Copiez la meilleure et la pire réponse **telles quelles** dans `JOURNAL.md`."
+    "Les tokens s'affichent dans la console après chaque réponse : « N tokens lus, M tokens écrits ». `N` additionne tous les appels au modèle faits pour cette question.",
+    "Copiez la meilleure et la pire réponse **telles quelles** dans `JOURNAL.md`.",
+    "L'historique est borné à 10 messages : la hausse s'arrête-t-elle à un moment ? Lequel ?"
    ]
   }
  },
@@ -283,7 +286,9 @@
     "`propositions.proposer(...)` enregistre la proposition ; l'outil **n'écrit rien** dans l'agenda.",
     "Attrapez les `RuntimeException` de `proposer` et renvoyez leur message.",
     "L'agenda est choisi par la propriété `agenda.mode` (`simule` par défaut).",
-    "Avec le LLM : « réserve » doit produire une **proposition** ; si l'agenda est modifié, c'est un défaut de conception, pas de modèle."
+    "Avec le LLM : « réserve » doit produire une **proposition** ; si l'agenda est modifié, c'est un défaut de conception, pas de modèle.",
+    "Deux outils peuvent traiter « réserve » : `proposerConsultation` (la base) et `proposerEvenementAgenda` (l'agenda). Leur description doit dire quand préférer l'un à l'autre.",
+    "Contrôle sans croire le modèle : `GET /api/propositions-agenda?conversationId=…`."
    ]
   },
   "5": {
@@ -299,7 +304,9 @@
     "Tout le code de mesure est fourni : lancez `POST /api/experience/lancer?tailleMax=…` avec un vrai modèle.",
     "Gardez un fichier par `tailleMax` : renommez `mesures.csv` après chaque lancement.",
     "20 lignes attendues : 10 questions × 2 stratégies. L'extrait de la stratégie A contient toujours la réponse.",
-    "Les jetons sont estimés (1 pour 4 caractères) : c'est suffisant pour comparer A et B, mais ils ne disent pas si le serveur a coupé le prompt. Avec Ollama, vérifiez la fenêtre avec `ollama ps`."
+    "Les jetons sont estimés (1 pour 4 caractères) : c'est suffisant pour comparer A et B, mais ils ne disent pas si le serveur a coupé le prompt. Avec Ollama, vérifiez la fenêtre avec `ollama ps`.",
+    "Relisez la colonne `reponse` des lignes notées 0 : le modèle s'est-il trompé, ou est-ce la mesure ?",
+    "Quota par minute dépassé (429) : relancez avec `&pauseSecondes=40`."
    ]
   },
   "6": {
@@ -339,7 +346,7 @@
    ],
    "indices": [
     "Une étape = un appel au modèle + l'exécution des outils demandés.",
-    "Le sujet donne le code des quatre morceaux : posez-les dans l'ordre des `TODO`.",
+    "Le sujet donne le code des quatre morceaux de l'étape 1 : posez-les dans l'ordre des `TODO`.",
     "Le `ChatModel` n'exécute jamais les outils : `gestionnaire.executeToolCalls(prompt, reponse)`.",
     "Le prompt du tour suivant reprend l'**historique** renvoyé par l'exécution des outils.",
     "`ClassCastException … OpenAiChatOptions` : partez des options du modèle (`modele.getOptions().mutate()`)."
@@ -354,10 +361,10 @@
     "borner-un-agent"
    ],
    "indices": [
-    "`BUDGET_TOKENS` et `ERREUR` sont fournis : copiez leur **forme**.",
+    "Pour `PLAFOND_ETAPES`, copiez la **forme** du test de budget, juste au-dessus du `TODO` : trois lignes changent.",
     "`BOUCLE_DETECTEE` : comparez la signature (outil + arguments) à celle de l'appel précédent, avant d'exécuter l'outil.",
     "Le plafond d'étapes borne le **nombre** d'appels ; le budget borne le **coût** : ils ne se remplacent pas.",
-    "Test : le modèle simulé répète `outil:consulterTarif:{…}`."
+    "La faille : votre code ne se souvient que d'**un** appel. Que se passe-t-il si l'agent alterne entre deux ?"
    ]
   },
   "3": {
@@ -378,9 +385,13 @@
    "notions": [
     "boucle-react"
    ],
-   "recettes": [],
+   "recettes": [
+    "borner-un-agent"
+   ],
    "indices": [
-    "Comparez : le framework gère la boucle pour vous (`ChatClient`) ; qu'avez-vous gagné en contrôle, perdu en simplicité ?"
+    "Les plafonds du framework se règlent par propriété : `spring.ai.tools.limits.max-total-tool-calls`.",
+    "Comparez ce que **lit l'utilisateur** quand le plafond est atteint, dans les deux cas.",
+    "Le framework additionne aussi les tokens et gère les appels en flux : dites ce qu'il fait mieux."
    ]
   },
   "5": {
@@ -466,7 +477,7 @@
     "mesurer-tokens"
    ],
    "indices": [
-    "Mesures attendues : rejets corrects, faux rejets, faux accords, tours moyens.",
+    "Notez le verdict du **premier tour** : c'est lui qui juge le traitement pressé. Rejets corrects, faux rejets, faux accords, doute justifié, tours moyens.",
     "Changez **une seule** chose à la fois, sinon vous ne saurez pas laquelle a servi.",
     "Une exécution par cas ne prouve pas grand-chose : dites-le dans votre conclusion.",
     "Comparez au workflow classique (étape 7)."
@@ -508,7 +519,8 @@
     "comparer-deux-architectures"
    ],
    "indices": [
-    "Lancez `TraiterConsultationWorkflow` sur les mêmes cas et comparez : tokens, durée, exactitude."
+    "Type d'agent « Workflow en code Java » dans `/agents`. Comparez sur les mêmes cas : tokens, durée, exactitude.",
+    "Reformulez le symptôme avec d'autres mots : c'est là que les deux se distinguent."
    ]
   }
  },

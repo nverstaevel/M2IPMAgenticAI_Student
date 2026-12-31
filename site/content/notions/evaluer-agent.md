@@ -20,6 +20,9 @@ Un agent est non déterministe : **une exécution ne prouve rien**. On compare d
 
 Une conclusion honnête sait dire : « pas de différence nette sur ces essais ».
 
+## Nouveau ou pas ?
+Fixer les conditions, répéter, comparer à un témoin : c'est la méthode expérimentale. **Ce qui change** : la réponse est un texte, donc la note elle-même est discutable. Vérifiez votre instrument de mesure avant de croire le chiffre.
+
 ## À retenir
 - Les mêmes conditions, sinon on compare des choses différentes.
 - Dispersion + traces = ce qui rend une conclusion crédible.

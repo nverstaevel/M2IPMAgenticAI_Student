@@ -18,7 +18,7 @@ En Spring AI : `@Tool(description = …)` sur la méthode, `@ToolParam(descripti
 
 | Description faible | Description utile |
 |---|---|
-| « Recherche » | « Cherche des propriétaires par nom. Renvoie au plus 5 lignes (id, nom, téléphone). À utiliser avant de parler d'un propriétaire. » |
+| « Recherche » | « Cherche les propriétaires dont le nom contient le texte donné. Renvoie id, nom, prénom et ville. À utiliser avant de parler d'un propriétaire. » |
 | `String nom` | `@ToolParam(description = "Partie du nom, ex. « brume »")` |
 
 **Renvoyez peu** : un outil qui renvoie une table entière sature le contexte.
@@ -26,10 +26,14 @@ En Spring AI : `@Tool(description = …)` sur la méthode, `@ToolParam(descripti
 ## Dans la clinique
 `rechercherProprietaires`, `consultationsDeLaCreature`, `consulterTarif`… chacun appelle un **service** (voir *Couches Spring*).
 
+## Nouveau ou pas ?
+Appeler une procédure sur une autre machine se fait depuis les années 1980 (Birrell et Nelson, 1984). **Ce qui change** : l'appelant choisit la procédure en lisant sa description en langage naturel. La documentation devient du comportement.
+
 ## À retenir
 - Le modèle demande ; l'application exécute.
 - Description = quoi + renvoie quoi + quand + exemple de valeur.
-- Résultat court, format stable.
+- Résultat court, format stable, et rien de confidentiel : ce que l'outil renvoie part chez le fournisseur du modèle.
+- Deux outils qui se ressemblent : dites dans la description **quand préférer l'un à l'autre**.
 
 ## Erreurs fréquentes
 - Outil jamais appelé : description vague, ou modèle sans appel d'outils.

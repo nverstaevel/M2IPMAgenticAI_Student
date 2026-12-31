@@ -35,5 +35,5 @@ client.prompt().user(message)
 - Après redémarrage avec le profil `persistant`, la conversation est toujours là.
 
 ## Pièges
-- Oubli de l'identifiant : toutes les conversations se mélangent (ou une erreur).
+- Oubli de l'identifiant : l'appel est refusé (« conversationId is required »). Même identifiant pour tous : les conversations se mélangent.
 - Fenêtre trop grande : chaque appel coûte plus cher (tokens d'entrée).

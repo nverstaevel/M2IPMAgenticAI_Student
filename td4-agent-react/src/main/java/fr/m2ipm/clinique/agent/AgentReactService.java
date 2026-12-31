@@ -141,7 +141,7 @@ public class AgentReactService {
                             MotifArret.BUDGET_TOKENS, etapes, tokens);
                     return cloturer(runId, idOutil, resultatFinal, resultatFinal.reponse());
                 }
-                // TODO TD4 (étape 2) : arrêt PLAFOND_ETAPES quand numero >= maxEtapes (même forme que le budget ci-dessus).
+                // TODO TD4 (étape 2) : arrêt PLAFOND_ETAPES quand numero >= maxEtapes (même forme que le budget ci-dessus) : c'est le seul morceau dont le code n'est pas dans le sujet.
                 // TODO TD4 (étape 1) : le prompt du tour suivant reprend l'historique renvoyé par l'exécution des outils
                 // (execution.conversationHistory()) et les mêmes `options`.
             }

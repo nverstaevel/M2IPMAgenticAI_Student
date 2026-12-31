@@ -21,6 +21,9 @@ Chaque agent ne reçoit que **les outils dont il a besoin**. Moins un agent peut
 
 C'est la version « agents » de la séparation lecture / écriture : on rend certaines erreurs **impossibles** plutôt qu'improbables.
 
+## Nouveau ou pas ?
+Le principe est formulé en 1975 (Saltzer et Schroeder). **Ce qui change** : l'utilisateur à limiter est un composant qui peut être convaincu par un texte.
+
 ## À retenir
 - Peu d'outils par agent = prompt plus court, choix d'outil plus fiable, surface d'attaque réduite.
 - Lecture et écriture ne vont pas dans le même rôle quand un texte tiers est lu.

@@ -20,6 +20,9 @@ Au lieu d'un seul agent qui fait tout, on **sépare les rôles** : ceux qui prop
 
 À **mesurer**, pas à supposer : rejets corrects, faux rejets, faux accords, tours moyens, tokens, comparés à un **workflow classique** (le même enchaînement écrit en Java).
 
+## Nouveau ou pas ?
+Répartir des tâches entre agents spécialisés est étudié depuis le Contract Net (Smith, 1980), et l'organisation en rôles depuis les années 1990. **Ce qui change** : un rôle s'écrit en trois lignes, et se respecte moins. Deux résultats à connaître : sans source extérieure, un modèle peine à corriger son propre raisonnement ([Huang et al., 2024](https://arxiv.org/abs/2310.01798)) ; les systèmes à plusieurs agents échouent souvent par leur conception, pas seulement par leur modèle ([Cemri et al., 2025](https://arxiv.org/abs/2503.13657)).
+
 ## À retenir
 - Chaque rôle a un travail étroit, donc un prompt court et des outils peu nombreux.
 - Plus de rôles = plus d'appels = plus de tokens : le bénéfice doit se **mesurer**.

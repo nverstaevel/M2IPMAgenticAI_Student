@@ -27,7 +27,7 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 - [ ] Partez du dossier de départ `td3-outils-externes` (il contient votre TD2 corrigé plus le code fourni) ou, pour garder votre propre TD2, copiez `td2-chat` en `td3-outils-externes` et ajoutez-y le code fourni. Travaillez dans la copie.
 - [ ] Fichiers fournis : `tarifs-et-pharmacie.xlsx` (feuilles Tarifs et Pharmacie), le script de la base `catalogue-medicaments`, `grand-bestiaire.txt` (un gros corpus), `questions-reference.csv` (questions et réponses attendues).
 - [ ] Contrôlez le modèle : `curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele` doit répondre `"statut":"OK"`.
-- [ ] Relisez dans le support de CM2 : *Ports et adaptateurs*, *Sources externes*, *Interroger plutôt que charger*.
+- [ ] Relisez dans le support de CM2, partie 1 : *Des ports pour isoler les sources*, *Un outil externe : Wikipédia*, *Tout dans le prompt, ou un outil de recherche ?*.
 
 ## Ressources
 
@@ -43,13 +43,15 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 
 ## Parcours guidé
 
+Le TD se découpe en **deux blocs** : A (étapes 0 à 3, 1 h 10) et B (étapes 4 à 6, 1 h 20). Le bloc B commence par l'agenda ; l'expérience de l'étape 5 tourne seule pendant que vous répondez aux questions.
+
 | Étape | Durée | Vous faites | Point de contrôle |
 | --- | --- | --- | --- |
 | 0. Concevoir avant de coder | 20 min | un tableau d'analyse des quatre sources dans `JOURNAL.md` | tableau rempli, relu par votre voisin |
 | 1. Wikipedia | 10 min | lire l'outil modèle, l'essayer | « Parle-moi du phénix » cite la page ; une page absente donne un message clair |
 | 2. Excel | 20 min | `consulterTarif`, `stockPharmacie`, essai avec votre LLM | tests tarif et stock verts ; le LLM appelle l'outil |
 | 3. Base externe | 20 min | `chercherMedicament(nom, espece)`, essai avec votre LLM | tests verts ; le LLM n'invente pas de dose |
-| 4. Agenda | 30 min | `creneauxLibres`, `proposerEvenementAgenda`, essai avec votre LLM | 7 tests verts ; le LLM propose sans réserver |
+| 4. Agenda | 30 min | `creneauxLibres`, `proposerEvenementAgenda`, essai avec votre LLM | tous les tests verts ; le LLM propose sans réserver |
 | 5. Expérience sur le contexte | 30 min | lancer l'expérience, lire `mesures.csv` | 20 lignes ; vous savez dire où la stratégie A casse |
 | 6. Synthèse | 20 min | tableau, conclusions, journal | cinq lignes de conclusion chiffrées |
 
@@ -99,7 +101,7 @@ curl -u gribouille:gribouille -H 'Content-Type: application/json' \
 **Pas à pas.**
 
 1. 🧰 `TarifsExcelReader` lit le classeur **une seule fois au démarrage** : `tarif(acte, espece)` renvoie un `Optional<Double>`, `stock(medicament)` un `Optional<Integer>`, `unite(medicament)` un texte.
-2. 🧠 Dans `consulterTarif`, suivez les indications écrites dans le code (bloc « À VOUS 1 ») : mettez en forme le prix en euros avec une virgule, et, si l'acte est inconnu, **listez les actes connus** pour que le modèle puisse se corriger.
+2. 🧠 Dans `consulterTarif`, suivez les indications écrites dans le code (bloc « À VOUS 1 ») : mettez en forme le prix en euros avec une virgule, et, si l'acte est inconnu, commencez par « Aucun tarif trouvé » puis **listez les actes connus** pour que le modèle puisse se corriger.
 3. 🧠 Dans `stockPharmacie` (« À VOUS 2 ») : renvoyez la quantité et l'unité, et ajoutez « (rupture) » quand le stock est à zéro.
 4. Lancez les deux tests concernés :
 
@@ -167,16 +169,25 @@ mvn test -Dtest=OutilsExternesTest
 🧠 **Essayez avec votre LLM** (profil `lmstudio`, `groq`, etc., pas `simule`) : les tests passent, mais le modèle choisit-il vos outils ? Posez ces questions au chat, avec `logging.level.org.springframework.ai=DEBUG` pour voir les appels d'outils dans la console :
 
 - « Avez-vous un créneau demain ? » → doit appeler `creneauxLibres` avec la bonne date (le prompt système donne la date du jour), sans proposer 10 h ni 14 h 30
-- « Réserve après-demain à 11 h une consultation pour Flammèche, motif rhume. » → doit appeler proposerEvenementAgenda (puis vérifiez que l'agenda n'a PAS été modifié et que la proposition attend confirmation)
+- « Note dans l'agenda une consultation pour Flammèche après-demain à 11 h, motif rhume. » → doit appeler `proposerEvenementAgenda`
 
 ```bash
 curl -u gribouille:gribouille -H 'Content-Type: application/json' \
   -d '{"conversationId":"td3-t4","message":"Avez-vous un créneau demain ?"}' localhost:8080/api/chat
 ```
 
-Notez dans le tableau « Essais avec le LLM » de `JOURNAL.md` : l'outil appelé, les arguments, et si la réponse est juste. Le modèle doit annoncer une **proposition**, jamais une réservation faite.
+Notez dans le tableau « Essais avec le LLM » de `JOURNAL.md` : l'outil appelé, les arguments, et si la réponse est juste. Le modèle doit annoncer une **proposition**, jamais une réservation faite. Contrôlez-le vous-même, sans croire sa phrase :
 
-**Point de contrôle.** Tous les tests de `OutilsExternesTest` passent (7 sur 7) et les essais avec le LLM sont notés dans le journal. Question de conception, à écrire dans le journal : une consultation existe maintenant dans la base et dans l'agenda. Laquelle fait foi ? Que se passe-t-il quand elles divergent ?
+```bash
+curl -u gribouille:gribouille "localhost:8080/api/propositions-agenda?conversationId=td3-t4"
+```
+
+La proposition est dans la liste, et le créneau de 11 h est encore libre. Dans la page `/chat`, la même proposition apparaît avec un bouton **Confirmer dans l'agenda**.
+
+5. 🧠 **Deux outils qui se ressemblent.** Demandez maintenant « Réserve une consultation pour Flammèche après-demain à 14 h ». Le modèle peut répondre avec `proposerConsultation` (la base, TD2) ou `proposerEvenementAgenda` (l'agenda). Lequel choisit-il, sur trois essais ? Relisez les deux descriptions : rien ne dit quand préférer l'une à l'autre. C'est un défaut de **conception**, pas du modèle. Réécrivez une seule phrase dans l'une des deux et refaites trois essais.
+6. 🧠 Faites deux propositions sur le même créneau, puis confirmez les deux. Prédisez le second code HTTP. À quelle étape du TD1 cela vous fait-il penser ?
+
+**Point de contrôle.** Tous les tests de `OutilsExternesTest` passent et les essais avec le LLM sont notés dans le journal. Question de conception, à écrire dans le journal : une consultation existe maintenant dans la base et dans l'agenda. Laquelle fait foi ? Que se passe-t-il quand elles divergent ?
 
 ### Étape 5 — Expérience sur le contexte
 
@@ -187,7 +198,9 @@ Le corpus `grand-bestiaire.txt` (181 000 caractères, environ 45 000 tokens) est
 | Stratégie | Principe |
 | --- | --- |
 | A. Tout dans le prompt | Un extrait du corpus d'environ `tailleMax` caractères est placé dans le prompt. Il contient **toujours** la réponse, à une position qui change d'une question à l'autre (colonne `position` : début, milieu, fin). |
-| B. Recherche | `chercherDansBestiaire(motsCles)` renvoie au plus 3 passages de 800 caractères. |
+| B. Recherche | Votre code cherche les mots de la question dans le corpus (`chercherDansBestiaire`) et ne met dans le prompt que 3 passages de 800 caractères au plus. |
+
+La stratégie B est un **RAG** réduit à l'essentiel (*retrieval-augmented generation* : retrouver, puis générer). Ici c'est le code qui cherche, pas le modèle ; chercher des passages par mots-clés est un problème de recherche d'information, étudié depuis les années 1960.
 
 Si A se trompe, ce n'est donc jamais parce que la réponse manque dans ce que vous avez envoyé : c'est que le modèle ne l'a pas trouvée, ou qu'il n'a pas tout reçu.
 
@@ -201,13 +214,16 @@ curl -u gribouille:gribouille -X POST "localhost:8080/api/experience/lancer?tail
 
 2. Ouvrez `mesures.csv` (à la racine du projet, séparateur `;`). Il contient 20 lignes : 10 questions × 2 stratégies.
 3. Relancez avec `tailleMax=20000`. **Gardez chaque fichier** (renommez-le `mesures-5000.csv`, etc.). Lancez aussi `60000` si votre modèle est assez rapide (API, ou bonne carte graphique) ; `200000` envoie le corpus entier.
-4. 🧠 Pour chaque lancement, calculez par stratégie : jetons moyens, latence moyenne, coût total, nombre de réponses exactes.
+4. 🧠 **Relisez les réponses notées 0** (dernière colonne) avant de calculer quoi que ce soit : `exactitude` cherche seulement le texte attendu. « 3 semaines » compte 0 alors que « trois semaines » compte 1. Corrigez à la main et notez combien de fois la mesure s'est trompée.
+5. 🧠 Pour chaque lancement, calculez par stratégie : jetons moyens, latence moyenne, coût total, nombre de réponses exactes.
 
 ```csv
-question;strategie;position;bruit;jetons_entree;jetons_sortie;latence_ms;cout_estime;exactitude
-Q1;A;debut;-;1262;35;6120;0.002734;1
-Q1;B;-;-;460;42;1310;0.001172;1
+question;strategie;position;bruit;jetons_entree;jetons_sortie;latence_ms;cout_estime;exactitude;reponse
+Q1;A;debut;-;1262;35;6120;0.002734;1;Un œuf de phénix éclot à 412 degrés, d'après le contexte…
+Q1;B;-;-;460;42;1310;0.001172;1;À 412 degrés…
 ```
+
+**Avec une API gratuite, comptez avant de lancer.** Un lancement fait 20 requêtes. À 20 000 caractères, chaque appel de la stratégie A envoie environ 5 000 tokens : avec 8 000 tokens par minute (Groq), espacez les appels avec `&pauseSecondes=40`. Un appel refusé n'arrête pas l'expérience : il est noté 0, avec le message d'erreur dans la colonne `reponse`.
 
 **Avec un modèle local, comparez d'abord la taille envoyée et la fenêtre de contexte.** 8 192 tokens font environ 25 000 à 30 000 caractères. Au-delà, Ollama coupe le prompt sans prévenir : relancez l'application avec `OLLAMA_NUM_CTX=24576` pour 60 000 caractères (si la mémoire le permet), ou gardez la petite fenêtre et montrez dans vos chiffres ce que la coupure fait perdre. Notez la fenêtre utilisée à côté de chaque mesure.
 
@@ -233,7 +249,8 @@ Q1;B;-;-;460;42;1310;0.001172;1
 | `UnsupportedOperationException : À écrire` | un outil n'est pas encore écrit | c'est normal tant que vous n'avez pas fait l'étape : repérez le `TODO TD3` correspondant |
 | Le test échoue sur un texte (« expected … to contain … ») | votre phrase ne contient pas le mot attendu | lisez le test : il dit ce que la réponse doit contenir (« 80,00 », « rupture », « illisible »…) |
 | Exactitude à 0 partout, quelle que soit la stratégie | profil `simule` : le modèle simulé ne lit pas le contexte | relancer avec un vrai modèle (`lmstudio`, `groq`…) |
-| « context length exceeded » en stratégie A | extrait plus grand que la fenêtre du modèle | c'est un résultat : notez la taille qui fait échouer |
+| « ERREUR … context length exceeded » dans la colonne `reponse` | extrait plus grand que la fenêtre du modèle | c'est un résultat : notez la taille qui fait échouer |
+| « ERREUR … 429 » dans la colonne `reponse` | quota par minute dépassé | ce n'est **pas** un résultat sur le modèle : relancer avec `pauseSecondes` |
 | La stratégie A se trompe d'un coup sur presque tout, sans erreur (Ollama) | prompt coupé sans prévenir : la fenêtre est plus petite que l'extrait | `ollama ps` affiche la fenêtre ; relever `OLLAMA_NUM_CTX`, ou noter ce seuil comme résultat |
 | Le modèle n'appelle pas l'outil, ou l'appelle avec un argument inventé | description trop vague, ou modèle sans appel d'outils | reformuler la description, ajouter un exemple de valeur dans `@ToolParam` ; vérifier avec les logs `DEBUG` ; essayer un autre modèle |
 
@@ -243,7 +260,8 @@ Q1;B;-;-;460;42;1310;0.001172;1
 2. La position du passage utile change-t-elle l'exactitude ? Qu'en déduisez-vous pour la façon d'organiser un prompt ?
 3. Que doit renvoyer un outil : tout, ou le strict nécessaire ? Trouvez un cas où en renvoyer moins fait perdre une information utile.
 4. Parmi vos quatre outils, lesquels renvoient du texte écrit par un tiers ? Que pourrait contenir ce texte ? Gardez la réponse : le TD6 y reviendra.
-5. Votre assistant sait maintenant écrire dans l'agenda. Quelles protections avez-vous mises, et lesquelles manquent encore ?
+5. Votre assistant sait maintenant préparer une écriture dans l'agenda. Quelles protections avez-vous mises, et lesquelles manquent encore ?
+6. Dans la stratégie B, si la recherche ne retrouve pas le bon passage, que répond le modèle ? Qui s'est trompé, et comment le voir dans `mesures.csv` ?
 
 ## Livrable
 

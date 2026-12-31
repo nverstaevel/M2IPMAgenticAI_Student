@@ -21,6 +21,9 @@ C'est la **frontière** qui compte : ce n'est pas une consigne du prompt (« n'�
 ## Dans la clinique
 Le même principe vaut pour la base (TD2), pour Google Agenda (TD3), pour les agents (TD4, TD5) et pour l'application d'un traitement (validation humaine du dossier, TD5).
 
+## Nouveau ou pas ?
+Faire valider une action sensible par une seconde personne est une règle ancienne (banque, aviation). Partager l'initiative entre une personne et un programme est étudié depuis longtemps (Horvitz, 1999). **Ce qui change** : la proposition est bien rédigée même quand elle est fausse, donc plus facile à valider sans la lire.
+
 ## À retenir
 - Le modèle prépare ; l'humain valide ; le service métier exécute.
 - La proposition expire et ne s'applique qu'une fois.

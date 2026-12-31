@@ -50,7 +50,7 @@ Dès que la réponse dépend de **données de l'application**.
 Si la question ne demande que des connaissances générales, ou si un seul appel déterministe suffit (alors un **workflow**).
 
 ## Dans la clinique
-TD2 : cinq outils de lecture sur les services du TD1 (`rechercherProprietaires`, …). TD3 : quatre outils externes (Wikipédia, tarifs, médicaments, agenda).
+TD2 : six outils de lecture sur les services du TD1 (`rechercherProprietaires`, …) et un outil qui propose. TD3 : six outils de plus, sur quatre sources (Wikipédia, tarifs et stock, médicaments, agenda).
 
 ## Mesurer
 Taux de bon outil choisi sur une grille de questions ; tokens ajoutés par les descriptions.

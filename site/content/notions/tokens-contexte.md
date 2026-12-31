@@ -25,6 +25,9 @@ Pour mesurer : `reponse.getMetadata().getUsage()` donne `getPromptTokens()`, `ge
 ## Dans la clinique
 Au TD3, le *grand bestiaire* fait 185 Ko (≈ 46 000 tokens). Tout verser dans le prompt coûte ce prix **à chaque question**, même pour une réponse de trois mots.
 
+## Nouveau ou pas ?
+Payer à l'usage et dimensionner une mémoire limitée n'ont rien de neuf. **Ce qui change** : la qualité, pas seulement le coût, dépend de ce que l'on met dans cette mémoire et de l'endroit où on le place ([Liu et al., 2023](https://arxiv.org/abs/2307.03172)).
+
 ## À retenir
 - Entrée et sortie comptent toutes deux ; l'entrée est relue à chaque appel.
 - Plus la conversation est longue, plus chaque appel est cher.

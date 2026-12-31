@@ -11,17 +11,17 @@ notions: sortie-structuree, chatclient-prompt
 ## Squelette
 ```java
 enum Urgence { FAIBLE, MOYENNE, ELEVEE }
-record Triage(String espece, String symptome, Urgence urgence) {}
+record TriageResultat(String espece, Urgence urgence, String resume, List<String> symptomes) {}
 
 @Bean
-ChatClient clientTriage(ChatClient.Builder builder) {   // sans mémoire, sans outils
+ChatClient triageClient(ChatClient.Builder builder) {   // sans mémoire, sans outils
     return builder.defaultSystem("Tu résumes la demande et estimes l'urgence.").build();
 }
 
-Triage t = clientTriage.prompt()
+TriageResultat t = triageClient.prompt()
         .user("Ma licorne boite depuis ce matin et refuse de manger.")
         .call()
-        .entity(Triage.class);
+        .entity(TriageResultat.class);
 ```
 
 ## Pièges

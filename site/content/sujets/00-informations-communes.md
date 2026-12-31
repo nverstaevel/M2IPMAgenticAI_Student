@@ -5,7 +5,19 @@
 
 Six TD de 3 h, en blocs d'environ 1 h 30 alternés avec le cours, faits seul ou à deux (comme vous préférez), construisent une même application sur tout le semestre : la clinique des créatures fantastiques et son assistant, le Dr Gribouille. Chaque TD part du résultat du précédent. Si vous êtes en retard, vous récupérez un dossier de reprise (le dossier `tdN-…` du TD précédent, fourni par l'enseignant) au début de la séance suivante.
 
-Ordre des séances : CM1, TD1, TD2, CM2, TD3, TD4, TD5, CM3, TD6. Le CM2 couvre les sources externes, la gestion du contexte et la boucle d'agent (ReAct) : il prépare TD3, TD4 et TD5. Le CM3 présente le protocole MCP et le jeu de la clinique (architecture, confiance, évaluation) et prépare le TD6.
+Le cours est découpé en parties, chacune juste avant le TD qu'elle prépare :
+
+| Avant | Partie du cours |
+| --- | --- |
+| TD1 | CM1, partie 1 : ce qu'est un agent, rappel Spring Boot |
+| TD2 | CM1, partie 2 : un modèle, un chat, des outils |
+| TD3 | CM2, partie 1 : des sources, un contexte |
+| TD4 | CM2, partie 2 : une boucle d'agent |
+| TD5 | CM2, partie 3 : plusieurs agents |
+| TD6 | CM3, partie 1 : le protocole MCP et le jeu |
+| la fin | CM3, partie 2 : spécifier un agent, prendre du recul |
+
+Chaque TD se découpe en deux blocs (A et B), avec un point d'arrêt stable entre les deux.
 
 | TD | Thème | Ce que vous livrez |
 | --- | --- | --- |

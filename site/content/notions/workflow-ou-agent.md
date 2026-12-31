@@ -24,6 +24,9 @@ Deux manières d'enchaîner des appels au modèle : un **workflow** (le code dé
 
 **Règle d'ingénieur** : prenez l'option la plus à gauche qui résout le problème. Un agent n'est pas « mieux » : il est plus **flexible** et plus **risqué**.
 
+## Nouveau ou pas ?
+Les moteurs de workflow et la modélisation des processus métier (BPMN) répondent depuis longtemps au cas où le chemin est connu. **Ce qui change** : on peut traiter des demandes que personne n'a prévues, en perdant la garantie du chemin. À lire : [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents).
+
 ## À retenir
 - Le workflow classique est la **référence** à laquelle on compare un agent (TD5).
 - Autonomie ≠ qualité.

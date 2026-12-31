@@ -23,6 +23,9 @@ Une page Wikipédia, une note de propriétaire, un fichier : le modèle ne sait 
 ## Dans la clinique
 TD3 : les pages Wikipédia. TD6 : les **notes des propriétaires** du jeu, écrites par des tiers, parfois piégées.
 
+## Nouveau ou pas ?
+Confondre une donnée et une instruction, c'est déjà l'injection SQL. Détourner un programme qui a des droits que l'attaquant n'a pas, c'est le problème du « confused deputy » (Hardy, 1988). **Ce qui change** : il n'existe pas, pour un prompt, d'équivalent de la requête paramétrée. On ne peut que limiter les dégâts ([Greshake et al., 2023](https://arxiv.org/abs/2302.12173)).
+
 ## À retenir
 - Un texte non maîtrisé est une surface d'attaque.
 - La meilleure défense est **structurelle** (outils, confirmation), pas seulement un prompt.

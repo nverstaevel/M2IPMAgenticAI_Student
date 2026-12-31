@@ -11,7 +11,7 @@
 
 **Vous avez réussi si** votre agent répond au scénario C1 et si, à partir du graphe seul, vous pouvez dire pourquoi il s'est arrêté, combien d'étapes et de tokens il a coûté, et quel outil a fourni chaque information. Le but n'est pas que ça marche toujours : c'est de comprendre pourquoi ça marche parfois.
 
-Ce TD est surtout un TD d'**analyse et de conception** : la boucle ReAct tient en une vingtaine de lignes, que vous écrivez à six endroits balisés, **avec le code de chaque endroit donné dans le sujet** (à lire, à poser, à expliquer). Le temps va à ce qui compte : dessiner la machine à états, **prédire** le comportement de l'agent avant de le lancer, lire les traces, classer les échecs.
+Ce TD est surtout un TD d'**analyse et de conception** : la boucle ReAct tient en une vingtaine de lignes, que vous écrivez à six endroits balisés. **Le code de cinq d'entre eux est donné** (à lire, à poser, à expliquer) ; le sixième, le plafond d'étapes, est à écrire en imitant le code voisin. Le temps va à ce qui compte : dessiner la machine à états, **prédire** le comportement de l'agent avant de le lancer, lire les traces, classer les échecs.
 
 | Vous écrivez (6 `TODO TD4`) | 🧰 Fourni dans le dossier de départ (ne pas modifier) |
 | --- | --- |
@@ -20,9 +20,9 @@ Ce TD est surtout un TD d'**analyse et de conception** : la boucle ReAct tient e
 ## Avant la séance
 
 - [ ] Partez du dossier de départ `td4-agent-react` (il contient votre TD3 corrigé plus le code fourni) ou, pour garder votre propre TD3, copiez `td3-outils-externes` en `td4-agent-react` et ajoutez-y le code fourni. Travaillez dans la copie.
-- [ ] Lancez l'application avec le profil de votre fournisseur, puis vérifiez le modèle : `curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele` doit répondre `"statut":"OK"`. Sans modèle disponible, utilisez le profil `simule` : toutes les étapes de ce sujet restent faisables, avec des réponses déterministes.
+- [ ] Lancez l'application avec le profil de votre fournisseur, puis vérifiez le modèle : `curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele` doit répondre `"statut":"OK"`. Sans modèle disponible, utilisez le profil `simule` : les étapes 1 et 2 restent faisables, avec des réponses déterministes ; les étapes 3 à 5 demandent un vrai modèle.
 - [ ] Ouvrez `http://localhost:8080/agents` (gribouille/gribouille). La page est vide pour l'instant : c'est normal, elle se remplira dès que votre boucle tournera (étape 1).
-- [ ] Relisez dans le support de CM2 : *Penser, agir, observer*, *Quand s'arrêter*, *Lire une trace*.
+- [ ] Relisez dans le support de CM2, partie 2 : *Penser, agir, observer*, *Cinq motifs d'arrêt*, *Une ligne par étape, pour comprendre*.
 - [ ] Sur papier, avant la séance : dessinez les états de la boucle (appel du modèle, exécution d'outils, fin) et qui déclenche chaque transition. Remplissez le tableau « Machine à états » de `JOURNAL.md` (voir ci-dessous). Vous gagnez 15 minutes en séance.
 
 ## Ressources
@@ -43,12 +43,12 @@ Chaque étape se termine par un **point de contrôle** : ne passez à la suivant
 | Étape | Durée | Vous faites | Point de contrôle |
 | --- | --- | --- | --- |
 | 1. Écrire la boucle | 30 min | les quatre morceaux de la boucle (code donné dans le sujet), puis un premier essai (le suivi du graphe est fourni) | « tarif d'une consultation pour un dragon » aboutit à une réponse chiffrée, et le graphe s'affiche sur `/agents` |
-| 2. Deux arrêts | 20 min | plafond d'étapes et boucle détectée (code donné), prédire puis tester | `AgentReactServiceTest` est vert |
+| 2. Deux arrêts | 30 min | boucle détectée (code donné), plafond d'étapes (à écrire), chercher la faille | `AgentReactServiceTest` est vert ; vous savez quelle boucle passe au travers |
 | 3. Cinq exécutions | 40 min | prédire, puis lancer C1 une fois, C2 trois fois, C3 une fois | tableau de prédiction rempli |
 | 4. Le framework | 15 min | refaire C2 avec `ChatClient` | cinq lignes de comparaison |
 | 5. Catalogue des échecs | 15 min | trois familles d'échec | chaque ligne cite une trace |
 
-Le socle représente environ 2 h. Le reste de la séance est pour les extensions (section « Extensions »). Le dessin des états de la boucle se fait avant la séance.
+Le TD se découpe en **deux blocs** : A (étapes 1 et 2, 1 h) et B (étapes 3 à 5, 1 h 10). Le socle représente environ 2 h 10. Le reste de la séance est pour les extensions (section « Extensions »). Le dessin des états de la boucle se fait avant la séance.
 
 ### Avant la séance — Comprendre la boucle
 
@@ -124,18 +124,20 @@ curl -u gribouille:gribouille -H 'Content-Type: application/json' \
 
 `REPONSE_FINALE` vient de l'étape 1 ; `BUDGET_TOKENS` et `ERREUR` sont fournis dans le squelette : lisez-les, ils servent de modèle.
 
-| Motif | Signal à détecter | Écrit ? | Test (modèle simulé) |
+| Motif | Signal à détecter | Écrit ? | Test (modèle scripté) |
 | --- | --- | --- | --- |
 | `REPONSE_FINALE` | la réponse du modèle ne contient aucun appel d'outil | étape 1 | une demande sans outil |
 | `PLAFOND_ETAPES` | `numero >= maxEtapes` | 🧠 à vous | `maxEtapes = 1` sur une demande qui exige deux outils |
 | `BUDGET_TOKENS` | tokens cumulés ≥ budget | 🧰 fourni | budget minuscule |
-| `BOUCLE_DETECTEE` | même outil, mêmes arguments que l'étape précédente | 🧠 à vous | le modèle simulé répète `outil:consulterTarif:{…}` |
-| `ERREUR` | exception du modèle ou d'un outil | 🧰 fourni | outil qui lève une exception |
+| `BOUCLE_DETECTEE` | même outil, mêmes arguments que l'étape précédente | 🧠 à vous | le modèle scripté demande deux fois le même outil avec les mêmes arguments |
+| `ERREUR` | exception du modèle, ou outil qui n'existe pas | 🧰 fourni | modèle injoignable ; nom d'outil inventé |
+
+**Un outil qui échoue n'arrête pas l'agent.** Par défaut, Spring AI transforme son exception en message et le renvoie au modèle, qui peut se corriger. C'est pour cela que vos messages d'erreur du TD1 devaient être lisibles.
 
 **Pas à pas.**
 
 1. 🧠 **Prédisez avant de coder** : pour chaque ligne, qu'est-ce qui est le plus dangereux si l'arrêt manque (coût, boucle infinie, réponse fausse) ? Notez-le dans le journal.
-2. 🧰 Voici le code des deux arrêts :
+2. 🧰 Voici le code du premier arrêt :
 
 ```java
 // BOUCLE_DETECTEE : à placer juste avant « appelPrecedent = signature; » (l'outil n'est pas exécuté)
@@ -147,23 +149,19 @@ if (Objects.equals(signature, appelPrecedent)) {
             MotifArret.BOUCLE_DETECTEE, etapes, tokens);
     return cloturer(runId, idOutil, resultatFinal, resultatFinal.reponse());
 }
-
-// PLAFOND_ETAPES : à placer après le test du budget de tokens, même forme
-if (numero >= maxEtapes) {
-    resultatFinal = new ResultatAgent("Arrêt : plafond de " + maxEtapes + " étapes atteint.",
-            MotifArret.PLAFOND_ETAPES, etapes, tokens);
-    return cloturer(runId, idOutil, resultatFinal, resultatFinal.reponse());
-}
 ```
 
-3. 🧠 Expliquez dans le journal : pourquoi la boucle détectée **n'exécute pas** l'outil, et pourquoi le plafond d'étapes ne remplace pas le budget de tokens.
-4. Lancez les tests (le modèle simulé, `outil:NOM:{json}`, pilote le comportement) :
+3. 🧠 **Écrivez le second vous-même**, à l'endroit du `TODO` : `PLAFOND_ETAPES`, quand `numero >= maxEtapes`. Le test du budget de tokens, juste au-dessus, a exactement la même forme. Le test `plafondDEtapes` dit si c'est juste.
+4. 🧠 Expliquez dans le journal : pourquoi la boucle détectée **n'exécute pas** l'outil, et pourquoi le plafond d'étapes ne remplace pas le budget de tokens.
+5. Lancez les tests (`ModeleScenario`, un modèle scripté, rejoue une suite d'appels écrite dans le test) :
 
 ```bash
 mvn test -Dtest=AgentReactServiceTest
 ```
 
-**Point de contrôle.** `AgentReactServiceTest` est vert pour les cinq motifs.
+6. 🧠 **Cherchez la faille.** Votre garde-fou compare un appel au précédent. Inventez une suite d'appels qui tourne en rond sans jamais être détectée, puis lisez le test `uneAlternanceDeDeuxAppelsEchappeALaDetectionDeBoucle`. Quel motif arrête l'agent dans ce cas ? Combien d'appels inutiles ont été payés ?
+
+**Point de contrôle.** `AgentReactServiceTest` est vert pour les cinq motifs, et vous pouvez citer une boucle que votre code ne voit pas.
 
 ### Fourni — Le graphe de suivi
 
@@ -225,6 +223,8 @@ Lancez C1 une fois, C2 trois fois (pour voir la variance) et C3 une fois depuis 
 
 L'agent connaît la date du jour (elle est ajoutée à son prompt système) : vérifiez dans les arguments des outils que « demain » et « jeudi » sont bien traduits.
 
+**Comptez avant de lancer.** Une exécution fait un appel au modèle par étape, souvent 4 à 8, et chaque appel renvoie les descriptions de tous les outils. Les cinq exécutions représentent 20 à 40 requêtes.
+
 **Avant de lancer chaque scénario**, prédisez dans le journal : le nombre d'étapes, les outils appelés et dans quel ordre, et si l'agent réussira. Lancez ensuite, avec **votre LLM**, puis notez : le nombre d'étapes, le motif d'arrêt, les tokens (somme des nœuds) et la qualité de la réponse (juste, partielle, fausse). Chaque écart entre prédiction et observation est une ligne de conclusion.
 
 | Scénario | Étapes prédites | Outils prédits | Étapes observées | Motif d'arrêt | Tokens | Qualité |
@@ -237,11 +237,32 @@ L'agent connaît la date du jour (elle est ajoutée à son prompt système) : v�
 
 ### Étape 4 — Comparer avec la boucle du framework
 
-Remplacez votre boucle en passant par le `ChatClient` et son `ToolCallingAdvisor` (endpoint `POST /api/agent/framework`), avec les mêmes outils et les mêmes scénarios. Notez ce que vous perdez (accès à chaque étape, arrêts personnalisés, graphe détaillé) et ce que vous gagnez (moins de code). Le `ToolCallingManager` accepte des plafonds d'appels (`maxTotalToolCalls`, `maxCallsPerTool`) : testez-en un.
+**Objectif.** Savoir ce que l'on gagne et ce que l'on perd à laisser le framework tenir la boucle.
 
-Socle : l'endpoint est fourni ; lancez C2 et notez cinq lignes de comparaison dans le journal. Le test d'un plafond d'appels est une extension.
+**Pas à pas.**
+
+1. 🧰 L'endpoint `POST /api/agent/framework` est fourni : mêmes outils, même prompt, mais la boucle est celle du `ChatClient` (`ToolCallingAdvisor`). Lancez C2 :
+
+```bash
+curl -u gribouille:gribouille -H 'Content-Type: application/json' \
+  -d '{"demande":"Paillette a le sabot fêlé. Trouve un soigneur compétent, un médicament compatible en stock, chiffre le devis et propose un créneau jeudi."}' \
+  localhost:8080/api/agent/framework
+```
+
+2. 🧠 Le framework a, lui aussi, des garde-fous : 40 appels par outil et 150 au total, par défaut. Abaissez le total et relancez C2 :
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=lmstudio -Dspring-boot.run.arguments=--spring.ai.tools.limits.max-total-tool-calls=1
+```
+
+   Que reçoit l'utilisateur ? Comparez avec votre `PLAFOND_ETAPES` : qui explique le mieux ce qui s'est passé ?
+3. 🧠 Notez cinq lignes de comparaison : code à écrire, accès à chaque étape, arrêts possibles, message à l'utilisateur, ce que vous choisiriez en production.
+
+**Point de contrôle.** Cinq lignes, dont une sur ce que le framework fait **mieux** que votre boucle.
 
 ### Étape 5 — Catalogue des échecs
+
+**Objectif.** Passer de « ça n'a pas marché » à une cause que l'on peut corriger.
 
 Remplissez au moins trois lignes (cinq en extension), chacune appuyée par un `runId` que vous pouvez rouvrir dans `/agents` ou par une trace de `traces/`.
 
@@ -253,6 +274,8 @@ Remplissez au moins trois lignes (cinq en extension), chacune appuyée par un `r
 | Arrêt prématuré |  |  |  |  |
 | Réponse non fondée après un outil vide |  |  |  |  |
 | Dérive du coût |  |  |  |  |
+
+**Point de contrôle.** Trois lignes, chacune avec un `runId` et un extrait copié de la trace. Pour chaque remède, dites où il agit : description d'outil, prompt, ou code. Lequel des trois garantit quelque chose ?
 
 ## En cas de blocage
 
@@ -283,9 +306,9 @@ Remplissez au moins trois lignes (cinq en extension), chacune appuyée par un `r
 
 Si le socle est terminé avant la fin de la séance :
 
-- écrivez un test qui n'existe pas encore : deux appels du **même outil avec des arguments différents** ne doivent pas être pris pour une boucle ;
+- bouchez la faille de l'étape 2 : détectez une alternance (a, b, a, b) en gardant les quatre dernières signatures, et adaptez le test ;
 - lancez les quatre exécutions restantes (C1 et C3 deux fois de plus) et complétez le catalogue à cinq familles ;
-- testez un plafond d'appels `maxTotalToolCalls` ou `maxCallsPerTool` sur le `ToolCallingManager` ;
+- testez l'autre comportement du framework au plafond : `--spring.ai.tools.limits.on-limit-exceeded=RETURN_ERROR_RESPONSE` prévient le modèle au lieu d'arrêter. Que fait-il de l'information ?
 - réécrivez vous-même le suivi du graphe, sans vous appuyer sur le squelette.
 
 ## Pour aller plus loin

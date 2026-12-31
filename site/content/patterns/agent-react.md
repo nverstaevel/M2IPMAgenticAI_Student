@@ -36,7 +36,7 @@ Le nombre et l'ordre des appels dépendent de la question et des résultats inte
 
 ## Conséquences
 - **Flexible** : s'adapte aux cas imprévus.
-- La trace donne une explication de ce qui s'est passé.
+- La trace documente ce qui s'est passé (pas pourquoi).
 {: .plus }
 
 - Coût et durée **variables**.

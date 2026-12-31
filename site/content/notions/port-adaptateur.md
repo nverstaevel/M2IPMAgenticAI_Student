@@ -21,6 +21,9 @@ Bénéfice : tests et évaluation tournent **sans réseau, sans compte, sans cl�
 ## Dans la clinique
 Même idée pour `WikipediaClient` : en test, on lui passe un `RestClient` préconfiguré qui répond avec des JSON d'exemple.
 
+## Nouveau ou pas ?
+C'est l'architecture hexagonale (Cockburn, 2005). **Rien de nouveau** : un agent est un client de plus, et la même raison s'applique, pouvoir tester sans le monde extérieur.
+
 ## À retenir
 - Le reste du code ne connaît que le port.
 - Un seul adaptateur actif à la fois.

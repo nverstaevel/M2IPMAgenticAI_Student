@@ -26,6 +26,9 @@ La page `/agents` dessine le **graphe réel** d'une exécution (pointillés = pr
 | Réponse sans preuve | aucun outil alors qu'il en fallait un |
 | Consigne piégée suivie | appel inattendu après lecture d'un texte tiers |
 
+## Nouveau ou pas ?
+Journaliser et suivre une requête à travers plusieurs services est une pratique courante. **Ce qui change** : la trace contient un texte qui ressemble à une justification. Elle documente ce qui s'est passé, pas pourquoi.
+
 ## À retenir
 - On comprend un agent en **lisant**, pas en devinant.
 - Notez au moins **une trace commentée par échec** dans `JOURNAL.md`.

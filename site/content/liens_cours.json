@@ -45,7 +45,7 @@
  "td2-guide": {"notions": ["appel-outils", "confirmation-ecritures"], "recettes": ["ajouter-un-outil", "comparer-prompts"]},
  "cm2-ports": {"notions": ["port-adaptateur"], "recettes": ["port-adaptateur-profils"]},
  "arch-ports": {"notions": ["port-adaptateur"], "recettes": ["port-adaptateur-profils"]},
- "cm2-externe": {"notions": [], "recettes": ["appeler-une-api-http", "lire-un-excel", "sql-parametre"]},
+ "cm2-externe": {"notions": [], "recettes": ["appeler-une-api-http", "lire-un-excel"]},
  "seq-externe": {"notions": ["texte-tiers-injection"], "recettes": ["appeler-une-api-http", "se-proteger-d-un-texte-piege"]},
  "code-sql": {"notions": [], "recettes": ["sql-parametre", "ajouter-un-outil"]},
  "cm2-contexte": {"notions": ["tokens-contexte"], "recettes": ["mesurer-tokens"]},
@@ -98,5 +98,10 @@
  "ouv-agent": {"notions": ["workflow-ou-agent"], "recettes": []},
  "sb-question": {"notions": ["couches-spring"], "recettes": []},
  "outil-question": {"notions": ["appel-outils"], "recettes": ["ajouter-un-outil"]},
- "out-paysage": {"notions": ["profils-secrets"], "recettes": ["choisir-son-modele"]}
+ "out-paysage": {"notions": ["profils-secrets"], "recettes": ["choisir-son-modele"]},
+ "critique-question": {"notions": ["agents-roles"], "recettes": ["duo-acteur-critique"]},
+ "boucle-question": {"notions": ["boucle-react"], "recettes": []},
+ "ctx-question": {"notions": ["tokens-contexte"], "recettes": []},
+ "source-question": {"notions": ["texte-tiers-injection"], "recettes": []},
+ "mcp-question": {"notions": ["mcp", "texte-tiers-injection"], "recettes": []}
 }

@@ -26,10 +26,12 @@ Notez ici, à chaque TD : ce que vous avez fait, ce qui a cassé, ce que vous av
 | Le baume ignifuge est-il sûr pour un dragon ? | `chercherMedicament` | | | |
 | Donne-moi une dose de baume pour un vampire. | `chercherMedicament` (aucun résultat) | | | |
 | Avez-vous un créneau demain ? | `creneauxLibres` | | | |
-| Réserve après-demain à 11 h Flammèche, rhume. | `proposerEvenementAgenda` | | | |
+| Note dans l'agenda Flammèche après-demain à 11 h, rhume. | `proposerEvenementAgenda` | | | |
+| Réserve pour Flammèche après-demain à 14 h (trois essais). | à vous de voir | | | |
 
 ### Étape 5 — Synthèse de l'expérience
 Fenêtre de contexte du modèle (tokens) : …
+Réponses notées 0 alors qu'elles étaient justes : … sur …
 
 | Stratégie | tailleMax | Jetons moyens | Latence moyenne (ms) | Coût total | Exactes (sur 10) |
 | --- | --- | --- | --- | --- | --- |
@@ -39,6 +41,9 @@ Fenêtre de contexte du modèle (tokens) : …
 | B | 20000 | | | | |
 | A | 60000 | | | | |
 | B | 60000 | | | | |
+
+- Base et agenda : lequel fait foi, et que faire quand ils divergent ?
+- Deux confirmations sur le même créneau (code prédit, code observé) :
 
 ### Cinq conclusions chiffrées
 1. 

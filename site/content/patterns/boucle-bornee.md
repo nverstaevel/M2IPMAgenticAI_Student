@@ -33,17 +33,18 @@ Après chaque étape, vérifier les seuils **dans l'ordre** ; au premier dépass
 
 ## Conséquences
 - Coût **borné**, comportement **explicable**.
-- Chaque arrêt se **teste** avec le modèle simulé.
+- Chaque arrêt se **teste** avec un modèle scripté.
 {: .plus }
 
 - Un plafond trop bas coupe un raisonnement légitime.
+- Une détection simple laisse passer certaines boucles (a, b, a, b).
 {: .moins }
 
 ## Quand l'utiliser
 Pour **tout** agent.
 
 ## Dans la clinique
-TD4, étape 2 : trois arrêts à écrire (plafond, boucle, erreur), deux fournis (budget, réponse finale).
+TD4 : réponse finale à l'étape 1, boucle détectée et plafond d'étapes à l'étape 2 ; budget et erreur sont fournis.
 
 ## Mesurer
 Répartition des motifs d'arrêt sur vos essais : trop de `PLAFOND_ETAPES` signale un problème d'outil ou de prompt.

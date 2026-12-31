@@ -27,7 +27,7 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 - [ ] Partez du dossier de départ `td5-agents-roles` (il contient votre TD4 corrigé plus le moteur de scénarios et les agents du duo) ou, pour garder votre propre TD4, copiez `td4-agent-react` en `td5-agents-roles` et ajoutez-y le code fourni. Vos outils et votre boucle ReAct du TD4 sont conservés ; vos traces sont la matière première du dossier.
 - [ ] Lisez `SCENARIOS.md` (5 minutes) : la syntaxe des flèches (enchaînement, fan-out, jonction, boucle avec max, délégation), la section Agents avec les outils autorisés, l'interface `Agent`.
 - [ ] Vérifiez `GET /api/diagnostic/modele`, puis ouvrez `/agents` : le type d'agent « Scénario (fichier .md) » liste les scénarios fournis.
-- [ ] Relisez dans le support de CM2 : *Workflow ou agent ?*, *Acteur et critique*, *Orchestrateur et travailleurs*.
+- [ ] Relisez dans le support de CM2, partie 3 : *Un modèle en critique un autre*, *Un superviseur qui délègue*, *Une architecture selon le besoin*.
 
 ## Ressources
 
@@ -57,7 +57,7 @@ Ces verdicts suivent le folklore courant, pas une vérité scientifique. Les pag
 
 ## Parcours guidé
 
-Chaque étape se termine par un **point de contrôle**.
+Chaque étape se termine par un **point de contrôle**. Le TD se découpe en **deux blocs** : A (étapes 0 à 3, 1 h 10) et B (étapes 4 à 7, 1 h 25).
 
 | Étape | Durée | Vous faites | Point de contrôle |
 | --- | --- | --- | --- |
@@ -65,12 +65,12 @@ Chaque étape se termine par un **point de contrôle**.
 | 1. L'acteur | 15 min | lire `VeterinaireAgent`, lancer le cas 3 | le diagnostic du cas 3 apparaît dans un nœud |
 | 2. Le critique | 20 min | lire `GardienDuBestiaire`, lancer le cas 1 pressé | le cas 1 est REJETE, avec une source citée |
 | 3. Le duo en .md | 25 min | écrire `duo-veterinaire-gardien.md`, **prédire** le graphe | rejet, deuxième tour, approbation sur le graphe |
-| 4. Mesurer et améliorer | 35 min | cinq cas, un tableau, **une amélioration mesurée** | tableau avant / après dans `JOURNAL.md` |
-| 5. Dossier PDF | 15 min | lire un dossier, valider en tant que PERSONNEL | un PDF lu, bouton Valider réservé au PERSONNEL |
+| 4. Mesurer et améliorer | 30 min | cinq cas, un tableau, **une amélioration mesurée** | tableau avant / après dans `JOURNAL.md` |
+| 5. Dossier PDF | 10 min | lire un dossier, valider en tant que PERSONNEL | un PDF lu, bouton Valider réservé au PERSONNEL |
 | 6. Le superviseur en .md | 30 min | le planificateur, le `.md`, prédire le plan | un plan, trois travailleurs verts, une synthèse |
 | 7. Workflow classique | 15 min | lancer `TraiterConsultationWorkflow`, remplir le tableau | tableau rempli sur cinq exécutions |
 
-Le socle (étapes 0 à 7) représente environ 2 h 45. Si le temps manque, les étapes 0 à 5 sont indispensables ; terminez 6 et 7 chez vous. Le reste de la séance est pour les extensions.
+Le socle (étapes 0 à 7) représente environ 2 h 35. Si le temps manque, les étapes 0 à 5 sont indispensables ; terminez 6 et 7 chez vous. Le reste de la séance est pour les extensions.
 
 ### Étape 0 — Prise en main du moteur
 
@@ -185,7 +185,7 @@ Cliquez sur un nœud du critique : *Détail* montre ses objections et ses source
 
 **Pas à pas.**
 
-1. Lancez les cinq cas, une fois chacun, profil pressé, avec votre LLM. Au rapport : rejets corrects, faux rejets (cas 3 et 4), faux accords (cas 1 et 2), nombre moyen de tours, tokens moyens (somme des nœuds).
+1. Lancez les cinq cas, une fois chacun, profil pressé, avec votre LLM. Retenez le verdict du **premier tour** : c'est lui qui juge le traitement du vétérinaire pressé. Au rapport : rejets corrects (cas 1 et 2), faux accords (les mêmes, approuvés à tort), faux rejets (cas 3 et 4), doute justifié (cas 5), nombre moyen de tours, tokens moyens (somme des nœuds). Comptez vos requêtes : avec ses outils, un tour en coûte environ 4 à 6, soit une trentaine ou plus pour les cinq cas, et vous ferez deux passages.
 2. 🧠 Choisissez **un** défaut observé (un faux rejet, un faux accord, trop de tokens, un critique qui n'a pas consulté Wikipédia).
 3. 🧠 Changez **une seule** chose : une phrase de `GardienDuBestiaire.SYSTEME`, ou le profil de l'acteur. Relancez les cinq cas. (C'est la seule modification de code de cette étape.)
 4. Remplissez le tableau avant / après :
@@ -195,11 +195,12 @@ Cliquez sur un nœud du critique : *Détail* montre ses objections et ses source
 | Rejets corrects (sur 2) | | |
 | Faux rejets (sur 2) | | |
 | Faux accords (sur 2) | | |
+| Doute justifié (sur 1) | | |
 | Tours moyens | | |
 | Tokens moyens | | |
 | Ce que j'ai changé | | |
 
-**Point de contrôle.** Le tableau est rempli ; une phrase dit si l'amélioration est réelle ou si elle peut être due au hasard (une exécution par cas ne prouve pas grand-chose).
+**Point de contrôle.** Le tableau est rempli ; une phrase dit si l'amélioration est réelle ou si elle peut être due au hasard. Avec deux cas, un seul verdict qui change fait passer de 50 % à 100 % : combien d'exécutions vous faudrait-il pour convaincre un client ?
 
 ### Étape 5 — Le dossier PDF
 
@@ -267,7 +268,9 @@ Sur le graphe : le plan (bleu), un nœud vert par tâche confiée avec les outil
 
 ### Étape 7 — Le workflow classique
 
-Lisez et lancez (fourni) `TraiterConsultationWorkflow` en Java ordinaire : trouver la créature, choisir un soigneur compétent, choisir un médicament dans une table de correspondance espèce-symptôme, chiffrer, proposer le premier créneau libre. Aucun modèle. Comparez-le au superviseur sur le scénario C2 du TD4, cinq exécutions chacun :
+**Objectif.** Se donner une référence honnête : le même travail, sans modèle.
+
+🧠 **Prédisez** d'abord qui gagne sur chaque ligne du tableau. Puis lisez et lancez (type d'agent « Workflow » sur `/agents`) `TraiterConsultationWorkflow`, fourni, en Java ordinaire : trouver la créature, choisir un soigneur compétent, choisir un médicament dans une table de correspondance espèce-symptôme, chiffrer, proposer le premier créneau libre. Aucun modèle. Comparez-le au superviseur sur le scénario C2 du TD4, cinq exécutions chacun :
 
 | Critère | Workflow classique | Superviseur d'agents |
 | --- | --- | --- |
@@ -277,6 +280,10 @@ Lisez et lancez (fourni) `TraiterConsultationWorkflow` en Java ordinaire : trouv
 | Lignes de code |  |  |
 | Effort pour ajouter une espèce ou un symptôme |  |  |
 | Ce qu'il sait faire que l'autre ne sait pas |  |  |
+
+Essayez ensuite un symptôme écrit autrement (« la corne de son pied est fendue » au lieu de « sabot fêlé ») dans les deux : c'est là que la différence se voit.
+
+**Point de contrôle.** Le tableau est rempli, et vous pouvez donner un cas où le workflow est le meilleur choix et un cas où il ne suffit pas.
 
 ## En cas de blocage
 

@@ -20,6 +20,9 @@ Un modèle n'a **aucune mémoire** : c'est l'application qui renvoie l'historiqu
 ## Dans la clinique
 « Parle-moi de Flammèche. » puis « Et son propriétaire ? » : sans mémoire, le modèle ne sait pas qui est « son ». Avec, l'historique contient la réponse précédente.
 
+## Nouveau ou pas ?
+HTTP aussi est sans état : une session web se reconstruit à chaque requête, avec un identifiant. **Ce qui change** : renvoyer l'état coûte des tokens, et il faut choisir ce que l'on oublie.
+
 ## À retenir
 - Mémoire = historique renvoyé + fenêtre bornée + identifiant de conversation.
 - Chaque message gardé est repayé à chaque appel.

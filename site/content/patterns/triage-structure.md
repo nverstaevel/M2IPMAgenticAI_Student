@@ -28,7 +28,7 @@ Une demande « Ma licorne boite depuis ce matin » doit devenir `(espèce, sympt
 | Code appelant | route selon `urgence` |
 
 ## Dynamique
-1. `.entity(Triage.class)` ajoute le schéma au prompt.
+1. `.entity(TriageResultat.class)` ajoute le schéma au prompt.
 2. Le modèle remplit les champs.
 3. Le code lit `urgence` et décide : file prioritaire, outil, agent.
 
@@ -48,7 +48,7 @@ Pour **aiguiller** : classer, extraire des champs, choisir une branche.
 Si la décision est déjà évidente par des règles simples (un `if` suffit).
 
 ## Dans la clinique
-TD2 : triage en `Triage`. TD5 : les agents produisent des `Diagnostic` et `Critique` structurés pour pouvoir être **chaînés**.
+TD2 : triage en `TriageResultat`. TD5 : les agents produisent des `Diagnostic` et `Critique` structurés pour pouvoir être **chaînés**.
 
 ## Mesurer
 Taux de format valide ; exactitude de la classe sur un jeu d'exemples.

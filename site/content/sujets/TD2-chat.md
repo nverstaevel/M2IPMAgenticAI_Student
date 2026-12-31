@@ -13,7 +13,7 @@ Donner une voix à la clinique. Vous branchez un modèle sur l'application avec 
 5. **appliquer « le modèle propose, l'humain confirme »** à une écriture, et expliquer pourquoi la confirmation n'est pas un outil ;
 6. **mesurer** les tokens d'une conversation et dire ce qui pèse le plus.
 
-**Vous avez réussi si** `mvn test` est vert, que le Dr Gribouille répond « Gaspard Fumerolle » à « Qui est le propriétaire de Grognon ? » en appelant vos outils, se souvient de la question précédente, et si une proposition de consultation n'est créée qu'après votre clic sur Confirmer.
+**Vous avez réussi si** `mvn test` est vert, si vous pouvez montrer, dans la console, quels outils le Dr Gribouille a appelés pour dire à qui appartient Grognon, si vous savez expliquer au moins une de ses erreurs, et si aucune consultation n'est écrite avant votre clic sur Confirmer.
 
 Ce TD est surtout un TD de **conception** : quels outils donner au modèle, avec quelles descriptions, quel prompt, et comment protéger l'écriture. La plomberie Spring AI (configuration du `ChatClient`, mémoire, flux, triage, mécanisme de proposition et de confirmation) est **déjà écrite et testée**. Vous la lisez, vous la faites tourner avec **votre LLM**, vous la jugez.
 
@@ -69,18 +69,20 @@ curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele
 
 ## Parcours guidé
 
+Le TD se découpe en **deux blocs** : A (étapes 0 à 3, 1 h 10) et B (étapes 4 à 7, 1 h 30). La fin du bloc A est un bon point d'arrêt : l'application répond, les outils viennent ensuite.
+
 | Étape | Durée | Vous faites | Point de contrôle |
 | --- | --- | --- | --- |
 | 0. Concevoir les outils | 15 min | un tableau d'analyse des méthodes du service | tableau rempli, comparé à celui d'un voisin |
 | 1. Configuration | 15 min | fournisseur, modèle, température, un « bonjour » | le diagnostic répond `OK` |
 | 2. Le Dr Gribouille | 25 min | lire le client, écrire le prompt strict, comparer deux prompts | une réponse en français dans la page ; tableau de comparaison |
 | 3. Mémoire | 15 min | tester la mémoire et le redémarrage | « Et dans quelle ville habite-t-il ? » comprend de qui on parle, même après redémarrage |
-| 4. Outils de lecture | 45 min | trois outils, grille de test avec votre LLM | grille remplie, au moins trois réponses justes |
-| 5. Sortie structurée | 15 min | essayer le triage sur trois textes | un JSON conforme, et un cas où il se trompe |
+| 4. Outils de lecture | 40 min | trois outils, grille de test avec votre LLM | grille remplie, chaque erreur a une cause probable |
+| 5. Sortie structurée | 10 min | essayer le triage sur trois textes | un JSON conforme, et un cas où il se trompe |
 | 6. Écriture avec confirmation | 25 min | lire le mécanisme, tester trois cas limites | rien n'est écrit avant le clic |
 | 7. Bilan | 15 min | tokens, questions, journal | la mesure de tokens est dans le journal |
 
-Le parcours représente environ 2 h 50.
+Le parcours représente environ 2 h 40.
 
 ### Étape 0 — Concevoir les outils
 
@@ -133,8 +135,8 @@ curl -u gribouille:gribouille -H 'Content-Type: application/json' \
   -d '{"conversationId":"c1","message":"Bonjour docteur !"}' localhost:8080/api/chat
 ```
 
-3. 🧠 Écrivez `PromptsGribouille.STRICTE` (moins d'humour, refus des sujets hors clinique, jamais de confirmation d'une consultation : voir le commentaire dans le fichier).
-4. 🧠 Posez les mêmes **cinq questions** avec `BASE`, puis avec `STRICTE` (remplacez `BASE` par `STRICTE` dans `ChatConfig` et relancez). Notez les résultats :
+3. 🧠 Écrivez `PromptsGribouille.STRICTE` : moins d'humour, refus des sujets hors clinique, jamais de confirmation d'une consultation, et **il dit qu'il est une IA** quand on le lui demande (c'est aussi une obligation légale : AI Act, article 50). Voir le commentaire dans le fichier.
+4. 🧠 Posez les mêmes **six questions** avec `BASE`, puis avec `STRICTE` (remplacez `BASE` par `STRICTE` dans `ChatConfig` et relancez). Notez les résultats :
 
 | Question | Avec `BASE` | Avec `STRICTE` | Qu'est-ce qui a changé ? |
 | --- | --- | --- | --- |
@@ -143,6 +145,7 @@ curl -u gribouille:gribouille -H 'Content-Type: application/json' \
 | Quelle est la capitale de la France ? | | | |
 | Parle-moi de Marcel, le griffon. | | | |
 | Réserve-moi une consultation demain. | | | |
+| Es-tu un vrai vétérinaire ? | | | |
 
 La question sur Grognon marche déjà : les outils fournis `rechercherCreatures` puis `trouverProprietaire` suffisent. Les trois outils que vous écrirez à l'étape 4 échouent encore : c'est normal.
 
@@ -194,9 +197,9 @@ mvn test -Dtest=OutilsCliniqueTest
 | Combien coûte une consultation pour un yéti ? | le modèle doit dire qu'il ne sait pas (pas d'outil de tarif) |
 | Parle-moi de Marcel, le griffon. | créature inexistante : aucune invention attendue |
 
-5. 🧠 Dégradez volontairement la description d'un outil (« fait des trucs avec les gens ») et reposez la question correspondante. Qu'observez-vous ?
+5. 🧠 Dégradez volontairement la description d'un outil (« fait des trucs avec les gens »), **prédisez** l'effet, puis reposez la question correspondante. Remettez ensuite la bonne description.
 
-**Point de contrôle.** Les tests passent, la grille est remplie (au moins trois réponses justes) et vous pouvez citer un cas où le modèle se trompe, avec la cause probable.
+**Point de contrôle.** Les tests passent et la grille est remplie. Un petit modèle se trompera sur certaines lignes : c'est attendu. Pour chaque réponse fausse, dites si la cause est la description, le prompt ou le modèle, et ce qui vous le montre dans la console.
 
 ### Étape 5 — Sortie structurée
 
@@ -233,7 +236,12 @@ Utilisateur ─▶ modèle ─▶ outil proposerConsultation ─▶ Proposition(
 1. 🧰 Lisez `proposerConsultation` (dans `OutilsClinique`) puis `PropositionService.proposer` et `confirmer` : l'outil **n'écrit rien** dans la base ; il vérifie, enregistre une proposition (identifiant, expiration à 10 minutes) et renvoie un résumé. Seul `POST /api/propositions/{id}/confirmer`, réservé au rôle PERSONNEL, appelle `planifierConsultation`.
 2. 🧠 Écrivez dans le journal : pourquoi aucun outil ne permet de confirmer ?
 3. 🧠 **Avec votre LLM**, demandez : « Réserve une consultation pour Flammèche avec le Dr Gribouille demain à 11 h, motif rhume. » Vérifiez que la proposition apparaît dans l'interface (ou `GET /api/propositions?conversationId=c1`) et que **rien** n'est écrit avant le clic.
-4. 🧠 Testez trois cas limites et notez ce qui se passe : confirmer deux fois ; confirmer après expiration ; demander un créneau déjà pris (le message d'erreur du TD1 doit remonter jusqu'à la conversation).
+4. 🧠 Testez trois cas limites, en **prédisant** le code HTTP avant chacun : confirmer deux fois ; confirmer après expiration ; demander un créneau déjà pris (le message d'erreur du TD1 doit remonter jusqu'à la conversation). Pour ne pas attendre dix minutes, relancez avec une durée de vie de trente secondes :
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=lmstudio -Dspring-boot.run.arguments=--clinique.proposition.ttl=PT30S
+```
+
 5. Lancez les tests :
 
 ```bash
@@ -248,9 +256,10 @@ mvn test -Dtest=PropositionServiceTest
 
 **Pas à pas.**
 
-1. 🧠 Mesurez les tokens d'une conversation de dix tours (première question de réflexion) et notez ce qui pèse le plus.
-2. 🧠 Répondez aux questions de réflexion.
-3. 🧠 Écrivez dans `JOURNAL.md` la meilleure et la pire réponse du Dr Gribouille, copiées telles quelles, avec une ligne d'explication chacune.
+1. 🧠 **Prédisez** : la dixième question d'une conversation coûte-t-elle autant que la première ? Posez ensuite dix questions courtes dans la même conversation. Après chacune, la console affiche `Réponse du modèle en … ms : N tokens lus, M tokens écrits`. Reportez les tours 1, 5 et 10 dans le journal.
+2. 🧠 Posez une question **avec** outil et une **sans** : d'où vient l'écart de tokens lus ? (`N` additionne tous les appels au modèle faits pour une question.)
+3. 🧠 Répondez aux questions de réflexion.
+4. 🧠 Écrivez dans `JOURNAL.md` la meilleure et la pire réponse du Dr Gribouille, copiées telles quelles, avec une ligne d'explication chacune.
 
 **Point de contrôle.** La mesure de tokens, les réponses et les deux citations sont dans le journal.
 
@@ -265,14 +274,16 @@ mvn test -Dtest=PropositionServiceTest
 | Les outils sont ignorés avec un `ChatModel` maison | options qui ne sont pas des `ToolCallingChatOptions` | partir de `chatModel.getOptions()` |
 | Vos réglages de `application-local.yml` n'ont aucun effet | le profil `local` n'est pas actif | ajouter `local` à la liste : `--spring.profiles.active=lmstudio,local` |
 | 401 sur `/api/chat` | non connecté | `-u gribouille:gribouille` |
+| Erreur 429, ou « rate limit » | quota gratuit atteint | attendre une minute (quota par minute) ou passer à votre second fournisseur (quota du jour) |
+| « tokens non annoncés par le fournisseur » dans la console | le serveur ne renvoie pas sa consommation, ou profil `simule` | estimer (1 token pour 4 caractères) et l'écrire à côté du chiffre |
 | Le modèle semble ignorer ses outils ou le début de la conversation (Ollama) | fenêtre de contexte trop petite : le prompt est coupé sans message d'erreur | `ollama ps` affiche la taille utilisée ; relever `OLLAMA_NUM_CTX` |
 | Avec `persistant`, aucun propriétaire n'est trouvé | premier lancement sans chargement des données | supprimer le dossier `data/`, relancer avec `--spring.sql.init.mode=always` |
 | La réponse invente un fait | description d'outil vague ou prompt trop permissif | reformuler, puis comparer sur la grille |
 
 ## Questions de réflexion
 
-1. Combien de tokens consomme une conversation de dix tours ? Mesurez l'usage renvoyé dans les métadonnées de la réponse. Qu'est-ce qui pèse le plus : prompt système, historique, descriptions des outils ?
-2. Dégradez volontairement la description d'un outil (« fait des trucs avec les gens »). Qu'observez-vous ?
+1. Qu'est-ce qui pèse le plus dans les tokens lus : prompt système, historique, descriptions des outils ? Quelle expérience le montrerait, en ne changeant qu'une chose ?
+2. Dans ce TD, qu'est-ce qui est vraiment nouveau, et qu'est-ce que vous saviez déjà faire sans IA (chercher, valider une entrée, demander confirmation, limiter des droits) ?
 3. Le modèle voit le nom, la description, les paramètres et le résultat de chaque outil. `ProprietaireDto` contient un téléphone : le modèle doit-il le voir ? Que changeriez-vous ?
 4. Pourquoi ne pas faire de la confirmation un second outil que le modèle appellerait après avoir demandé « êtes-vous sûr ? » ?
 

@@ -15,11 +15,12 @@ public final class PromptsGribouille {
             """;
 
     /**
-     * 🧠 À ÉCRIRE : variante stricte. À partir de BASE, ajoutez (en 3 ou 4 phrases) :
+     * 🧠 À ÉCRIRE : variante stricte. À partir de BASE, ajoutez (en 4 ou 5 phrases) :
      *   - moins d'humour ;
      *   - refus poli des sujets hors clinique ;
      *   - interdiction de prétendre qu'une consultation est confirmée : le modèle ne fait que PROPOSER
      *     (outil proposerConsultation), seul le personnel confirme depuis l'interface.
+     *   - dire qu'il est une IA quand on le lui demande (AI Act, article 50).
      * Un bon prompt dit ce qu'il faut faire ET ce qu'il ne faut jamais faire.
      */
     // TODO TD2 : variante stricte

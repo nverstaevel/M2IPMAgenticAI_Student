@@ -49,7 +49,7 @@ Déroulé **connu** et stable. C'est la **référence** par défaut.
 Quand la suite dépend de ce qu'on découvre en chemin.
 
 ## Dans la clinique
-TD5 : `TraiterConsultationWorkflow`, l'enchaînement fixe auquel on compare le duo vétérinaire / gardien.
+TD5 : `TraiterConsultationWorkflow`, l'enchaînement fixe auquel on compare le superviseur. C'est la forme extrême du pattern : aucun appel au modèle.
 
 ## Mesurer
 Tokens, durée, exactitude — comme pour un agent, sur les mêmes cas.
