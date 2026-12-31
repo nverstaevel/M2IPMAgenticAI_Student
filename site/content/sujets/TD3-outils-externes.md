@@ -34,12 +34,12 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 | Ressource | Pour quoi faire | Quand |
 | --- | --- | --- |
 | Support de CM2 | le principe port/adaptateur, l'expérience de contexte | avant la séance |
-| [API REST de Wikimedia](https://www.mediawiki.org/wiki/API:REST_API) et [politique de User-Agent](https://foundation.wikimedia.org/wiki/Policy:User-Agent_policy) | l'URL du résumé d'une page et l'en-tête obligatoire | étape 1 |
+| [API REST de Wikimedia](https://www.mediawiki.org/wiki/API:REST_API) et [politique de User-Agent](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy) | l'URL du résumé d'une page et l'en-tête obligatoire | étape 1 |
 | [Apache POI : guide rapide du tableur](https://poi.apache.org/components/spreadsheet/quick-guide.html) | lire un classeur `.xlsx` | étape 2 |
 | [Spring Boot : configurer deux sources de données](https://docs.spring.io/spring-boot/how-to/data-access.html) | une seconde base avec son `@Qualifier` | étape 3 |
 | [API Google Calendar : démarrage Java](https://developers.google.com/calendar/api/quickstart/java) | le client et l'authentification | « Pour aller plus loin » |
 | [Lost in the Middle](https://arxiv.org/abs/2307.03172) (Liu et al., 2023) | pourquoi la position d'un passage dans le contexte compte | étape 5, question 2 |
-| [Spring AI : Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html) | `@Tool`, `@ToolParam`, descriptions | toute la séance |
+| [Spring AI : Tool Calling](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/tools.html) | `@Tool`, `@ToolParam`, descriptions | toute la séance |
 
 ## Parcours guidé
 

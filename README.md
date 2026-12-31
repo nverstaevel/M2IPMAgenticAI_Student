@@ -15,10 +15,11 @@ Code fourni pour les TD « IA agentiques avec Spring AI » (M2 MIAGE IPM, Univer
 | `jeu-bestiaire` | TD6 | Le jeu (serveur MCP), fourni, à ne pas modifier |
 | `cours` | CM1 à CM3 | Les diapositives des cours (PDF et sources), aussi lisibles sur le site |
 
-**Chaque dossier `tdN-…` est le point de départ du TD N** : il contient le corrigé du TD précédent, le code fourni du TD, et des squelettes (`À écrire`) pour ce que vous devez coder. Travaillez dans votre propre copie (clone, fork ou simple ZIP téléchargé : **Git est recommandé, pas obligatoire**), seul ou à deux, un dossier à la fois.
+**Chaque dossier `tdN-…` est le point de départ du TD N** : il contient le corrigé du TD précédent, le code fourni du TD, et des squelettes (`À écrire`) pour ce que vous devez coder. Travaillez dans votre propre copie (clone, fork, ou [un ZIP par TD](https://nverstaevel.github.io/M2IPMAgenticAI_Student/code.html) : **Git est recommandé, pas obligatoire**), seul ou à deux, un dossier à la fois.
 
-- JDK 21 requis. Ouvrez **le dossier d'un TD** (pas la racine) dans Spring Tools / IntelliJ : `File > Import > Maven > Existing Maven Projects`.
+- JDK 21 requis : [préparer son ordinateur](https://nverstaevel.github.io/M2IPMAgenticAI_Student/preparation.html) (Windows et Mac). Ouvrez **le dossier d'un TD** (pas la racine) dans Spring Tools / IntelliJ : `File > Import > Maven > Existing Maven Projects`.
 - Chaque TD s'exécute avec `mvn spring-boot:run` ; les profils de modèle (`lmstudio`, `gemini`, `nvidia`, `cloudflare`, `groq`, `openrouter`, `ragarenn`, `claude`, `simule`) se choisissent avec `-Dspring-boot.run.profiles=…`.
+
 ## Comment lire un dossier de TD
 
 - **Fourni** : classes déjà écrites et testées, à lire mais pas à réécrire (la liste exacte est dans le `README.md` du dossier).
@@ -31,7 +32,7 @@ Code fourni pour les TD « IA agentiques avec Spring AI » (M2 MIAGE IPM, Univer
 - Un modèle de langage : en local (LM Studio, Ollama) ou par API, dont plusieurs gratuites, via un profil Spring ([comment choisir](https://nverstaevel.github.io/M2IPMAgenticAI_Student/recettes/choisir-son-modele.html)) ; sans modèle, le profil `simule` permet de faire tourner les tests. Les clés d'API ne vont jamais dans Git (variables d'environnement ou `application-local.yml`, déjà ignoré).
 - Tenez un `JOURNAL.md` dans votre dossier de travail : 5 à 10 lignes par TD ; il sert à l'analyse critique du TD6.
 - **TD6** : lancez d'abord le jeu (`mvn spring-boot:run` dans `jeu-bestiaire`, port 8090), puis la clinique avec le profil `jeu`.
-- Le sujet de chaque TD, les supports de CM et la matrice de compétences sont distribués en cours.
+- Les sujets et les diapositives sont sur le [site](https://nverstaevel.github.io/M2IPMAgenticAI_Student/).
 
 ## Crédits et usage de l'IA
 

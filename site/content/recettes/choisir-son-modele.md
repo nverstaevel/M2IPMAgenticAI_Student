@@ -47,6 +47,9 @@ cd td2-chat && mvn spring-boot:run           # aucun profil à indiquer
 
 Sur un portable sans carte graphique, comptez une quinzaine de tokens par seconde avec le modèle de 4 milliards de paramètres : lisible en direct, mais un agent à cinq étapes demande de la patience. Ce modèle sait « réfléchir » avant de répondre ; c'est coupé dans les TD, car chaque réponse coûterait bien plus de tokens.
 
+## Local : LM Studio
+Même modèle, avec une interface graphique : `qwen/qwen3.5-4b`, **Context Length** à 8192, **Enable Thinking** désactivé, puis le serveur dans l'onglet *Developer*. Les étapes sont dans [Préparer son ordinateur](../preparation.html#lm-studio).
+
 ## Hébergé : créer une clé et lancer
 
 | Profil | Où créer la clé | Variables à définir |
@@ -59,7 +62,7 @@ Sur un portable sans carte graphique, comptez une quinzaine de tokens par second
 | `ragarenn` | votre instance RAGaRenn, *Réglages > Compte > Clés d'API* | `RAGARENN_API_KEY` et `RAGARENN_MODEL` |
 
 ```bash
-export NVIDIA_API_KEY=…                      # PowerShell : $env:NVIDIA_API_KEY="…"
+export NVIDIA_API_KEY=…                      # Git Bash, Mac ou Linux
 mvn spring-boot:run -Dspring-boot.run.profiles=nvidia
 curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele      # "statut":"OK" ?
 ```

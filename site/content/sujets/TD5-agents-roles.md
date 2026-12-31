@@ -36,9 +36,10 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 | `SCENARIOS.md` et `scenarios/_modele.md` | le format d'un scénario et d'un `Agent` | étapes 0, 3 et 6 |
 | Support de CM2, « Acteur et critique », « Orchestrateur et travailleurs » | les schémas et les risques de chaque architecture | avant la séance |
 | [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (Anthropic) | workflow ou agent, patrons « évaluateur-optimiseur » et « orchestrateur-travailleurs » | avant ou après l'étape 3 |
-| [Spring AI : Structured Output](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html) | `.entity(Diagnostic.class)` | étapes 1 et 2 |
-| [Spring AI : ChatClient](https://docs.spring.io/spring-ai/reference/api/chatclient.html) | un client par agent, outils par agent | étapes 1 et 2 |
+| [Spring AI : Structured Output](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/structured-output.html) | `.entity(Diagnostic.class)` | étapes 1 et 2 |
+| [Spring AI : ChatClient](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/chatclient.html) | un client par agent, outils par agent | étapes 1 et 2 |
 | [Apache PDFBox](https://pdfbox.apache.org/) | générer le dossier PDF | étape 5 |
+| [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657) (Cemri et al., 2025) | les façons dont une équipe d'agents échoue : à comparer avec vos traces | facultatif |
 | [Reflexion](https://arxiv.org/abs/2303.11366) (Shinn et al., 2023) | pour aller plus loin : critique et reprise | facultatif |
 
 ## Les cinq cas du bestiaire

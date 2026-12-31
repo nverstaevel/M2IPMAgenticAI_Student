@@ -27,7 +27,7 @@ h3{font-size:19px;margin:1.5em 0 .4em}.hero h1 em{color:var(--acc);font-style:no
 .kicker{color:var(--acc2);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:0}.kicker a{color:inherit}
 .lead{font-size:18px;color:var(--mut);max-width:720px}.note{color:var(--mut);font-size:14px}
 .headerlink{opacity:0;margin-left:6px;text-decoration:none;font-weight:400}h2:hover .headerlink,h3:hover .headerlink{opacity:.6}
-code{background:var(--code);padding:.12em .38em;border-radius:5px;font:.88em ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+code{background:var(--code);padding:.12em .38em;border-radius:5px;overflow-wrap:break-word;font:.88em ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
 pre,.codehilite{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55;position:relative;margin:1em 0}
 .codehilite pre{border:0;padding:0;margin:0;background:none}pre code,.codehilite code{background:none;padding:0}
 .copy{position:absolute;top:6px;right:6px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:6px;font-size:12px;padding:2px 8px;cursor:pointer}

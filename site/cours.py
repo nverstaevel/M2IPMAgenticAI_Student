@@ -7,9 +7,9 @@ COURS = ROOT / "cours"
 _ORDRE = json.loads((COURS / "deck.json").read_text(encoding="utf-8"))["order"]
 def _debut(slide): return _ORDRE.index(slide)
 
-CMS = {"cm1": ("CM1", 0, _debut("cm2"), "Appeler un modèle, mémoire, outils, confirmation des écritures"),
-       "cm2": ("CM2", _debut("cm2"), _debut("cm3"), "Sources externes, contexte, boucle d'agent (ReAct), rôles et graphe en .md"),
-       "cm3": ("CM3", _debut("cm3"), len(_ORDRE), "Le protocole MCP, le jeu de la clinique, architectures et mesure")}
+CMS = {"cm1": ("CM1", 0, _debut("cm2"), "Présentation de l'UE, qu'est-ce qu'un agent, puis un modèle, un chat et des outils"),
+       "cm2": ("CM2", _debut("cm2"), _debut("cm3"), "Des sources et un contexte, une boucle d'agent, puis plusieurs agents"),
+       "cm3": ("CM3", _debut("cm3"), len(_ORDRE), "Le jeu de la clinique en MCP, spécifier et mesurer, puis prendre du recul")}
 
 def deck():
     d = json.loads((COURS / "deck.json").read_text(encoding="utf-8"))

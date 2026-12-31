@@ -27,6 +27,7 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 
 ## Avant la séance
 
+- [ ] Votre ordinateur est prêt : suivez [Préparer son ordinateur](https://nverstaevel.github.io/M2IPMAgenticAI_Student/preparation.html), pour Windows ou Mac (une heure, plus les téléchargements).
 - [ ] Java 21, Maven et un IDE installés (Git est recommandé, pas obligatoire). `java -version` et `mvn -version` répondent.
 - [ ] Le squelette compile : `mvn -q compile` passe avant que vous écriviez quoi que ce soit. L'application ne démarre pas encore, et les tests échouent : c'est normal, il manque les relations (étape 2).
 - [ ] À relire si besoin : la partie « Rappel Spring Boot » du CM1, vue en séance.

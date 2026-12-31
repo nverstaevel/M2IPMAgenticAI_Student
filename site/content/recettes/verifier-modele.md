@@ -15,12 +15,12 @@ Avant tout TD à partir du TD2, et dès qu'un comportement vous paraît bizarre.
 | Fournisseur | Mise en route | Profil |
 |---|---|---|
 | Ollama (défaut) | `ollama pull qwen3.5:4b` | aucun |
-| LM Studio | démarrer le serveur local (port 1234) | `lmstudio` |
+| LM Studio | charger `qwen/qwen3.5-4b`, démarrer le serveur local (port 1234) | `lmstudio` |
 | Une API gratuite | une clé dans une variable d'environnement : voir *Choisir son modèle* | `gemini`, `nvidia`, `cloudflare`, `groq`, `openrouter`, `ragarenn` |
 | Claude (payant) | variable `ANTHROPIC_API_KEY` | `claude` |
 | Aucun modèle | réponses déterministes | `simule` |
 
-2. Pour LM Studio, mettez le **nom exact du modèle** (onglet *Developer*) dans `application-local.yml` (copié depuis `application-local.yml.example`, ignoré par Git).
+2. Pour LM Studio, réglez **Context Length** sur 8192 et désactivez **Enable Thinking** avant de charger le modèle ([installation pas à pas](../preparation.html#lm-studio)). Si vous avez pris un autre modèle que `qwen/qwen3.5-4b`, donnez son **nom exact** (onglet *Developer*) dans la variable `LMSTUDIO_MODEL`.
 3. Lancez : `mvn spring-boot:run -Dspring-boot.run.profiles=lmstudio`
 4. Contrôlez :
 

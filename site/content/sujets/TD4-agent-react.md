@@ -31,8 +31,8 @@ Ce TD est surtout un TD d'**analyse et de conception** : la boucle ReAct tient e
 | --- | --- | --- |
 | Support de CM2, section « Agent ReAct » | le schéma de la boucle et les motifs d'arrêt | avant la séance |
 | [ReAct : Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) (Yao et al., 2022) | l'origine de l'idée ; lire l'introduction et la figure 1 | avant ou pendant l'étape 1 |
-| [Spring AI : Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html) | `ToolCallingManager`, `ToolExecutionResult`, boucle pilotée par l'appelant | étapes 1 et 2 |
-| [Spring AI : ChatClient](https://docs.spring.io/spring-ai/reference/api/chatclient.html) | la boucle du framework, pour l'étape 4 | étape 4 |
+| [Spring AI : boucle pilotée par l'appelant](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/tools/chatmodel-tool-calling.html) | `ToolCallingManager`, `ToolExecutionResult`, boucle pilotée par l'appelant | étapes 1 et 2 |
+| [Spring AI : ChatClient](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/chatclient.html) | la boucle du framework, pour l'étape 4 | étape 4 |
 | Vos outils des TD2 et TD3 | ce que l'agent peut appeler | toute la séance |
 | `JOURNAL.md` | y noter chaque exécution (étapes, motif, tokens, qualité) | à partir de l'étape 3 |
 

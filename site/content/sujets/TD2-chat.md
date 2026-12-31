@@ -35,7 +35,7 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 | Fournisseur | Mise en route | Profil Spring |
 | --- | --- | --- |
 | [Ollama](https://ollama.com) (local, défaut) | `ollama pull qwen3.5:4b` (3,4 Go) | aucun |
-| [LM Studio](https://lmstudio.ai) (local) | démarrer le serveur local (port 1234) | `lmstudio` |
+| [LM Studio](https://lmstudio.ai) (local) | charger `qwen/qwen3.5-4b` ([réglages](https://nverstaevel.github.io/M2IPMAgenticAI_Student/preparation.html#lm-studio)), puis démarrer le serveur (port 1234) | `lmstudio` |
 | Gemini (API Google), gratuit | clé dans `GEMINI_API_KEY` | `gemini` |
 | NVIDIA, gratuit | clé dans `NVIDIA_API_KEY` | `nvidia` |
 | Cloudflare, gratuit | `CLOUDFLARE_ACCOUNT_ID` et `CLOUDFLARE_API_TOKEN` | `cloudflare` |
@@ -60,12 +60,14 @@ curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele
 | Ressource | Pour quoi faire | Quand |
 | --- | --- | --- |
 | Support de CM1 | le fonctionnement d'un LLM, les tokens, l'appel d'outils | avant la séance |
-| [Spring AI : ChatClient](https://docs.spring.io/spring-ai/reference/api/chatclient.html) | `prompt()`, `defaultSystem`, `stream()`, `entity()` | étapes 2 et 5 (lecture) |
-| [Spring AI : Chat Memory](https://docs.spring.io/spring-ai/reference/api/chat-memory.html) | `MessageWindowChatMemory`, `MessageChatMemoryAdvisor` | étape 3 |
-| [Spring AI : Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html) | `@Tool`, `@ToolParam`, `ToolContext` | étapes 4 et 6 |
-| [Spring AI : Structured Output](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html) | `.entity(Record.class)` | étape 5 |
+| [Spring AI : ChatClient](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/chatclient.html) | `prompt()`, `defaultSystem`, `stream()`, `entity()` | étapes 2 et 5 (lecture) |
+| [Spring AI : Chat Memory](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/chat-memory.html) | `MessageWindowChatMemory`, `MessageChatMemoryAdvisor` | étape 3 |
+| [Spring AI : Tool Calling](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/tools.html) | `@Tool`, `@ToolParam`, `ToolContext` | étapes 4 et 6 |
+| [Spring AI : Structured Output](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/structured-output.html) | `.entity(Record.class)` | étape 5 |
 | Le `README` du dossier | profils, diagnostic, pièges de Spring AI 2.0 | en cas de doute |
 | `JOURNAL.md` | grille de test, mesure de tokens, meilleure et pire réponse | toute la séance |
+
+> La documentation de Spring AI s'ouvre par défaut sur la version 2.1, où plusieurs classes du cours ont changé (`ChatMemory` y est dépréciée). Les liens ci-dessus mènent à la branche **2.0**, celle du `pom.xml` : ignorez le bandeau « still in development ».
 
 ## Parcours guidé
 

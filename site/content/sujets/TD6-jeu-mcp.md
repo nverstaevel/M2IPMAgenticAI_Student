@@ -23,9 +23,9 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 
 ## Avant la séance
 
-- [ ] Le TD5 est terminé. Prenez le dossier `td6-mcp-jeu` du dépôt M2IPMAgenticAI\_Student (cloné ou téléchargé en ZIP ; le dossier `jeu-bestiaire`, le jeu, est fourni à côté), ou, pour garder votre code, copiez votre dossier `td5-agents-roles` en `td6-mcp-jeu` et ajoutez-y le code fourni.
+- [ ] Le TD5 est terminé. Prenez le dossier `td6-mcp-jeu` du dépôt M2IPMAgenticAI\_Student (cloné, ou téléchargé en ZIP depuis la page de ce TD ; le dossier `jeu-bestiaire`, le jeu, est fourni avec), ou, pour garder votre code, copiez votre dossier `td5-agents-roles` en `td6-mcp-jeu` et ajoutez-y le code fourni.
 - [ ] Un modèle est disponible (Ollama, LM Studio ou API). **Une partie représente de l'ordre de 50 à 150 requêtes** : l'offre gratuite de Groq (100 par jour) ne suffit pas. Préférez un modèle local ou NVIDIA ; Gemini suffit pour quelques parties (voir *Choisir son modèle* sur le site). Contrôle : `curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele` répond `"statut":"OK"`.
-- [ ] Node.js récent (22 ou plus), pour MCP Inspector à l'étape 1.
+- [ ] [Node.js](https://nodejs.org), dernière version LTS, pour MCP Inspector à l'étape 1. Une version 22 ancienne est refusée.
 - [ ] Java 21, Maven, et le port 8090 libre (le jeu) en plus du 8080 (la clinique).
 - [ ] Lisez `SCENARIOS.md` (5 minutes) et les diapositives du CM3 (protocole MCP, confiance, évaluation).
 
@@ -38,9 +38,10 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 | Les deux fichiers `.md` donnés dans les étapes 3 et 4 de ce sujet | deux architectures complètes, à recopier puis à comprendre avant d'écrire la vôtre |
 | Le fichier `.md` de l'étape 5 (« le carnet d'abord, un gardien en code ») | une troisième architecture à lancer, comparer, puis améliorer ; `GardienRegles` se lit comme un exemple de critique sans modèle |
 | `AgentsExemples` (vos agents du TD5) | modèles d'agents Java : un bean `Agent` par rôle, avec ses outils autorisés par le `.md` |
-| MCP Inspector (`npx @modelcontextprotocol/inspector`) | explorer le serveur du jeu sans écrire de code |
-| [Spring AI, client MCP](https://docs.spring.io/spring-ai/reference/2.0/api/mcp/mcp-client-boot-starter-docs.html) | propriétés du starter client |
-| [Spring AI, serveur MCP Streamable HTTP](https://docs.spring.io/spring-ai/reference/2.0/api/mcp/mcp-streamable-http-server-boot-starter-docs.html) | ce que fait le jeu côté serveur |
+| [MCP Inspector](https://modelcontextprotocol.io/docs/latest/tools/inspector) (`npx @modelcontextprotocol/inspector`) | explorer le serveur du jeu sans écrire de code |
+| [Spring AI, client MCP](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/mcp/mcp-client-boot-starter-docs.html) | propriétés du starter client |
+| [Spring AI, serveur MCP Streamable HTTP](https://docs.spring.io/spring-ai/reference/2.0-SNAPSHOT/api/mcp/mcp-streamable-http-server-boot-starter-docs.html) | ce que fait le jeu côté serveur |
+| [Changements de la version 2026-07-28 de MCP](https://modelcontextprotocol.io/specification/2026-07-28/changelog) | ce qui a changé depuis la version qu'utilise Spring AI 2.0 (facultatif) |
 
 ## Bienvenue à la Clinique du bestiaire
 

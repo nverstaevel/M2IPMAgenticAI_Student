@@ -12,7 +12,9 @@ Il est construit par `python site/build.py` (dépendances : `pip install markdow
 | Schémas | `site/figures.py` (SVG ; insérer `{{fig:nom}}` dans un Markdown) |
 | Recettes | `site/content/recettes/*.md` (en-tête : `title`, `resume`, `td`, `notions` : chaque recette liste les notions qu'elle mobilise ; les liens notion → recettes en sont déduits) |
 | Indices et liens par étape | `site/content/aides.json` (clé = TD puis numéro d'étape ; `avant` = « Avant la séance ») |
-| Marqueurs TODO, carte du code | générés depuis les dossiers `tdN-…` |
+| Préparer son ordinateur | `site/content/preparation.md` |
+| Marqueurs TODO, carte du code | générés depuis les dossiers `tdN-…` et le tableau « Fourni / À vous » de chaque sujet |
+| Archives ZIP | une par TD, fabriquées par le build à partir des fichiers suivis par Git (`site/_build/zip/`) ; celle du TD6 contient aussi `jeu-bestiaire` |
 | Style, comportement | `site/assets/site.css`, `site/assets/site.js` |
 
 Prévisualiser : `python site/build.py && python -m http.server -d site/_build 8000`.

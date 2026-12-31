@@ -4,7 +4,7 @@
 Usage : python site/build.py          (depuis la racine du dépôt)
 Dépendances : pip install markdown pygments
 """
-import json, re, shutil, html, pathlib, datetime
+import json, re, shutil, html, pathlib, datetime, subprocess, zipfile
 import markdown
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -29,9 +29,8 @@ TDS = {
     "td5": ("TD5", "Agents à rôles", "td5-agents-roles", "TD5-agents-roles.md", "Un duo vétérinaire / gardien et un dossier PDF"),
     "td6": ("TD6", "Le jeu de la clinique en MCP", "td6-mcp-jeu", "TD6-jeu-mcp.md", "Des architectures d'agents comparées par leurs scores"),
 }
-SEANCES = [("CM1", None, "Appeler un modèle, mémoire, outils, confirmation des écritures"), ("TD1", "td1", None), ("TD2", "td2", None),
-           ("CM2", None, "Sources externes, contexte, boucle d'agent (ReAct), rôles"), ("TD3", "td3", None), ("TD4", "td4", None),
-           ("TD5", "td5", None), ("CM3", None, "Le protocole MCP et le jeu de la clinique"), ("TD6", "td6", None)]
+SEANCES = ["cm1", "td1", "td2", "cm2", "td3", "td4", "td5", "cm3", "td6"]   # résumés des CM : cours.py ; des TD : TDS
+ZIP_COMPLET = GITHUB + "/archive/refs/heads/main.zip"
 
 def esc(s): return html.escape(s, quote=True)
 
@@ -90,6 +89,27 @@ def add_search(titre, url, texte, genre):
     SEARCH.append({"t": titre, "u": url, "g": genre, "x": re.sub(r"\s+", " ", texte)[:1500]})
 
 # ----------------------------------------------------------------------------- code : cartes des TODO
+def construire_zips():
+    """Une archive par TD, faite des seuls fichiers suivis par Git (ni target/, ni clé, ni réglage personnel)."""
+    dest = OUT / "zip"; dest.mkdir(parents=True, exist_ok=True)
+    tailles = {}
+    for td, (_, _, dossier, _, _) in TDS.items():
+        dossiers = [dossier] + (["jeu-bestiaire"] if td == "td6" else [])
+        fichiers = subprocess.run(["git", "ls-files", "-z", "--", *dossiers], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0")
+        cible = dest / f"{dossier}.zip"
+        with zipfile.ZipFile(cible, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(x for x in fichiers if x and (ROOT / x).exists()):
+                z.write(ROOT / f, f)
+        assert f"{dossier}/pom.xml" in zipfile.ZipFile(cible).namelist(), f"archive incomplète : {cible}"
+        tailles[td] = max(1, round(cible.stat().st_size / 1024))
+    return tailles
+
+ZIPS = {}
+def lien_zip(td, root=""):
+    dossier = TDS[td][2]
+    avec = " avec le jeu" if td == "td6" else ""
+    return f'<a class="btn ghost" href="{root}zip/{dossier}.zip" download>Télécharger en ZIP{avec} ({ZIPS[td]} Ko)</a>'
+
 def scan_todos():
     res = {k: [] for k in TDS}
     for td, (_, _, dossier, _, _) in TDS.items():
@@ -203,8 +223,8 @@ def build_td(td):
     lignes = "".join(li_fichier(f, ts) for f, ts in par_fichier.items())
     fiche = (f'<section class="depart"><h2 class="nodot">Dossier de départ</h2>'
              f'<p><a class="btn" href="{GITHUB}/tree/main/{dossier}">📁 Ouvrir <code>{dossier}</code> sur GitHub</a> '
-             f'<a class="btn ghost" href="{GITHUB}/blob/main/{dossier}/README.md">README du dossier</a></p>'
-             + (f'<details><summary><strong>{len(todos)} marqueurs <code>TODO {num}</code></strong> dans {len(par_fichier)} fichiers</summary><ul class="todos">{lignes}</ul>'
+             f'<a class="btn ghost" href="{GITHUB}/blob/main/{dossier}/README.md">README du dossier</a> {lien_zip(td, root)}</p>'
+             + (f'<details><summary><strong>{len(todos)} marqueurs <code>TODO {num}</code></strong> dans {len(par_fichier)} fichier{"s" if len(par_fichier) > 1 else ""}</summary><ul class="todos">{lignes}</ul>'
                 f'<p class="note">Dans Eclipse : vue <em>Tasks</em> ; IntelliJ : fenêtre <em>TODO</em>. Les tests des squelettes échouent tant que les TODO ne sont pas traités : c\'est normal.</p></details>'
                 if todos else '<p>Pas de squelette à compléter : vous écrivez votre code dans le dossier.</p>')
              + "</section>")
@@ -483,6 +503,14 @@ def build_commun():
     page("commun.html", "Informations communes", f'<h1>Informations communes</h1><article class="sujet">{h}</article>', side=toc_html(tokens))
     add_search("Informations communes (organisation, outils, Git, sécurité)", "commun.html", t, "Infos")
 
+def build_preparation():
+    t = (CONTENT / "preparation.md").read_text(encoding="utf-8")
+    h, tokens = md_render(t)
+    n = iter(range(1, 99))
+    h = re.sub(r"<li>\[ \] (.*?)</li>", lambda m: f'<li class="task"><label><input type="checkbox" data-k="prep-c{next(n)}"> {m.group(1)}</label></li>', h, flags=re.S)
+    page("preparation.html", "Préparer son ordinateur", f'<h1>Préparer son ordinateur</h1><article class="sujet">{h}</article>', side=toc_html(tokens))
+    add_search("Préparer son ordinateur : Java 21, Maven, Git Bash, LM Studio, Ollama (Windows, Mac)", "preparation.html", t, "Infos")
+
 def build_credits():
     t = (CONTENT / "credits.md").read_text(encoding="utf-8")
     h, tokens = md_render(t)
@@ -500,35 +528,38 @@ def build_code():
     lignes = []
     for td, (num, theme, dossier, fichier, _) in TDS.items():
         t = (CONTENT / "sujets" / fichier).read_text(encoding="utf-8")
-        m = re.search(r"^\| Vous écrivez .*?\n\| ?-+.*?\n\| (.*?) \| (.*?) \|\s*$", t, flags=re.S | re.M)
-        ecrit, fourni = (inline(m.group(1)), inline(m.group(2))) if m else ("", "")
+        m = re.search(r"^\| ([^|\n]*Fourni[^|\n]*) \| ([^|\n]*) \|\n\| ?-+.*?\n\| (.*?) \| (.*?) \|\s*$"
+                      r"|^\| (Vous écrivez[^|\n]*) \| ([^|\n]*Fourni[^|\n]*) \|\n\| ?-+.*?\n\| (.*?) \| (.*?) \|\s*$", t, flags=re.M)
+        assert m, f"{fichier} : tableau « Fourni / À vous » introuvable"
+        fourni, ecrit = (m.group(3), m.group(4)) if m.group(1) else (m.group(8), m.group(7))
+        ecrit, fourni = inline(ecrit), inline(fourni)
         nb = len(TODOS[td])
         lignes.append(f'<section class="card" id="{td}"><h2 class="nodot"><a href="td/{td}.html">{num}</a> · <code>{dossier}</code></h2>'
-                      f'<p><a class="btn" href="{GITHUB}/tree/main/{dossier}">Ouvrir sur GitHub</a> '
-                      f'<span class="cnt">{nb} marqueurs TODO</span></p>'
-                      f'<div class="grid2"><div><h3>Vous écrivez</h3><p>{ecrit}</p></div><div><h3>Fourni (ne pas modifier)</h3><p>{fourni}</p></div></div></section>')
+                      f'<p><a class="btn" href="{GITHUB}/tree/main/{dossier}">Ouvrir sur GitHub</a> {lien_zip(td)} '
+                      f'<span class="cnt">{nb} marqueur{"s" if nb > 1 else ""} TODO</span></p>'
+                      f'<div class="grid2"><div><h3>Vous écrivez</h3><p>{ecrit}</p></div><div><h3>Fourni</h3><p>{fourni}</p></div></div></section>')
     page("code.html", "Carte du code",
          '<h1>Carte du code</h1><p class="lead">Ce que contient chaque dossier de départ : ce que vous écrivez, ce qui est fourni. Chaque dossier est le corrigé du TD précédent, le code fourni du TD et des squelettes à compléter.</p>'
-         '<div class="card"><h2 class="nodot">Mettre en place son dossier</h2><ol><li>Récupérez le dépôt étudiant (clone Git recommandé, ou téléchargement en ZIP : Git n\'est pas obligatoire) et ouvrez <strong>un dossier de TD</strong> dans l\'IDE (pas la racine).</li>'
+         '<div class="card"><h2 class="nodot">Mettre en place son dossier</h2><ol><li>Clonez le dépôt (recommandé) : <code>git clone ' + GITHUB + '.git</code>. Sans Git, téléchargez le dossier du TD ci-dessous, ou <a href="' + ZIP_COMPLET + '">tout le dépôt en ZIP</a>.</li>'
+         '<li>Ouvrez <strong>un dossier de TD</strong> dans l\'IDE, pas la racine. Pas encore installé ? <a href="preparation.html">Préparer son ordinateur</a>.</li>'
          '<li>Lancez : <code>mvn spring-boot:run -Dspring-boot.run.profiles=…</code></li><li>Cherchez les marqueurs <code>// TODO TDn</code> (Eclipse : vue <em>Tasks</em> ; IntelliJ : fenêtre <em>TODO</em>).</li>'
          '<li>En retard ? Repartez du dossier du TD suivant : rien n\'est perdu.</li></ol></div>' + "".join(lignes))
     add_search("Carte du code : dossiers de départ, TODO", "code.html", "dossier de départ todo squelette fourni à écrire", "Code")
 
 def build_index(totaux):
     cards = []
-    for nom, td, resume in SEANCES:
-        if td:
-            num, theme, _, _, livrable = TDS[td]
-            cards.append(f'<a class="seance td" href="td/{td}.html" data-prefix="{td}-" data-total="{totaux[td]}"><span class="s-n">{num}</span><strong>{esc(theme)}</strong>'
+    for s in SEANCES:
+        if s in TDS:
+            num, theme, _, _, livrable = TDS[s]
+            cards.append(f'<a class="seance td" href="td/{s}.html" data-prefix="{s}-" data-total="{totaux[s]}"><span class="s-n">{num}</span><strong>{esc(theme)}</strong>'
                          f'<span class="s-l">{esc(livrable)}</span><span class="bar"><i></i></span><span class="pct">0 %</span></a>')
         else:
-            cm = nom.lower()
-            lien = f'cours/{cm}.html'
-            cards.append(f'<a class="seance cm" href="{lien}"><span class="s-n">{nom}</span><strong>Cours magistral</strong><span class="s-l">{esc(resume)}</span></a>')
+            nom, _, _, resume = CM.CMS[s]
+            cards.append(f'<a class="seance cm" href="cours/{s}.html"><span class="s-n">{nom}</span><strong>Cours magistral</strong><span class="s-l">{esc(resume)}</span></a>')
     corps = f"""<section class="hero"><p class="kicker">M2 MIAGE IPM · Université Toulouse Capitole</p>
 <h1>Réussir les TD <em>IA agentiques</em> avec Spring AI</h1>
 <p class="lead">Un seul endroit pour lire les sujets, retrouver la notion de cours qui manque, déplier un indice quand vous bloquez, et copier une recette qui marche. Fil rouge : la clinique des créatures fantastiques du Dr Gribouille.</p>
-<p><a class="btn" href="td/td1.html">Commencer par le TD1</a> <a class="btn ghost" href="depannage.html">J'ai une erreur</a> <a class="btn ghost" href="commun.html">Règles et organisation</a></p></section>
+<p><a class="btn" href="preparation.html">Préparer son ordinateur</a> <a class="btn" href="td/td1.html">Commencer par le TD1</a> <a class="btn ghost" href="code.html">Télécharger le code</a> <a class="btn ghost" href="depannage.html">J'ai une erreur</a> <a class="btn ghost" href="commun.html">Règles et organisation</a></p></section>
 <h2>Votre parcours</h2><div class="parcours">{"".join(cards)}</div>
 <p class="note">Votre progression (cases cochées, points de contrôle) est enregistrée dans <strong>ce navigateur</strong> uniquement.</p>
 <h2>Comment utiliser ce site pendant un TD</h2>
@@ -556,8 +587,9 @@ def main():
     (OUT / "assets" / "pygments.css").write_text(
         HtmlFormatter(style="default").get_style_defs(".codehilite") + "\n" +
         HtmlFormatter(style="monokai").get_style_defs('[data-theme="dark"] .codehilite'), encoding="utf-8")
+    ZIPS.update(construire_zips())
     totaux = {td: build_td(td) for td in TDS}
-    build_notions(); build_recettes(); build_patterns(); build_depannage(); build_ressources(); build_cours(); build_commun(); build_code(); build_outils(); build_credits(); build_index(totaux)
+    build_notions(); build_recettes(); build_patterns(); build_depannage(); build_ressources(); build_cours(); build_commun(); build_code(); build_outils(); build_preparation(); build_credits(); build_index(totaux)
     add_search("Accueil", "index.html", "accueil parcours TD CM progression", "Accueil")
     (OUT / "assets" / "search-index.json").write_text(json.dumps(SEARCH, ensure_ascii=False), encoding="utf-8")
     (OUT / ".nojekyll").write_text("")

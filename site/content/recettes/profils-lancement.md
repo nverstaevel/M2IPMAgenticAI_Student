@@ -25,7 +25,7 @@ Copiez `application-local.yml.example` en `application-local.yml` (ignoré par G
 
 ## Variables d'environnement
 ```bash
-export GROQ_API_KEY=…        # Linux / macOS
+export GROQ_API_KEY=…        # Git Bash (Windows), macOS, Linux
 $env:GROQ_API_KEY="…"        # PowerShell
 ```
 

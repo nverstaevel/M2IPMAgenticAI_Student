@@ -5,7 +5,7 @@ Ce cours a été conçu avec l'aide d'une IA générative. Cette page dit laquel
 - **Nicolas Verstaevel** (Université Toulouse Capitole, IRIT) : le projet pédagogique, les objectifs, le plan des séances, les choix techniques et pédagogiques, les essais sur machine, les arbitrages, la relecture et la validation de ce qui est publié.
 - **Une IA générative** : la rédaction d'une grande partie des sujets, des notions, des recettes et des slides ; le code Java des squelettes, des corrigés, du jeu `jeu-bestiaire` et de ses tests ; le générateur du site ; les captures d'écran et les schémas.
 
-Les contenus produits par l'IA ont été relus et essayés par l'enseignant, mais ils peuvent encore contenir des erreurs : si un énoncé, un indice ou un bout de code vous semble faux, **dites-le**, c'est une information utile pour le cours.
+Les contenus produits par l'IA ont été relus et essayés par l'enseignant en novembre 2026. Les ajouts de décembre 2026 (réorganisation des TD et des cours, nouveaux fournisseurs de modèles, guide de préparation) ont été relus par une IA et vérifiés par des tests automatiques, **pas encore tous essayés avec un vrai modèle**. Il peut rester des erreurs : si un énoncé, un indice ou un bout de code vous semble faux, **dites-le**, c'est une information utile pour le cours.
 
 ## Fournisseur et modèle
 
