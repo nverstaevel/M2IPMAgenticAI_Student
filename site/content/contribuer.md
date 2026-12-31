@@ -6,7 +6,7 @@ Cela se passe sur GitHub, dans des messages appelés *issues*. C'est ainsi que l
 
 {{formulaires}}
 
-En bas de chaque page du site, les mêmes liens remplissent l'adresse de la page pour vous.
+Le plus simple est de partir du site : les liens en bas de chaque page, et à la fin de chaque étape de TD, remplissent l'adresse pour vous.
 
 ## Écrire une issue utile
 

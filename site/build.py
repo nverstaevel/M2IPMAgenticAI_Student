@@ -161,7 +161,7 @@ def lien_issue(modele, rel=None, td=None):
     return esc(f"{GITHUB}/issues/new?" + urllib.parse.urlencode(q))
 
 def bloc_retour(rel, td=None):
-    """En bas de chaque page : ouvrir une issue GitHub avec l'adresse déjà remplie (site.js ajoute la section)."""
+    """En bas de chaque page : ouvrir une issue GitHub avec l'adresse déjà remplie (chaque étape de TD a aussi ses propres liens)."""
     m = re.match(r"cours/(cm\d)\.html", rel)
     return ('<aside class="retour" aria-label="Améliorer cette page"><p><strong>Une erreur, un doute, un désaccord ?</strong> Aidez à améliorer cette page sur GitHub.</p><p>'
             + "".join(f'<a data-issue href="{lien_issue(f, rel, td or (m and m.group(1)))}">{esc(n)}</a>' for f, n, _ in FORMULAIRES) + "</p></aside>")
@@ -329,7 +329,8 @@ def build_td(td):
             bloc = ('<div class="aide"><p class="aide-t">Bloqué ? Ouvrez un indice, un seul à la fois.</p>' + ind
                     + (f'<p class="aide-l"><span>Comprendre</span>{chips(a.get("notions", []), "n", root)}</p>' if a.get("notions") else "")
                     + (f'<p class="aide-l"><span>Faire</span>{chips(a.get("recettes", []), "r", root)}</p>' if a.get("recettes") else "") + "</div>")
-            valider = f'<label class="valider"><input type="checkbox" data-k="{td}-s{k}"> J\'ai validé ce point de contrôle</label>'
+            valider = (f'<label class="valider"><input type="checkbox" data-k="{td}-s{k}"> J\'ai validé ce point de contrôle</label>'
+                       f'<p class="souci">Un problème dans cette étape ? <a href="{lien_issue("1-erreur.yml", f"td/{td}.html#{hid}", td)}">Signaler une erreur</a> <a href="{lien_issue("2-pas-clair.yml", f"td/{td}.html#{hid}", td)}">Dire que ce n\'est pas clair</a></p>')
             i_c = reste.find("<p><strong>Point de contrôle")
             if i_c >= 0:
                 fin = reste.find("<blockquote>", i_c); fin = fin if fin >= 0 else len(reste)

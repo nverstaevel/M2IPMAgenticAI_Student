@@ -119,8 +119,8 @@ if(zone){const page=location.pathname.replace(/^.*M2IPMAgenticAI_Student\//i,'')
   try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'avis/'+prev+'/'+page,title:(prev==='up'?'👍 ':'👎 ')+document.title,event:true})}catch(y){}});
  zone.appendChild(b)}
 
-/* issues : ajouter à l'adresse la section que l'on est en train de lire */
-$$('a[data-issue]').forEach(a=>a.addEventListener('click',()=>{const s=$('.side a.on'),h=location.hash||(s&&s.getAttribute('href'));if(!h)return;const u=new URL(a.href),p=u.searchParams.get('page');if(p){u.searchParams.set('page',p.split('#')[0]+decodeURIComponent(h));a.href=u}}));
+/* issues : en affichage « une partie à la fois », ajouter la partie affichée à l'adresse */
+$$('a[data-issue]').forEach(a=>a.addEventListener('click',()=>{const s=$('.side a.on');if(!s||!document.body.classList.contains('pas-a-pas'))return;const h=s.getAttribute('href');const u=new URL(a.href),p=u.searchParams.get('page');if(p){u.searchParams.set('page',p.split('#')[0]+decodeURIComponent(h));a.href=u}}));
 
 /* consultation hors ligne des pages (réseau d'abord, copie locale en secours) */
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register(root+'sw.js').catch(()=>{}));
