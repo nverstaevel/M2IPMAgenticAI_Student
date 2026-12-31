@@ -103,6 +103,6 @@ class ChatApiTest {
                 .andExpect(request().asyncStarted()).andReturn();
         String flux = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch(debut))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-        org.junit.jupiter.api.Assertions.assertTrue(flux.contains("data:{\"texte\":\"Simulé :  Bonjour docteur\"}"), flux);
+        org.junit.jupiter.api.Assertions.assertTrue(flux.contains("data:{\"texte\":\" docteur\"}"), flux);
     }
 }

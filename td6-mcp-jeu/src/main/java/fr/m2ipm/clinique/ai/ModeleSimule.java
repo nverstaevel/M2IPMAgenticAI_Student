@@ -61,6 +61,16 @@ public class ModeleSimule implements ChatModel {
         return reponse("Simulé : " + texte);
     }
 
+    /** Le flux du chat (case « flux ») : la même réponse, morceau par morceau. Une demande d'outil part d'un seul bloc. */
+    @Override
+    public reactor.core.publisher.Flux<ChatResponse> stream(Prompt prompt) {
+        ChatResponse complete = call(prompt);
+        if (complete.hasToolCalls()) {
+            return reactor.core.publisher.Flux.just(complete);
+        }
+        return reactor.core.publisher.Flux.fromArray(complete.getResult().getOutput().getText().split("(?= )")).map(ModeleSimule::reponse);
+    }
+
     /**
      * Spring AI 2.0 : le ChatClient part de {@code chatModel.getOptions()}. Sans options « tool calling »,
      * le ToolCallingAdvisor ignore la requête et la boucle d'outils ne démarre pas.
