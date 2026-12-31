@@ -26,6 +26,7 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 - [ ] Le TD5 est terminé. Prenez le dossier `td6-mcp-jeu` du dépôt M2IPMAgenticAI\_Student (cloné, ou téléchargé en ZIP depuis la page de ce TD ; le dossier `jeu-bestiaire`, le jeu, est fourni avec), ou, pour garder votre code, copiez votre dossier `td5-agents-roles` en `td6-mcp-jeu` et ajoutez-y le code fourni.
 - [ ] Un modèle est disponible (Ollama, LM Studio ou API). **Une partie représente de l'ordre de 50 à 150 requêtes** : l'offre gratuite de Groq (100 par jour) ne suffit pas. Préférez un modèle local ou NVIDIA ; Gemini suffit pour quelques parties (voir *Choisir son modèle* sur le site). Contrôle : `curl -u gribouille:gribouille localhost:8080/api/diagnostic/modele` répond `"statut":"OK"`.
 - [ ] [Node.js](https://nodejs.org), dernière version LTS, pour MCP Inspector à l'étape 1. Une version 22 ancienne est refusée.
+- [ ] Votre critique du cours est publiée, une par binôme ([consigne à la fin du TD5](https://nverstaevel.github.io/M2IPMAgenticAI_Student/td/td5.html#avant-le-cm3-critiquez-le-cours)).
 - [ ] Java 21, Maven, et le port 8090 libre (le jeu) en plus du 8080 (la clinique).
 - [ ] Lisez `SCENARIOS.md` (5 minutes) et les diapositives du CM3 (protocole MCP, confiance, évaluation).
 

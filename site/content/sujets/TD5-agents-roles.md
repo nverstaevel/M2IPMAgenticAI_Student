@@ -313,6 +313,22 @@ Essayez ensuite un symptôme écrit autrement (« la corne de son pied est fendu
 - `mvn test` vert (`DuoServiceTest`, fourni, vérifie déjà l'arrêt sur APPROUVE, sur DOUTE et sur le plafond de tours).
 - Dans `JOURNAL.md` : les mesures du duo, le tableau comparatif et cinq lignes de conclusion.
 
+## Avant le CM3 : critiquez le cours
+
+**Une issue par binôme, environ 20 minutes, chez vous.** Nous en discuterons quelques-unes au CM3.
+
+Depuis le TD3, vous avez des chiffres : `mesures.csv`, les traces du TD4, les tableaux de ce TD. Servez-vous-en pour vérifier ce que dit le cours.
+
+1. 🧠 Choisissez **une affirmation** du cours, d'un sujet ou d'une fiche du site, que vos mesures contredisent, nuancent, ou ne permettent pas de confirmer. Exemples de pistes : l'effet de la taille du contexte (TD3), l'utilité d'un arrêt de la boucle (TD4), ce qu'apporte un second agent (TD5).
+2. 🧠 Écrivez votre objection : ce que dit le cours, dans quel cas c'est faux ou trop général, vos chiffres, et **ce que vos chiffres ne prouvent pas** (nombre d'essais, un seul modèle…).
+3. Publiez-la avec le formulaire [Je ne suis pas d'accord](https://github.com/nverstaevel/M2IPMAgenticAI_Student/issues/new?template=3-critique.yml&seance=TD5). Avant d'envoyer, relisez [Améliorer le cours](https://nverstaevel.github.io/M2IPMAgenticAI_Student/contribuer.html) : le dépôt est public.
+
+Vos mesures confirment tout ? Signalez plutôt une erreur ou un passage flou rencontré en TD : c'est tout aussi utile.
+
+Pas de compte GitHub, ou pas envie de publier sous votre nom ? Remettez le même texte à l'enseignant sur Moodle.
+
+**Point de contrôle.** Un autre binôme lit votre critique et peut dire, sans vous demander d'explication, ce que vous contestez et sur quelles mesures.
+
 ## Extensions
 
 Si le socle est terminé avant la fin de la séance :

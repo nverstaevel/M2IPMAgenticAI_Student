@@ -69,7 +69,7 @@ Le journal sert à l'analyse critique du TD6 et à garder une trace de votre pro
 
 ## Améliorer le cours
 
-Vous trouvez une erreur, un passage flou, une affirmation discutable ? Ouvrez une *issue* sur le dépôt étudiant. La page [Améliorer le cours](https://nverstaevel.github.io/M2IPMAgenticAI_Student/contribuer.html) donne les formulaires et des exemples. Une critique appuyée sur une mesure ou une source est la bienvenue, y compris contre ce que dit le cours.
+Vous trouvez une erreur, un passage flou, une affirmation discutable ? Ouvrez une *issue* sur le dépôt étudiant. La page [Améliorer le cours](https://nverstaevel.github.io/M2IPMAgenticAI_Student/contribuer.html) donne les formulaires et des exemples. Une critique appuyée sur une mesure ou une source est la bienvenue, y compris contre ce que dit le cours. **Avant le CM3, chaque binôme en écrit une** (consigne à la fin du TD5).
 
 ## Règles de sécurité
 
