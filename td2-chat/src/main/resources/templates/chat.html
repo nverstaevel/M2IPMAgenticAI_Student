@@ -36,12 +36,16 @@
       ok.onclick = async () => {
         const r = await fetch('/api/propositions/' + p.id + '/confirmer', { method: 'POST' });
         ajouter('Clinique', r.ok ? 'Consultation créée.' : 'Refusé : ' + ((await r.json()).detail || r.status));
-        const l = await fetch('/api/propositions?conversationId=' + cid);
-        afficherPropositions(await l.json());
+        actualiserPropositions();
       };
       d.appendChild(ok);
       zone.appendChild(d);
     });
+  }
+
+  async function actualiserPropositions() {
+    const l = await fetch('/api/propositions?conversationId=' + cid);
+    if (l.ok) { afficherPropositions(await l.json()); }
   }
 
   document.getElementById('effacer').addEventListener('click', async () => {
@@ -60,8 +64,8 @@
     if (document.getElementById('flux').checked) {
       const p = ajouter('Dr Gribouille', '');
       const es = new EventSource('/api/chat/stream?conversationId=' + cid + '&message=' + encodeURIComponent(message));
-      es.onmessage = ev => { p.textContent += ev.data; };
-      es.onerror = () => { es.close(); if (!p.textContent) { p.textContent = 'Dr Gribouille : (aucune réponse du modèle, voir la console du serveur)'; } };
+      es.onmessage = ev => { p.textContent += JSON.parse(ev.data).texte; };
+      es.onerror = () => { es.close(); actualiserPropositions(); if (!p.textContent) { p.textContent = 'Dr Gribouille : (aucune réponse du modèle, voir la console du serveur)'; } };
     } else {
       const attente = ajouter('Dr Gribouille', '… réfléchit');
       try {
@@ -75,7 +79,7 @@
         }
         const corps = await r.json();
         attente.textContent = 'Dr Gribouille : ' + corps.reponse;
-        afficherPropositions(corps.propositions);
+        actualiserPropositions();
       } catch (err) {
         attente.textContent = 'Erreur : ' + err;
       }

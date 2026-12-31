@@ -97,4 +97,23 @@ class AgentReactServiceTest {
         agent(m, 100000).executer("run-7", "demande", 5);
         assertThat(m.recus.get(1).getInstructions().size()).isGreaterThan(m.recus.get(0).getInstructions().size());
     }
+
+    /** Limite connue du garde-fou : une alternance a, b, a, b n'est pas vue comme une boucle ; c'est le plafond qui arrête l'agent. */
+    @Test
+    void uneAlternanceDeDeuxAppelsEchappeALaDetectionDeBoucle() {
+        var m = new ModeleScenario().appel("1", "echo", "{\"texte\":\"a\"}").appel("2", "echo", "{\"texte\":\"b\"}")
+                .appel("3", "echo", "{\"texte\":\"a\"}").appel("4", "echo", "{\"texte\":\"b\"}");
+        var r = agent(m, 100000).executer("run-8", "demande", 4);
+        assertThat(r.motif()).isEqualTo(MotifArret.PLAFOND_ETAPES);
+        assertThat(outils.appels).isEqualTo(4);
+    }
+
+    /** Un outil inconnu du gestionnaire lève une exception : motif ERREUR, avec un message lisible. */
+    @Test
+    void unOutilInexistantEstUnMotifDErreur() {
+        var m = new ModeleScenario().appel("1", "outilInvente", "{}");
+        var r = agent(m, 100000).executer("run-9", "demande", 3);
+        assertThat(r.motif()).isEqualTo(MotifArret.ERREUR);
+        assertThat(r.reponse()).contains("outilInvente");
+    }
 }

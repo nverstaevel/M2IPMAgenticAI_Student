@@ -70,4 +70,19 @@ class ExperienceContexteTest {
         assertThat(experience.avecVariation(q, "milieu", "double").jetonsEntree())
                 .isGreaterThan(experience.avecVariation(q, "milieu", "aucun").jetonsEntree());
     }
+
+    /** Un appel refusé (contexte trop long, quota) est une mesure à 0, avec son message : l'expérience continue. */
+    @Test
+    void unAppelQuiEchoueNInterromptPasLExperience() throws Exception {
+        Path csv = Path.of("target/mesures-erreur.csv");
+        var refuse = new ExperienceContexte(p -> {
+            if (p.length() > 10000) { throw new IllegalStateException("context length; exceeded"); }
+            return p;
+        });
+        List<Mesure> mesures = refuse.lancer(20000, csv);
+        assertThat(mesures).hasSize(20);
+        assertThat(exactes(mesures, "A")).isZero();
+        assertThat(exactes(mesures, "B")).isGreaterThanOrEqualTo(8);
+        assertThat(Files.readAllLines(csv).get(1)).endsWith("0;ERREUR IllegalStateException : context length exceeded");
+    }
 }

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
@@ -30,14 +31,16 @@ public class ChatController {
     private final ChatClient chat;
     private final ChatClient triage;
     private final PropositionService propositions;
+    private final ChatMemory memoire;
     private final fr.m2ipm.clinique.externe.PropositionAgendaService agenda;
 
     public ChatController(ChatClient chat, @org.springframework.beans.factory.annotation.Qualifier("triageClient") ChatClient triage,
-                          PropositionService propositions,
+                          PropositionService propositions, ChatMemory memoire,
                           fr.m2ipm.clinique.externe.PropositionAgendaService agenda) {
         this.chat = chat;
         this.triage = triage;
         this.propositions = propositions;
+        this.memoire = memoire;
         this.agenda = agenda;
     }
 
@@ -45,14 +48,14 @@ public class ChatController {
     public ChatReponse chat(@Valid @RequestBody ChatRequest requete) {
         LOG.info("Question [conversation {}] : {}", requete.conversationId(), requete.message());
         long debut = System.nanoTime();
-        String reponse;
+        ChatResponse reponse;
         try {
             reponse = chat.prompt()
                     .user(requete.message())
                     .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, requete.conversationId()))
                     .toolContext(Map.of("conversationId", requete.conversationId()))
                     .call()
-                    .content();
+                    .chatResponse();
         } catch (RuntimeException e) {
             // Fournisseur de modèle injoignable, clé refusée, modèle inconnu, surcharge (503)… : on le dit au client.
             LOG.warn("Échec de l'appel au modèle après {} ms", (System.nanoTime() - debut) / 1_000_000, e);
@@ -64,20 +67,43 @@ public class ChatController {
                     org.springframework.http.HttpStatus.BAD_GATEWAY,
                     "Le modèle n'a pas répondu : " + e.getClass().getSimpleName() + " — " + racine.getMessage());
         }
-        LOG.info("Réponse du modèle en {} ms ({} caractères)", (System.nanoTime() - debut) / 1_000_000,
-                reponse == null ? 0 : reponse.length());
-        return new ChatReponse(reponse, propositions.enAttente(requete.conversationId()));
+        String texte = reponse == null || reponse.getResult() == null ? "" : reponse.getResult().getOutput().getText();
+        journaliser(reponse, (System.nanoTime() - debut) / 1_000_000);
+        return new ChatReponse(texte, propositions.enAttente(requete.conversationId()));
     }
+
+    /** Ce que la question a coûté : Spring AI additionne les tokens de tous les appels au modèle (un par tour d'outils, plus la réponse). */
+    private static void journaliser(ChatResponse reponse, long ms) {
+        var usage = reponse == null ? null : reponse.getMetadata().getUsage();
+        if (usage == null || usage.getTotalTokens() == null || usage.getTotalTokens() == 0) {
+            LOG.info("Réponse du modèle en {} ms (tokens non annoncés par le fournisseur)", ms);
+        } else {
+            LOG.info("Réponse du modèle en {} ms : {} tokens lus, {} tokens écrits", ms, usage.getPromptTokens(), usage.getCompletionTokens());
+        }
+    }
+
+    /** Réinitialise le contexte : efface la mémoire du modèle et les propositions en attente de cette conversation. */
+    @DeleteMapping("/chat/{conversationId}")
+    public org.springframework.http.ResponseEntity<Void> reinitialiser(@PathVariable String conversationId) {
+        memoire.clear(conversationId);
+        propositions.oublier(conversationId);
+        agenda.oublier(conversationId);
+        return org.springframework.http.ResponseEntity.noContent().build();
+    }
+
+    /** Un morceau de réponse. Envoyé en JSON : dans un événement SSE, l'espace qui commence un texte brut serait perdu. */
+    public record Fragment(String texte) {}
 
     /** Même conversation en flux : Server-Sent Events, un fragment de texte par événement. */
     @GetMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> flux(@RequestParam String conversationId, @RequestParam String message) {
+    public Flux<Fragment> flux(@RequestParam String conversationId, @RequestParam String message) {
         return chat.prompt()
                 .user(message)
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .toolContext(Map.of("conversationId", conversationId))
                 .stream()
-                .content();
+                .content()
+                .map(Fragment::new);
     }
 
     /** Texte libre en entrée, record Java en sortie : le modèle remplit la structure. */

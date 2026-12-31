@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Outils exposés au modèle : six lectures et une proposition d'écriture.
- * Deux outils sont écrits en entier (rechercherProprietaires, trouverProprietaire) : ils sont votre modèle ;
+ * Trois outils sont écrits en entier (rechercherProprietaires, trouverProprietaire, rechercherCreatures) : ils sont votre modèle ;
  * la proposition d'écriture aussi (proposerConsultation, avec PropositionService) : lisez-la attentivement.
  * Vous écrivez les trois autres lectures. La description (@Tool) est ce que le modèle lit pour choisir : relisez-les.
  * Il n'existe volontairement aucun outil qui confirme ou crée une consultation.

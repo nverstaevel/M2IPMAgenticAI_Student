@@ -63,8 +63,17 @@ public class PropositionAgendaService {
                 .toList();
     }
 
-    /** Crée l'événement (30 minutes, sans invité) et renvoie son identifiant. Réservé au personnel côté HTTP. */
-    public String confirmer(String id) {
+    /** Oublie les propositions en attente d'une conversation (réinitialisation du chat). N'écrit rien dans l'agenda. */
+    public void oublier(String conversationId) {
+        propositions.values().removeIf(p -> p.conversationId().equals(conversationId));
+    }
+
+    /**
+     * Crée l'événement (30 minutes, sans invité) et renvoie son identifiant. Réservé au personnel côté HTTP.
+     * Le créneau est revérifié : deux propositions ont pu viser le même, et la première a peut-être déjà été confirmée.
+     * {@code synchronized} : deux clics simultanés passent l'un après l'autre.
+     */
+    public synchronized String confirmer(String id) {
         PropositionAgenda p = propositions.get(id);
         if (p == null) {
             throw new RessourceIntrouvableException("Aucune proposition d'agenda d'identifiant " + id);
@@ -72,6 +81,9 @@ public class PropositionAgendaService {
         if (p.expiration().isBefore(Instant.now(horloge))) {
             propositions.remove(id);
             throw new OperationInvalideException("La proposition " + id + " a expiré : demandez-en une nouvelle.");
+        }
+        if (!agenda.creneauxLibres(p.dateHeure().toLocalDate()).contains(p.dateHeure().toLocalTime())) {
+            throw new ConflitDeCreneauException("Le créneau du " + p.dateHeure() + " n'est plus libre dans l'agenda.");
         }
         String evenement = agenda.creerEvenement(p.titre(), p.dateHeure(), 30);
         propositions.remove(id);

@@ -96,4 +96,17 @@ class OutilsExternesTest {
         assertThatThrownBy(() -> propositions.proposer("c", flammecheId(), DEMAIN.atTime(10, 0), "x"))
                 .isInstanceOf(ConflitDeCreneauException.class);
     }
+
+    /** Fourni : l'agenda est revérifié à la confirmation, car deux propositions peuvent viser le même créneau. */
+    @Test
+    void deuxPropositionsSurUnMemeCreneauNeDonnentQuUnEvenement() {
+        AgendaSimule simule = (AgendaSimule) agenda;
+        var creneau = DEMAIN.plusDays(2).atTime(15, 0);
+        var a = propositions.proposer("double-a", flammecheId(), creneau, "Rhume");
+        var b = propositions.proposer("double-b", flammecheId(), creneau, "Toux");
+        int avant = simule.evenementsCrees().size();
+        propositions.confirmer(a.id());
+        assertThatThrownBy(() -> propositions.confirmer(b.id())).isInstanceOf(ConflitDeCreneauException.class).hasMessageContaining("plus libre");
+        assertThat(simule.evenementsCrees()).hasSize(avant + 1);
+    }
 }

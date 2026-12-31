@@ -106,13 +106,32 @@ public class ExperienceContexte {
 
     /** Exécute les 10 questions avec A (extrait de {@code tailleMaxA} caractères) et B, et écrit le CSV. */
     public List<Mesure> lancer(int tailleMaxA, Path sortie) {
+        return lancer(tailleMaxA, sortie, 0);
+    }
+
+    /**
+     * @param pauseMs pause avant chaque appel au modèle, pour respecter le quota par minute d'une offre gratuite (0 = aucune).
+     * Le fichier est réécrit après chaque question : une panne en cours de route ne fait pas perdre les mesures déjà faites.
+     */
+    public List<Mesure> lancer(int tailleMaxA, Path sortie, long pauseMs) {
         List<Mesure> mesures = new ArrayList<>();
         for (Question q : questions) {
+            attendre(pauseMs);
             mesures.add(strategieA(q, tailleMaxA));
+            attendre(pauseMs);
             mesures.add(strategieB(q));
+            ecrire(mesures, sortie);
         }
-        ecrire(mesures, sortie);
         return mesures;
+    }
+
+    private static void attendre(long ms) {
+        if (ms <= 0) { return; }
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     public static void ecrire(List<Mesure> mesures, Path sortie) {
@@ -130,12 +149,20 @@ public class ExperienceContexte {
     /** Fonction de mesure commune : chronomètre, jetons estimés, coût fictif, exactitude 0/1. */
     Mesure mesurer(Question q, String strategie, String position, String bruit, String prompt) {
         long debut = System.nanoTime();
-        String reponse = modele.apply(prompt);
+        String reponse;
+        boolean echec = false;
+        try {
+            reponse = modele.apply(prompt);
+        } catch (RuntimeException e) {
+            // Contexte trop long, quota dépassé… : c'est un résultat, pas une raison de perdre toute l'expérience.
+            reponse = "ERREUR " + e.getClass().getSimpleName() + " : " + e.getMessage();
+            echec = true;
+        }
         long ms = (System.nanoTime() - debut) / 1_000_000;
         int in = jetons(prompt);
-        int out = jetons(reponse);
+        int out = echec ? 0 : jetons(reponse);
         double cout = in * TARIF_ENTREE + out * TARIF_SORTIE;
-        return new Mesure(q.id(), strategie, position, bruit, in, out, ms, cout, contient(reponse, q.attendu()) ? 1 : 0);
+        return new Mesure(q.id(), strategie, position, bruit, in, out, ms, cout, !echec && contient(reponse, q.attendu()) ? 1 : 0, reponse);
     }
 
     private static String prompt(String contexte, Question q) {

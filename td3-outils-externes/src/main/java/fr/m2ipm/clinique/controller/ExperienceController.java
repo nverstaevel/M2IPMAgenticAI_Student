@@ -30,19 +30,24 @@ public class ExperienceController {
         this.modele = modele;
     }
 
-    /** @param tailleMax taille (en caractères) de l'extrait du corpus collé dans le prompt par la stratégie A ; il contient toujours la réponse */
+    /**
+     * @param pauseSecondes pause avant chaque appel, pour le quota par minute d'une offre gratuite (0 avec un modèle local)
+     * @param tailleMax taille (en caractères) de l'extrait du corpus collé dans le prompt par la stratégie A ; il contient toujours la réponse
+     */
     @PostMapping("/lancer")
-    public Map<String, Object> lancer(@RequestParam(defaultValue = "20000") int tailleMax) {
+    public Map<String, Object> lancer(@RequestParam(defaultValue = "20000") int tailleMax,
+                                      @RequestParam(defaultValue = "0") int pauseSecondes) {
         ChatModel m = modele.getIfAvailable();
         if (m == null) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Aucun modèle actif : lancez un profil avec un modèle.");
         }
         ExperienceContexte experience = new ExperienceContexte(prompt -> m.call(prompt));
-        List<Mesure> mesures = experience.lancer(tailleMax, Path.of("mesures.csv"));
+        List<Mesure> mesures = experience.lancer(tailleMax, Path.of("mesures.csv"), pauseSecondes * 1000L);
         Map<String, Object> resultat = new LinkedHashMap<>();
         resultat.put("fichier", "mesures.csv");
         resultat.put("lignes", mesures.size());
         resultat.put("tailleMaxStrategieA", tailleMax);
+        resultat.put("erreurs", mesures.stream().filter(x -> x.reponse().startsWith("ERREUR")).count());
         return resultat;
     }
 }

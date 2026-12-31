@@ -1,6 +1,6 @@
 package fr.m2ipm.clinique.ai;
 
-/** Prompts système du Dr Gribouille. Le TD demande d'en comparer trois variantes. */
+/** Prompts système du Dr Gribouille. Le TD demande d'en comparer deux variantes. */
 public final class PromptsGribouille {
 
     public static final String BASE = """

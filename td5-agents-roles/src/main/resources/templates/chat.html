@@ -10,6 +10,7 @@
   <input id="message" style="width: 70%" placeholder="Posez votre question…" autocomplete="off" required>
   <button type="submit">Envoyer</button>
   <label><input type="checkbox" id="flux"> flux</label>
+  <button type="button" id="effacer" title="Oublier la conversation en cours">Effacer le contexte</button>
 </form>
 <script>
   let cid = sessionStorage.getItem('cid');
@@ -35,13 +36,46 @@
       ok.onclick = async () => {
         const r = await fetch('/api/propositions/' + p.id + '/confirmer', { method: 'POST' });
         ajouter('Clinique', r.ok ? 'Consultation créée.' : 'Refusé : ' + ((await r.json()).detail || r.status));
-        const l = await fetch('/api/propositions?conversationId=' + cid);
-        afficherPropositions(await l.json());
+        actualiserPropositions();
       };
       d.appendChild(ok);
       zone.appendChild(d);
     });
   }
+
+  async function actualiserPropositions() {
+    const l = await fetch('/api/propositions?conversationId=' + cid);
+    if (l.ok) { afficherPropositions(await l.json()); }
+    const a = await fetch('/api/propositions-agenda?conversationId=' + cid);
+    if (a.ok) { afficherAgenda(await a.json()); }
+  }
+
+  // Les propositions d'agenda (TD3) s'ajoutent sous celles de la clinique.
+  function afficherAgenda(liste) {
+    const zone = document.getElementById('propositions');
+    liste.forEach(p => {
+      const d = document.createElement('div');
+      d.className = 'erreur';
+      d.textContent = '📅 ' + p.titre + ' le ' + p.dateHeure + ' (' + p.motif + ') ';
+      const ok = document.createElement('button');
+      ok.textContent = 'Confirmer dans l\'agenda';
+      ok.onclick = async () => {
+        const r = await fetch('/api/propositions-agenda/' + p.id + '/confirmer', { method: 'POST' });
+        ajouter('Agenda', r.ok ? 'Événement créé.' : 'Refusé : ' + ((await r.json()).detail || r.status));
+        actualiserPropositions();
+      };
+      d.appendChild(ok);
+      zone.appendChild(d);
+    });
+  }
+
+  document.getElementById('effacer').addEventListener('click', async () => {
+    const r = await fetch('/api/chat/' + cid, { method: 'DELETE' });
+    if (!r.ok) { ajouter('Erreur', 'Impossible d\'effacer le contexte (' + r.status + ')'); return; }
+    fil.innerHTML = '';
+    document.getElementById('propositions').innerHTML = '';
+    ajouter('Clinique', 'Contexte effacé : le Dr Gribouille repart de zéro.');
+  });
 
   document.getElementById('formulaire').addEventListener('submit', async e => {
     e.preventDefault();
@@ -51,8 +85,8 @@
     if (document.getElementById('flux').checked) {
       const p = ajouter('Dr Gribouille', '');
       const es = new EventSource('/api/chat/stream?conversationId=' + cid + '&message=' + encodeURIComponent(message));
-      es.onmessage = ev => { p.textContent += ev.data; };
-      es.onerror = () => { es.close(); if (!p.textContent) { p.textContent = 'Dr Gribouille : (aucune réponse du modèle, voir la console du serveur)'; } };
+      es.onmessage = ev => { p.textContent += JSON.parse(ev.data).texte; };
+      es.onerror = () => { es.close(); actualiserPropositions(); if (!p.textContent) { p.textContent = 'Dr Gribouille : (aucune réponse du modèle, voir la console du serveur)'; } };
     } else {
       const attente = ajouter('Dr Gribouille', '… réfléchit');
       try {
@@ -66,7 +100,7 @@
         }
         const corps = await r.json();
         attente.textContent = 'Dr Gribouille : ' + corps.reponse;
-        afficherPropositions(corps.propositions);
+        actualiserPropositions();
       } catch (err) {
         attente.textContent = 'Erreur : ' + err;
       }

@@ -95,4 +95,14 @@ class ChatApiTest {
         mvc.perform(delete("/api/chat/c-effacer")).andExpect(status().isNoContent());
         org.junit.jupiter.api.Assertions.assertTrue(memoire.get("c-effacer").isEmpty());
     }
+
+    @Test
+    @WithMockUser(roles = "LECTURE")
+    void leFluxEnvoieDesFragmentsJsonPourGarderLesEspaces() throws Exception {
+        var debut = mvc.perform(get("/api/chat/stream").param("conversationId", "c-flux").param("message", " Bonjour docteur"))
+                .andExpect(request().asyncStarted()).andReturn();
+        String flux = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch(debut))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        org.junit.jupiter.api.Assertions.assertTrue(flux.contains("data:{\"texte\":\"Simulé :  Bonjour docteur\"}"), flux);
+    }
 }

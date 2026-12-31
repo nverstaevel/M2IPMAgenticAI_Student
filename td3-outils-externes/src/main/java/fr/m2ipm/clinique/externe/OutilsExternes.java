@@ -59,8 +59,8 @@ public class OutilsExternes {
     // ---------------------------------------------------------------------------------------------
     // À VOUS 1 — consulterTarif
     //   excel.tarif(acte, espece) renvoie un Optional<Double> (le prix, ou vide si inconnu).
-    //   Si présent : "Consultation pour un(e) yeti : 45,00 €" (format décimal français : String.format(Locale.FRANCE, "%.2f €", prix)).
-    //   Si vide    : un message qui dit « introuvable » ET liste les actes connus, pour que le modèle puisse se corriger.
+    //   Si présent : "Consultation pour un(e) Yéti : 48,00 €" (format décimal français : String.format(Locale.FRANCE, "%.2f €", prix)).
+    //   Si vide    : un message qui commence par « Aucun tarif trouvé » ET liste les actes connus, pour que le modèle puisse se corriger.
     // ---------------------------------------------------------------------------------------------
     @Tool(description = "Prix en euros d'un acte (Consultation, Vaccin, Soin de griffes, Examen de nuit) pour une espèce, d'après la grille tarifaire.")
     public String consulterTarif(@ToolParam(description = "Nom de l'acte") String acte,
@@ -72,7 +72,7 @@ public class OutilsExternes {
     // ---------------------------------------------------------------------------------------------
     // À VOUS 2 — stockPharmacie
     //   excel.stock(medicament) renvoie un Optional<Integer> ; excel.unite(medicament) donne l'unité (« flacons », « doses »…).
-    //   Si présent : "eau-de-glacier : 12 flacons en stock", avec la mention « (rupture) » quand le stock vaut 0.
+    //   Si présent : "Baume ignifuge : 12 pots en stock", avec la mention « (rupture) » quand le stock vaut 0.
     //   Si vide    : « Médicament inconnu de la pharmacie : … ».
     // ---------------------------------------------------------------------------------------------
     @Tool(description = "Stock disponible d'un médicament dans la pharmacie de la clinique (nombre d'unités).")
@@ -116,8 +116,8 @@ public class OutilsExternes {
     //        String conversationId = String.valueOf(contexte.getContext().getOrDefault("conversationId", "inconnue"));
     //   3. propositions.proposer(conversationId, creatureId, dh, motif) enregistre la proposition (rien n'est créé
     //      dans l'agenda) et renvoie une PropositionAgenda (id, titre, dateHeure, expiration). Elle peut lancer
-    //      une RuntimeException (créneau occupé, créature inconnue) : attrapez-la et renvoyez son message ;
-    //   4. réponse en cas de succès : dire que la proposition est enregistrée, PAS encore créée, et qu'un membre
+    //      une RuntimeException (créneau occupé, créature inconnue) : attrapez-la et répondez « Impossible de proposer cet événement : » suivi de son message ;
+    //   4. réponse en cas de succès : le titre, la date, la mention « pas encore créée », et le fait qu'un membre
     //      du personnel doit la confirmer avant l'expiration.
     // ---------------------------------------------------------------------------------------------
     @Tool(description = "PROPOSE un événement dans l'agenda pour une consultation, sans le créer : un membre du personnel doit le confirmer. "
