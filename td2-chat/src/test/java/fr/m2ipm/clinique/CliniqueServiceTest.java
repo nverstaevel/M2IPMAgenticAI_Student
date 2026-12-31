@@ -69,7 +69,7 @@ class CliniqueServiceTest {
 
         assertThatThrownBy(() -> service.planifierConsultation(dragon, gribouille, t.plusMinutes(15), "Doublon"))
                 .isInstanceOf(ConflitDeCreneauException.class)
-                .hasMessageContaining("est déjà pris le 01/07 à 10h15");
+                .hasMessageContaining("est déjà pris le 01/07 de 10h00 à 10h30");
         // 30 minutes plus tard, avant ou après : le créneau est libre.
         service.planifierConsultation(dragon, gribouille, t.plusMinutes(30), "Suite");
         service.planifierConsultation(dragon, gribouille, t.minusMinutes(30), "Avant");
@@ -83,5 +83,15 @@ class CliniqueServiceTest {
         assertThat(service.consultationsDeLaCreature(rebelote).get(0).diagnostic()).isEqualTo("Combustion répétée");
         assertThatThrownBy(() -> service.enregistrerDiagnostic(consultation, "x", "y"))
                 .isInstanceOf(OperationInvalideException.class);
+    }
+
+    @Test
+    void unSoigneurNePrendQueLesEspecesQuIlSoigne() {
+        Long dragon = idCreature("Fumerolle", "Flammèche");
+        Long vesperal = idSoigneur("Vampire", "M. Vespéral");
+        assertThatThrownBy(() -> service.planifierConsultation(dragon, vesperal, LocalDateTime.of(2026, 7, 2, 10, 0), "Toux"))
+                .isInstanceOf(OperationInvalideException.class)
+                .hasMessageContaining("ne soigne pas l'espèce Dragon")
+                .hasMessageContaining("Dr Gribouille");
     }
 }

@@ -3,6 +3,7 @@ package fr.m2ipm.clinique.controller;
 import fr.m2ipm.clinique.dto.CreatureDto;
 import fr.m2ipm.clinique.service.CliniqueService;
 import fr.m2ipm.clinique.service.ConflitDeCreneauException;
+import fr.m2ipm.clinique.service.OperationInvalideException;
 import fr.m2ipm.clinique.service.RessourceIntrouvableException;
 import java.time.LocalDateTime;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -56,7 +57,7 @@ public class WebController {
                             @RequestParam String motif, Model model) {
         try {
             service.planifierConsultation(creatureId, soigneurId, dateHeure, motif);
-        } catch (ConflitDeCreneauException e) {
+        } catch (ConflitDeCreneauException | OperationInvalideException e) {
             model.addAttribute("erreur", e.getMessage());
             preparerFormulaire(creatureId, model);
             return "consultation-form";

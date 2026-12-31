@@ -68,7 +68,7 @@ class CliniqueServiceTest {
 
         assertThatThrownBy(() -> service.planifierConsultation(dragon, gribouille, t.plusMinutes(15), "Doublon"))
                 .isInstanceOf(ConflitDeCreneauException.class)
-                .hasMessageContaining("est déjà pris le 01/07 à 10h15");
+                .hasMessageContaining("est déjà pris le 01/07 de 10h00 à 10h30");
         // 30 minutes plus tard, avant ou après : le créneau est libre.
         service.planifierConsultation(dragon, gribouille, t.plusMinutes(30), "Suite");
         service.planifierConsultation(dragon, gribouille, t.minusMinutes(30), "Avant");
