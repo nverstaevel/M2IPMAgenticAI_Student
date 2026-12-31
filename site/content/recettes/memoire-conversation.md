@@ -37,4 +37,4 @@ client.prompt().user(message)
 ## Pièges
 - Oubli de l'identifiant : l'appel est refusé (« conversationId is required »). Même identifiant pour tous : les conversations se mélangent.
 - Fenêtre trop grande : chaque appel coûte plus cher (tokens d'entrée).
-- Un exemple trouvé en ligne parle de *Session Memory* : c'est Spring AI 2.1, qui remplace `ChatMemory`. Le cours utilise la version 2.0, où `ChatMemory` est la bonne classe.
+- Un exemple trouvé en ligne parle de *Session Memory* : c'est Spring AI 2.1, qui remplace `ChatMemory`. Le cours utilise la version 2.0, où `ChatMemory` est la bonne classe. Voir la notion [Mémoire de conversation](../notions/memoire-conversation.html).

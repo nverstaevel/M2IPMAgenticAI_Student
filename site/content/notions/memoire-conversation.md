@@ -23,6 +23,8 @@ Un modèle n'a **aucune mémoire** : c'est l'application qui renvoie l'historiqu
 ## Nouveau ou pas ?
 HTTP aussi est sans état : une session web se reconstruit à chaque requête, avec un identifiant. **Ce qui change** : renvoyer l'état coûte des tokens, et il faut choisir ce que l'on oublie.
 
+**Et dans la version suivante ?** Spring AI 2.1 (novembre 2026) déprécie `ChatMemory` au profit de la [Session API](https://spring.io/blog/2026/11/30/spring-ai-chat-memory-to-session-api/). Au lieu d'une liste dont on jette les plus vieux messages, elle tient un **journal d'événements** auquel on ne fait qu'ajouter, appels d'outils compris, et en tire le contexte à envoyer. Là encore, l'idée est ancienne : c'est l'*event sourcing*. Le cours reste en 2.0, où `ChatMemory` est la bonne classe. Le principe ne change pas : le modèle ne se souvient de rien, l'application décide de ce qu'elle lui renvoie.
+
 ## À retenir
 - Mémoire = historique renvoyé + fenêtre bornée + identifiant de conversation.
 - Chaque message gardé est repayé à chaque appel.
