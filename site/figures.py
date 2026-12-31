@@ -107,12 +107,16 @@ def chatclient():
 
 @fig
 def jpa():
-    b = B(250, 10, 150, 44, "Espece\nid, nom") + B(30, 110, 150, 52, "Proprietaire\nid, nom, telephone") + B(250, 110, 150, 52, "Creature\nid, nom, age…", "acc")
-    b += B(470, 110, 160, 52, "Consultation\ndate, durée, tarif…") + B(500, 10, 160, 44, "Soigneur\nid, nom")
-    b += A([(180, 136), (250, 136)], "N → 1", ly=-6) + A([(325, 110), (325, 54)], "N → 1", lx=24, ly=0) + A([(400, 136), (470, 136)], "1 ← N", ly=-6)
-    b += A([(500, 32), (400, 32)], "N ↔ N", ly=-9)
-    b += N(360, 200, "@ManyToOne porte la clé étrangère : c'est la créature qui connaît son propriétaire et son espèce.")
-    return svg(220, b, "Modèle de données de la clinique", "Une flèche N → 1 se lit « N créatures ont 1 propriétaire » ; N ↔ N passe par une table de jointure.")
+    # Volontairement incomplet : la relation Consultation → Soigneur et les clés sont à trouver par l'étudiant (TD1, étape 1).
+    b = B(250, 10, 150, 48, "Espece\nnom, habitat") + B(20, 120, 170, 52, "Proprietaire\nnom, prenom, ville") + B(250, 120, 150, 52, "Creature\nnom, dateNaissance", "acc")
+    b += B(470, 120, 170, 52, "Consultation\ndateHeure, motif, tarif") + B(490, 10, 130, 48, "Soigneur\nnom")
+    b += A([(250, 146), (190, 146)]) + N(243, 134, "N", "end", "t s") + N(196, 134, "1", "start", "t s")
+    b += A([(325, 120), (325, 58)]) + N(333, 110, "N", "start", "t s") + N(333, 70, "1", "start", "t s")
+    b += A([(470, 146), (400, 146)]) + N(463, 134, "N", "end", "t s") + N(406, 134, "1", "start", "t s")
+    b += A([(555, 120), (555, 58)], cls="bad dash") + N(565, 90, "à vous de compléter", "start", "t s bad")
+    b += A([(490, 34), (400, 34)], cls="dash") + N(483, 22, "N", "end", "t s") + N(406, 22, "N", "start", "t s")
+    b += N(360, 204, "La flèche part de l'entité qui porte la clé étrangère. En tirets : une table de jointure, aucune des deux ne la porte.")
+    return svg(222, b, "Modèle de données de la clinique", "« N … 1 » se lit : N créatures pour 1 propriétaire. La créature connaît son propriétaire, pas l'inverse.")
 
 @fig
 def sortie_structuree():
@@ -249,7 +253,7 @@ def http_erreurs():
     b = B(10, 40, 130, 44, "Service lève\nune exception") + N(75, 102, "règle métier ou\ndonnée absente", "middle")
     b += B(195, 6, 150, 140, "@RestControllerAdvice\ntraduit chaque\nexception en\nréponse HTTP", "acc")
     b += A([(140, 62), (195, 62)])
-    rows = [("404", "« Aucune créature d'identifiant 42 »"), ("409", "« Le soigneur 3 est déjà pris le 12/03 »"), ("400", "« Le motif est obligatoire »")]
+    rows = [("404", "« Aucune créature d'identifiant 42 »"), ("409", "« … déjà pris de 14h00 à 14h30 »"), ("400", "« motif est obligatoire »")]
     for i, (code, msg) in enumerate(rows):
         y = 18 + i * 44
         b += A([(345, 76), (385, y + 17)])

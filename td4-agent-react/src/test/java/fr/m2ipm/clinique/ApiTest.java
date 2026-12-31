@@ -60,6 +60,10 @@ class ApiTest {
                 .andExpect(jsonPath("$.detail").value("Aucun propriétaire d'identifiant 4242"));
         mvc.perform(post("/api/consultations").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/consultations").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"creatureId\":1,\"soigneurId\":1,\"dateHeure\":\"demain\",\"motif\":\"x\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("2027-03-12T14:00:00")));
     }
 
     @Test

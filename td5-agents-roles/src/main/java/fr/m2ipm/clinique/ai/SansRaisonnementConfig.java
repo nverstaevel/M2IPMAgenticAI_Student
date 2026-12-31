@@ -6,9 +6,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 
-/** Profil « groq » : enveloppe le ChatModel pour ne pas rejouer le raisonnement (voir {@link ModeleSansRaisonnement}). */
+/** Fournisseurs hébergés compatibles OpenAI : enveloppe le ChatModel pour ne pas rejouer le raisonnement (voir {@link ModeleSansRaisonnement}). */
 @Configuration
-@Profile("groq")
+@Profile({"groq", "nvidia", "openrouter", "cloudflare", "ragarenn"})
 public class SansRaisonnementConfig {
 
     @Bean

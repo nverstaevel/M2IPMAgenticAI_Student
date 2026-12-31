@@ -18,70 +18,74 @@
    ],
    "indices": [
     "`Creature` est écrite : c'est votre modèle pour `Consultation`.",
-    "Côté inverse : `@OneToMany(mappedBy = \"nom du champ dans l'autre classe\")`.",
-    "La table de jointure s'appelle `soigneur_espece` ; ses colonnes sont `soigneur_id` et `espece_id`.",
-    "`data.sql` s'exécute avant la création des tables ? Cherchez `defer-datasource-initialization` dans le tableau « En cas de blocage »."
+    "Côté miroir : `@OneToMany(mappedBy = \"nom du champ dans l'autre classe\")`.",
+    "Table de jointure : `@JoinTable(name = …, joinColumns = …, inverseJoinColumns = …)`. `joinColumns` pointe vers la classe où vous êtes.",
+    "La notion *Entités JPA* traite ce cas avec des livres et des genres."
    ]
   },
   "3": {
    "notions": [
-    "couches-spring",
-    "spring-data-services"
+    "spring-data-services",
+    "api-rest-validation"
    ],
    "recettes": [
     "regle-metier-et-test"
    ],
    "indices": [
-    "Dépôts et lectures sont fournis : lisez-les d'abord.",
-    "Deux consultations de 30 min se chevauchent si leurs débuts sont distants de moins de 30 min : les bornes sont `dateHeure − 30 min` et `dateHeure + 30 min`, **exclues**.",
-    "`findByIdPourPlanification` prend le verrou : utilisez-la, pas `findById`, pour le soigneur.",
-    "Un message d'erreur doit nommer la ressource et dire quoi faire ou pourquoi : « Le soigneur 3 (Dr Gribouille) est déjà pris le 12/03 à 14h00 »."
+    "Faites d'abord le tableau sur papier : 13 h 30 et 14 h 30 doivent être acceptés, sinon la clinique perd la moitié de ses créneaux.",
+    "Une consultation gêne la nôtre si elle commence moins de 30 minutes avant ou moins de 30 minutes après.",
+    "`quiCommencentEntre` renvoie une liste : que veut dire une liste non vide ?",
+    "`findByIdPourPlanification` renvoie un `Optional` : `orElseThrow` avec une phrase claire, comme dans `creature(id)`."
    ]
   },
   "4": {
    "notions": [
-    "api-rest-validation"
-   ],
-   "recettes": [
-    "endpoint-rest"
-   ],
-   "indices": [
-    "Un `record` DTO ne contient que ce que l'API doit montrer : comparez `CreatureDto` à l'entité `Creature`.",
-    "`ApiExceptionHandler` associe chaque exception à un code : 404, 400, 409.",
-    "Une requête sans corps valide n'atteint jamais le service : la validation la rejette avant (400)."
-   ]
-  },
-  "5": {
-   "notions": [],
-   "recettes": [],
-   "indices": [
-    "Une page Thymeleaf lit un modèle préparé par un contrôleur `@Controller` (pas `@RestController`).",
-    "Les pages appellent `CliniqueService` directement, pas l'API."
-   ]
-  },
-  "6": {
-   "notions": [
-    "securite-basique"
-   ],
-   "recettes": [
-    "securiser-api"
-   ],
-   "indices": [
-    "`hasAnyRole` / `hasRole` : le préfixe `ROLE_` est ajouté automatiquement.",
-    "Un anonyme est redirigé vers la page de connexion (302) ou reçoit 401 ; un utilisateur connecté sans le bon rôle reçoit 403.",
-    "Testez avec `curl -u gribouille:gribouille …` avant de tester dans le navigateur."
-   ]
-  },
-  "7": {
-   "notions": [
-    "spring-data-services"
+    "couches-spring"
    ],
    "recettes": [
     "regle-metier-et-test"
    ],
    "indices": [
-    "Un test de service : préparer une situation, provoquer le cas, vérifier l'exception **et son message**.",
-    "Un créneau à exactement 30 min d'un autre est accepté : les bornes sont exclues."
+    "Le formulaire ne montre que certains soigneurs : cherchez dans `WebController` ce qui remplit cette liste.",
+    "L'API, elle, ne passe pas par `WebController`. Le modèle du TD2 non plus.",
+    "Dans le service, vous avez la créature (donc son espèce) et le soigneur (donc `getEspecesSoignees()`). Comparez les identifiants des espèces.",
+    "Un bon message dit aussi quoi faire : `soigneurs.findByEspece(…)` donne les soigneurs possibles."
+   ]
+  },
+  "5": {
+   "notions": [
+    "spring-data-services"
+   ],
+   "recettes": [],
+   "indices": [
+    "`CliniqueServiceTest` envoie ses demandes l'une après l'autre : peut-il voir un problème de simultanéité ?",
+    "Découpez `planifierConsultation` en deux moments : je vérifie que c'est libre, puis j'enregistre. Que peut-il se passer entre les deux ?",
+    "Avec le verrou, la seconde demande attend la fin de la première avant de vérifier."
+   ]
+  },
+  "6": {
+   "notions": [
+    "api-rest-validation",
+    "securite-basique"
+   ],
+   "recettes": [
+    "endpoint-rest",
+    "securiser-api"
+   ],
+   "indices": [
+    "`ApiExceptionHandler` associe chaque exception à un code.",
+    "`{}` est du JSON valide auquel il manque des champs ; `\"demain\"` n'est même pas convertible en date.",
+    "Un anonyme est redirigé vers la page de connexion (302) ou reçoit 401 ; un utilisateur connecté sans le bon rôle reçoit 403."
+   ]
+  },
+  "7": {
+   "notions": [],
+   "recettes": [
+    "journal"
+   ],
+   "indices": [
+    "Ne l'exécutez pas : lisez-le comme un relecteur, avec les quatre questions du tableau.",
+    "L'assistant ne peut pas deviner une règle que vous ne lui avez pas donnée. Laquelle manquait à la demande ?"
    ]
   }
  },

@@ -40,12 +40,12 @@ public class PropositionService {
         this.duree = duree;
     }
 
-    /** Vérifie les données (créature, soigneur, créneau libre) puis mémorise la proposition. N'écrit rien en base. */
+    /** Vérifie les données (créature, soigneur compétent, créneau libre) puis mémorise la proposition. N'écrit rien en base. */
     public PropositionConsultation proposer(String conversationId, Long creatureId, Long soigneurId,
                                             LocalDateTime dateHeure, String motif) {
         var creature = clinique.trouverCreature(creatureId);
         var soigneur = clinique.trouverSoigneur(soigneurId);
-        clinique.verifierDisponibilite(soigneurId, dateHeure);
+        clinique.verifierPlanification(creatureId, soigneurId, dateHeure);
         var p = new PropositionConsultation(UUID.randomUUID().toString(), conversationId, creatureId, creature.nom(),
                 soigneurId, soigneur.nom(), dateHeure, motif, Instant.now(horloge).plus(duree));
         propositions.put(p.id(), p);

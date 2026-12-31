@@ -12,25 +12,51 @@ Notez ici, à chaque TD : ce que vous avez fait, ce qui a cassé, ce que vous av
 | Consultation → Soigneur | | | | |
 | Soigneur ↔ Espèce | | | `soigneur_espece` | |
 
-### Étape 3 — Questions de conception
-- Pourquoi la règle de chevauchement est-elle dans le service ?
-- Que se passe-t-il sans verrou si deux requêtes arrivent en même temps ?
+### Étape 3 — La règle du créneau
+Le soigneur est pris à 14 h 00 :
+| Demande | 14 h 10 | 13 h 40 | 13 h 30 | 14 h 30 |
+| --- | --- | --- | --- | --- |
+| Acceptée ou refusée ? | | | | |
 
-### Étape 4 — Prédictions de l'API
-| Requête | Code attendu | Observé |
+- Mes deux bornes, incluses ou exclues :
+- Que peut faire un modèle de la phrase de `messageConflit`, qu'il ne pourrait pas faire avec « Erreur 409 » ?
+
+### Étape 4 — La règle qui manque
+- Ma prédiction pour le dragon confié au soigneur 3 :
+- Où était la règle, et qui contournait-on ?
+- Qu'aurait pu faire un modèle sans ma correction ?
+
+### Étape 5 — Casser le verrou
+- Tests qui échouent sans verrou (prédiction, puis observé) :
+- L'ordre des opérations qui laisse passer les deux demandes :
+
+### Étape 6 — Prédictions
+| Requête (gribouille) | Prédiction | Observé |
 | --- | --- | --- |
 | GET /api/proprietaires?nom=brume | | |
-| GET /api/creatures/9999 | | |
+| GET /api/creatures/9999/consultations | | |
 | POST /api/consultations avec {} | | |
 | POST sur un créneau libre | | |
-| le même POST, une seconde fois | | |
-| POST avec une date invalide | | |
+| le même POST, une deuxième fois | | |
+| POST avec "dateHeure":"demain" | | |
 
-### Étape 6 — Matrice de sécurité
-| Requête | anonyme | visiteur | gribouille |
-| --- | --- | --- | --- |
-| GET /api/proprietaires | | | |
-| POST /api/consultations | | | |
+| Requête | anonyme | visiteur |
+| --- | --- | --- |
+| GET /api/proprietaires | | |
+| POST /api/consultations | | |
+
+- Mes erreurs de prédiction, et ce que j'avais mal compris :
+
+### Étape 7 — Faire relire par une IA
+Assistant utilisé :
+| Question | Son code | Le mien |
+| --- | --- | --- |
+| 13 h 30 et 14 h 30 acceptés ? | | |
+| Deux demandes simultanées ? | | |
+| La compétence du soigneur ? | | |
+| Le message d'erreur ? | | |
+
+- Ma demande reformulée en trois phrases :
 
 ### Notes
-- 
+-

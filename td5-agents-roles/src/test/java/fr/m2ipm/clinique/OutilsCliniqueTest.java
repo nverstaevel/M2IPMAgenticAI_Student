@@ -91,6 +91,6 @@ class OutilsCliniqueTest {
         // Le jeu de données place déjà un rendez-vous du Dr Gribouille le 12/03/2026 à 14 h.
         assertThatThrownBy(() -> outils.proposerConsultation(rebelote, gribouille, "2026-03-12T14:10:00", "Bis", contexte()))
                 .isInstanceOf(ConflitDeCreneauException.class)
-                .hasMessageContaining("est déjà pris le 12/03 à 14h10");
+                .hasMessageContaining("est déjà pris le 12/03 de 14h00 à 14h30");
     }
 }

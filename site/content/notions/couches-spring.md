@@ -22,7 +22,9 @@ Une application Spring Boot se range en quatre couches. Chacune a **une** respon
 **Pourquoi tant de rigueur ?** Parce qu'au TD2 un *deuxième client* arrive : le modèle de langage. Ses outils appellent les **services**. Si la règle « pas de chevauchement de consultations » est dans le service, elle protège l'API REST *et* l'agent. Si elle était dans le contrôleur, l'agent la contournerait.
 
 ## Dans la clinique
-`planifierConsultation(...)` vit dans `CliniqueService`. Elle vérifie que le soigneur soigne l'espèce, que le créneau est libre, puis enregistre. Le contrôleur ne fait que traduire l'exception `ConflitDeCreneauException` en code 409.
+`planifierConsultation(...)` vit dans `CliniqueService`. Elle vérifie que le créneau est libre, puis enregistre. Le contrôleur ne connaît pas cette règle : `ApiExceptionHandler` traduit seulement l'exception `ConflitDeCreneauException` en code 409.
+
+**Un piège discret : la règle cachée dans une page.** Un formulaire qui ne propose que les bons choix *donne l'impression* que la règle existe. Elle n'existe que pour ceux qui passent par le formulaire. Au TD1, étape 4, vous en trouverez une.
 
 ## À retenir
 - Une règle métier = **un seul endroit** : le service.
@@ -34,9 +36,9 @@ Une application Spring Boot se range en quatre couches. Chacune a **une** respon
 - Mettre `@Transactional` sur le contrôleur plutôt que sur le service.
 
 ## Auto-test
-<details class="qa" markdown="1"><summary>Où placer « un soigneur ne soigne pas toutes les espèces » ?</summary>
+<details class="qa" markdown="1"><summary>Une liste déroulante ne propose que les livres disponibles. La règle « on n'emprunte pas un livre déjà sorti » est-elle respectée ?</summary>
 
-Dans le **service** (`planifierConsultation`), avant l'enregistrement : ainsi l'API REST et l'outil du modèle sont protégés par la même règle.
+Seulement pour qui utilise la page. L'API et l'outil d'un modèle envoient ce qu'ils veulent : la règle doit être dans le **service**. La liste filtrée reste utile, mais c'est du confort, pas une protection.
 
 </details>
 

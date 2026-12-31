@@ -29,8 +29,8 @@ class LivreController {
 @RestControllerAdvice
 class Erreurs {
     @ExceptionHandler(LivreDejaPresentException.class)
-    ResponseEntity<Map<String, String>> conflit(LivreDejaPresentException e) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", e.getMessage()));
+    ProblemDetail conflit(LivreDejaPresentException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());   // champ « detail »
     }
 }
 ```

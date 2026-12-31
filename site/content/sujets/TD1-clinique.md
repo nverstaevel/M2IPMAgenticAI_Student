@@ -2,32 +2,34 @@
 
 ## Objectifs de la séance
 
-Construire en 3 h l'application de base, sans IA : API REST, pages Thymeleaf, sécurité et tests. Son architecture en couches est imposée, parce que les TD suivants brancheront un modèle de langage sur ses services : ce que vous écrivez ici sera appelé par un modèle, qui lira vos messages d'erreur.
+Vous terminez l'application de base, **sans IA** : une clinique vétérinaire avec son API, ses pages et ses tests. Au TD2, un modèle de langage viendra appeler ses services. Ce que vous écrivez aujourd'hui sera donc utilisé par un client qui ne lit pas la documentation, se trompe avec aplomb et réessaie : la clinique doit tenir **quoi qu'on lui demande**.
 
-Ce TD est surtout un TD de **conception**, pas de frappe. Vous modélisez les relations, vous écrivez la règle de gestion qui compte (le chevauchement de créneaux), et vous **prédisez** le comportement de l'API et de la sécurité avant de le vérifier. Le reste (DTO, contrôleurs, pages, sécurité, dépôts, tests) est fourni, lisible et testé : vous le lisez, vous l'essayez, vous l'expliquez.
+C'est un TD de conception, pas de frappe : une trentaine de lignes à écrire, beaucoup à prévoir et à vérifier.
 
 À la fin de la séance, vous saurez :
 
-1. **structurer** une application Spring Boot en couches (`domain`, `repository`, `service`, `controller`, `dto`) et dire ce que chaque couche a le droit de savoir ;
-2. **modéliser** des relations JPA (un propriétaire, plusieurs créatures, plusieurs consultations) et charger un jeu de données ;
-3. **exposer une API REST** avec des DTO, une validation d'entrée et des erreurs HTTP (404, 400, 409) lisibles ;
-4. **sécuriser** par rôles (PERSONNEL pour écrire, LECTURE pour lire) ;
-5. **tester** un service et un endpoint, et exprimer une règle de gestion (le chevauchement de créneaux) à l'endroit où elle est sûre ;
-6. **écrire des messages d'erreur** compréhensibles par un humain et par un modèle.
+1. **modéliser** des relations JPA et dire qui porte la clé étrangère ;
+2. **placer** une règle de gestion là où aucun client ne peut la contourner, et le justifier ;
+3. **prouver** qu'une protection sert à quelque chose, en l'enlevant pour voir le test échouer ;
+4. **prédire** la réponse d'une API sécurisée (200, 201, 400, 401 ou 302, 403, 404, 409) avant de l'appeler ;
+5. **écrire un message d'erreur** qui permet à son lecteur, humain ou modèle, de se corriger ;
+6. **évaluer** le code proposé par un assistant IA au lieu de le croire.
 
-**Vous avez réussi si** `mvn verify` est vert, si `curl -u visiteur:visiteur localhost:8080/api/proprietaires?nom=brume` renvoie Morgane Brumevent, et si la planification de deux consultations qui se chevauchent chez le même soigneur est refusée avec une phrase française claire.
+**Vous avez réussi si** `mvn verify` est vert avec votre test en plus, et si aucune demande absurde ne passe, même envoyée directement à l'API, sans passer par vos pages.
 
 | 🧰 Fourni, prêt à l'emploi | 🧠 À vous |
 | --- | --- |
-| `pom.xml`, configuration, `data.sql`, DTO, exceptions, **dépôts Spring Data**, contrôleurs REST et web, **gabarits Thymeleaf**, **configuration de sécurité**, **tests** (ils décrivent le comportement attendu), `Espece` et `Creature` (modèle de relation) | les **relations JPA** de `Proprietaire`, `Soigneur` et `Consultation` (3 `TODO`), la **règle de chevauchement** et le diagnostic dans `CliniqueService` (2 `TODO`), les **prédictions** de l'API et de la sécurité, un **test** de plus, le journal |
+| `pom.xml`, configuration, `data.sql`, DTO, exceptions, **dépôts Spring Data**, contrôleurs REST et web, **gabarits Thymeleaf**, **configuration de sécurité**, **tests** (dont `ConcurrenceTest`), `Espece` et `Creature` (modèle de relation) | quatre **relations JPA** et deux **méthodes** de `CliniqueService` (6 `TODO TD1` en tout), une **règle manquante** que vous découvrirez, son **test**, vos **prédictions**, le journal |
 
-Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de contrôle**. Ne passez pas à l'étape suivante tant que le point de contrôle n'est pas vert.
+Le TD tient en **deux blocs d'environ 1 h 30**. Chacun se termine sur un état stable : vous pouvez vous arrêter entre les deux.
+
+Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de contrôle**. Ne passez pas à l'étape suivante tant que le point de contrôle n'est pas bon.
 
 ## Avant la séance
 
 - [ ] Java 21, Maven et un IDE installés (Git est recommandé, pas obligatoire). `java -version` et `mvn -version` répondent.
-- [ ] Le squelette (inspiré de Spring Petclinic) compile : `mvn -q compile` passe avant que vous écriviez quoi que ce soit. L'application ne démarre pas encore : certaines relations ne sont pas mappées (c'est normal, voir l'étape 1). Les tests échouent aussi tant que vous n'avez pas écrit vos cinq `TODO TD1`.
-- [ ] À relire : entités JPA et `@OneToMany`, Spring Data, `@RestController`, Thymeleaf, Spring Security. Le support de CM1 contient un rappel Spring Boot avec cette même clinique (*Rappel Spring Boot*).
+- [ ] Le squelette compile : `mvn -q compile` passe avant que vous écriviez quoi que ce soit. L'application ne démarre pas encore, et les tests échouent : c'est normal, il manque les relations (étape 2).
+- [ ] À relire si besoin : la partie « Rappel Spring Boot » du CM1, vue en séance.
 
 ## Ressources
 
@@ -35,11 +37,11 @@ Chaque étape suit la même forme : **Objectif**, **Pas à pas**, **Point de con
 | --- | --- | --- |
 | Support de CM1, section « Rappel Spring Boot » | les couches, l'injection, une entité, un service, un test | avant la séance |
 | [Spring Boot : documentation de référence](https://docs.spring.io/spring-boot/index.html) | configuration, tests, `data.sql` | toute la séance |
-| [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/) | requêtes dérivées, `@Lock` | étapes 2 et 3 |
+| [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/) | `@Query`, `@Lock` | étapes 3 et 5 |
 | [Spring Petclinic](https://github.com/spring-projects/spring-petclinic) | un exemple d'organisation en couches | à consulter, pas à copier |
-| [Thymeleaf](https://www.thymeleaf.org/documentation.html) | gabarits, `th:each`, formulaires | étape 5 |
+| [Thymeleaf](https://www.thymeleaf.org/documentation.html) | gabarits, `th:each`, formulaires | étape 4 |
 | [Spring Security](https://docs.spring.io/spring-security/reference/) | chaîne de filtres, utilisateurs en mémoire | étape 6 |
-| [Hibernate Validator](https://hibernate.org/validator/) | contraintes `@NotBlank`, `@NotNull` | étape 4 |
+| [Hibernate Validator](https://hibernate.org/validator/) | contraintes `@NotBlank`, `@NotNull` | étape 6 |
 
 ## Le modèle de données
 
@@ -57,15 +59,17 @@ Le jeu de données du squelette est loufoque à dessein : un dragon enrhumé, un
 
 | Étape | Durée | Vous faites | Point de contrôle |
 | --- | --- | --- | --- |
-| 1. Lire le modèle | 20 min | lire `data.sql`, remplir le tableau de conception | tableau de relations rempli, erreur de démarrage expliquée |
-| 2. Écrire les relations | 25 min | 3 `TODO TD1` dans `domain` | l'application démarre ; un propriétaire retrouve ses créatures |
-| 3. La règle de gestion | 40 min | 2 `TODO TD1` dans `CliniqueService` | `CliniqueServiceTest` est vert |
-| 4. Lire l'API | 25 min | prédire puis vérifier les codes HTTP | tableau de prédictions : au moins 5 sur 6 justes |
-| 5. Lire les pages | 15 min | relier chaque page à la méthode de service qu'elle appelle | une consultation planifiée depuis le navigateur |
-| 6. Prédire la sécurité | 15 min | matrice rôle × requête | `ApiTest` est vert |
-| 7. Un test de plus | 20 min | un test de votre choix | `mvn verify` est vert |
+| **Bloc A — Modéliser et décider** | **1 h 15** | | |
+| 1. Lire le modèle | 20 min | lire `data.sql`, remplir le tableau de conception | tableau rempli, erreur de démarrage expliquée |
+| 2. Écrire les relations | 25 min | 4 `TODO TD1` dans `domain` | l'application démarre |
+| 3. La règle du créneau | 30 min | 2 `TODO TD1` dans `CliniqueService` | `CliniqueServiceTest` est vert |
+| **Bloc B — Protéger et prouver** | **1 h 20** | | |
+| 4. La règle qui manque | 25 min | trouver la faille, déplacer la règle, écrire son test | votre test est vert, la demande absurde est refusée |
+| 5. Casser le verrou | 15 min | enlever une protection, observer, la remettre | vous avez vu `ConcurrenceTest` échouer, puis repasser au vert |
+| 6. Prédire l'API et la sécurité | 25 min | deux tableaux de prédictions, puis vérification | au moins 8 prédictions justes sur 10 |
+| 7. Faire relire par une IA | 15 min | comparer son code au vôtre | trois écarts relevés ; `mvn verify` est vert |
 
-Le parcours représente environ 2 h 40 : il reste une marge pour les imprévus de démarrage.
+Il reste une marge dans chaque bloc pour les imprévus.
 
 ### Étape 1 — Lire le modèle
 
@@ -73,9 +77,9 @@ Le parcours représente environ 2 h 40 : il reste une marge pour les imprévus d
 
 **Pas à pas.**
 
-1. 🧰 Ouvrez le squelette, lisez `src/main/resources/data.sql` et `application.properties`. Les tables ne sont pas écrites à la main : Hibernate les crée à partir des entités (`ddl-auto=create-drop`), puis exécute `data.sql`.
-2. Lancez l'application (`CliniqueApplication`, ou `mvn spring-boot:run`). Elle échoue : notez dans votre journal la **première** ligne de l'erreur. C'est le résultat attendu, car trois relations ne sont pas encore mappées.
-3. 🧠 Remplissez ce tableau de conception dans `JOURNAL.md`. La dernière colonne est la plus importante : qui porte la clé étrangère ?
+1. 🧰 Lisez `src/main/resources/data.sql` et `application.properties`. Les tables ne sont pas écrites à la main : Hibernate les crée à partir des entités (`ddl-auto=create-drop`), puis exécute `data.sql`.
+2. Lancez l'application (`CliniqueApplication`, ou `mvn spring-boot:run`). Elle échoue. Notez dans votre journal la **première** erreur : c'est elle qui compte, les suivantes en découlent.
+3. 🧠 Remplissez ce tableau dans `JOURNAL.md`. La dernière colonne est la plus importante.
 
 | Relation | Cardinalité (1-N, N-N…) | Obligatoire ? | Colonne ou table de jointure dans `data.sql` | Quelle entité porte la clé ? |
 | --- | --- | --- | --- | --- |
@@ -85,7 +89,7 @@ Le parcours représente environ 2 h 40 : il reste une marge pour les imprévus d
 | Consultation → Soigneur | | | | |
 | Soigneur ↔ Espèce | | | `soigneur_espece` | |
 
-**Point de contrôle.** Le tableau est rempli sans case vide, et vous pouvez dire à votre voisin pourquoi on n'écrit pas de colonne `creature_id` dans `Proprietaire`.
+**Point de contrôle.** Aucune case vide, et vous pouvez dire à votre voisin pourquoi il n'y a pas de colonne `creature_id` dans la table `proprietaire`.
 
 ### Étape 2 — Écrire les relations
 
@@ -93,28 +97,23 @@ Le parcours représente environ 2 h 40 : il reste une marge pour les imprévus d
 
 **Pas à pas.**
 
-1. 🧰 `Creature` est écrite en entier : c'est votre modèle. Repérez `@ManyToOne(fetch = FetchType.LAZY, optional = false)` : « plusieurs créatures pour une espèce, l'espèce est obligatoire, on ne la charge que si on la lit ».
-2. 🧠 Dans `Consultation`, complétez les deux relations vers `Creature` et `Soigneur` sur le modèle de `Creature.espece`.
-3. 🧠 Dans `Proprietaire`, la liste `creatures` est le **côté inverse** : une annotation `@OneToMany` avec `mappedBy`, sans clé étrangère de ce côté. Cherchez dans `Creature` le nom du champ à citer.
-4. 🧠 Dans `Soigneur`, la relation plusieurs-à-plusieurs passe par la table `soigneur_espece` :
-
-```java
-@ManyToMany
-@JoinTable(name = "soigneur_espece",
-        joinColumns = @JoinColumn(name = "soigneur_id"),
-        inverseJoinColumns = @JoinColumn(name = "espece_id"))
-private Set<Espece> especesSoignees = new HashSet<>();
-```
-
+1. 🧰 `Creature` est écrite en entier : c'est votre modèle. `@ManyToOne(fetch = FetchType.LAZY, optional = false)` se lit « plusieurs créatures pour une espèce, l'espèce est obligatoire, on ne la charge que si on la lit ».
+2. 🧠 Dans `Consultation`, complétez les deux relations, vers `Creature` et vers `Soigneur`.
+3. 🧠 Dans `Proprietaire`, la liste `creatures` est le **côté miroir** : pas de clé étrangère ici. Quel attribut le dit, et quel nom de champ faut-il citer ?
+4. 🧠 Dans `Soigneur`, la relation passe par une table de jointure. Votre tableau contient déjà son nom et ses colonnes ; la notion *Entités JPA* montre la forme de l'annotation sur un autre exemple.
 5. Relancez l'application.
 
-**Point de contrôle.** L'application démarre sans erreur. Dans les tests, `unProprietaireRetrouveSesCreatures` n'est pas encore vert (le service n'est pas fini), mais `data.sql` s'exécute : « Brumevent » possède Paillette et Rebelote.
+**Point de contrôle.** L'application démarre, et le test `unProprietaireRetrouveSesCreatures` est vert :
 
-### Étape 3 — La règle de gestion
+```bash
+mvn test -Dtest=CliniqueServiceTest#unProprietaireRetrouveSesCreatures
+```
 
-**Objectif.** Écrire la règle qui rend `CliniqueService` utile au modèle de langage.
+### Étape 3 — La règle du créneau
 
-Les dépôts et les cinq méthodes de lecture sont fournis. Les signatures des sept méthodes sont **imposées** : les outils du TD2 les appelleront telles quelles.
+**Objectif.** Écrire la règle « un soigneur ne peut pas être à deux endroits à la fois ».
+
+Les signatures des sept méthodes sont **imposées** : les outils du TD2 les appelleront telles quelles.
 
 | Méthode | Rôle | Lecture ou écriture | Écrite ? |
 | --- | --- | --- | --- |
@@ -126,142 +125,141 @@ Les dépôts et les cinq méthodes de lecture sont fournis. Les signatures des s
 | `planifierConsultation(creatureId, soigneurId, dateHeure, motif)` | crée une consultation | écriture | 🧠 à vous |
 | `enregistrerDiagnostic(consultationId, diagnostic, traitement)` | clôt une consultation | écriture | 🧠 à vous |
 
-Deux règles de gestion : une consultation dure 30 minutes ; un soigneur ne peut pas avoir deux consultations qui se chevauchent (`ConflitDeCreneauException`). Un diagnostic ne s'écrit qu'une fois.
+Règles : une consultation dure 30 minutes ; deux consultations d'un même soigneur ne se chevauchent pas ; un diagnostic ne s'écrit qu'une fois.
 
 **Pas à pas.**
 
-1. 🧰 Lisez `rechercherProprietaires` et `creaturesDuProprietaire` : le motif est toujours le même (vérifier que la ressource existe, appeler le dépôt, convertir en DTO).
-2. 🧰 Lisez `ConsultationRepository.existsBySoigneurIdAndDateHeureGreaterThanAndDateHeureLessThan` : elle répond « le soigneur a-t-il une consultation qui **commence** strictement entre ces deux bornes ? ». Lisez aussi `SoigneurRepository.findByIdPourPlanification` : le **verrou** sert à sérialiser deux demandes simultanées.
-3. 🧠 Sur papier, avec l'exemple 14 h 00 déjà pris, cherchez les bornes pour refuser 14 h 10, 13 h 40, 13 h 30 (accepté ?) et 14 h 30 (accepté ?). Deux intervalles `[a1, a2[` et `[b1, b2[` se chevauchent si `a1 < b2 && b1 < a2`.
-4. 🧠 Écrivez `planifierConsultation` en suivant les cinq temps du commentaire. Le message du conflit doit être compris par un humain **et** par un modèle : « Le soigneur 3 (Dr Gribouille) est déjà pris le 12/03 à 14h00 : une consultation dure 30 minutes. »
-5. 🧠 Écrivez `enregistrerDiagnostic` (trois lignes, voir le commentaire).
-6. Lancez le test du service :
+1. 🧰 Lisez `creaturesDuProprietaire` : vérifier que la ressource existe, appeler le dépôt, convertir en DTO. Toutes les méthodes suivent ce motif.
+2. 🧠 **Sur papier d'abord.** Le soigneur est pris à 14 h 00. Pour chaque demande, acceptée ou refusée : 14 h 10, 13 h 40, 13 h 30, 14 h 30 ? Déduisez-en les deux bornes entre lesquelles aucune autre consultation ne doit commencer. Sont-elles incluses ou exclues ?
+3. 🧰 Lisez `ConsultationRepository.quiCommencentEntre` : ses bornes correspondent-elles à votre réponse ?
+4. 🧠 Écrivez `planifierConsultation` en suivant le commentaire. Pour le soigneur, utilisez bien `findByIdPourPlanification` : l'étape 5 montrera pourquoi.
+5. 🧠 Écrivez `enregistrerDiagnostic`.
 
 ```bash
 mvn test -Dtest=CliniqueServiceTest
 ```
 
-**Point de contrôle.** `CliniqueServiceTest` est vert. Question de conception, à écrire dans le journal : pourquoi cette règle est-elle dans le **service** et pas dans le contrôleur ? Que se passerait-il sans le verrou si deux requêtes arrivaient en même temps ?
+**Point de contrôle.** `CliniqueServiceTest` est vert. Lisez le message de `messageConflit` : il donne le créneau **occupé**, pas seulement un refus. À écrire dans le journal : que pourrait faire un modèle de langage de cette phrase, qu'il ne pourrait pas faire avec « Erreur 409 » ?
 
-### Étape 4 — Lire l'API
+> **Fin du bloc A.** Votre application fonctionne et ses tests de service sont verts. Gardez-en une copie.
 
-**Objectif.** Savoir dire, avant de lancer une requête, quel code HTTP et quel message vous obtiendrez. Notion : *API REST et validation*. Recette : *Endpoint REST*.
+### Étape 4 — La règle qui manque
+
+**Objectif.** Découvrir qu'une règle placée au mauvais endroit ne protège rien, et la remettre à sa place. Notion : *Couches Spring*. Recette : *Règle métier et test*.
 
 **Pas à pas.**
 
-1. 🧰 Lisez `ApiController` (les endpoints), les DTO (des `record` : jamais d'entités) et `ApiExceptionHandler` (qui traduit chaque exception en code HTTP). `PlanificationRequest` porte la validation.
-2. 🧠 **Avant d'essayer**, recopiez le tableau dans votre journal et prédisez la colonne « Code attendu ».
+1. 🧰 Lancez l'application, ouvrez <http://localhost:8080> (`gribouille` / `gribouille`), cherchez « fumerolle » et planifiez une consultation pour **Flammèche**, le dragon. Quels soigneurs le formulaire vous propose-t-il ?
+2. 🧠 **Prédisez**, puis lancez : le soigneur 3 est M. Vespéral, qui soigne les vampires et les loups-garous.
 
-| Requête (`-u gribouille:gribouille`) | Code attendu | Observé |
+```bash
+curl -i -u gribouille:gribouille -H 'Content-Type: application/json' \
+  -d '{"creatureId":1,"soigneurId":3,"dateHeure":"2027-03-12T14:00:00","motif":"toux"}' \
+  localhost:8080/api/consultations
+```
+
+3. 🧠 Que s'est-il passé ? Trouvez la ligne de code qui, dans l'application, connaît la règle « un soigneur ne prend que les espèces qu'il soigne ». Dans quelle couche est-elle ? Qui protège-t-elle, et qui ne protège-t-elle pas ?
+4. 🧠 **Le test d'abord.** Écrivez dans `CliniqueServiceTest` un test qui demande cette consultation et attend un refus : le bon type d'exception (`OperationInvalideException`) **et** un message utile. Lancez-le : il échoue, c'est voulu.
+5. 🧠 Ajoutez la règle dans `planifierConsultation`. Votre message doit permettre de se corriger : que faut-il dire à celui qui s'est trompé de soigneur ?
+
+**Point de contrôle.** Votre test est vert, la commande `curl` répond maintenant 400 avec votre phrase, et le formulaire fonctionne toujours. À écrire dans le journal : au TD2, le modèle n'utilisera pas le formulaire. Qu'aurait-il pu faire sans votre correction ?
+
+### Étape 5 — Casser le verrou
+
+**Objectif.** Vérifier qu'une protection invisible sert vraiment à quelque chose.
+
+**Pas à pas.**
+
+1. 🧰 Lisez `ConcurrenceTest` : deux demandes identiques partent au même instant, une seule doit réussir. Lancez-le (`mvn test -Dtest=ConcurrenceTest`) : il est vert.
+2. 🧠 **Prédisez** : dans `planifierConsultation`, si vous remplacez `findByIdPourPlanification` par `findById`, quels tests de `CliniqueServiceTest` et de `ConcurrenceTest` échoueront ?
+3. Faites le remplacement, lancez **tous** les tests, puis **remettez le verrou**.
+4. 🧠 Dessinez dans le journal l'ordre des opérations qui laisse passer les deux demandes : qui lit quoi, qui écrit quand ?
+
+**Point de contrôle.** Vous avez vu `ConcurrenceTest` échouer, puis repasser au vert, et votre dessin explique pourquoi les autres tests n'ont rien vu.
+
+### Étape 6 — Prédire l'API et la sécurité
+
+**Objectif.** Savoir dire, avant de lancer une requête, ce que l'API répondra. Notions : *API REST et validation*, *Sécurité basique*.
+
+**Pas à pas.**
+
+1. 🧰 Lisez `ApiController`, `ApiExceptionHandler` et `SecurityConfig`. Deux utilisateurs en mémoire : `gribouille` (rôle PERSONNEL) et `visiteur` (rôle LECTURE). Le mot de passe est l'identifiant : **jamais ailleurs que dans un TD**.
+2. 🧠 Recopiez les deux tableaux dans votre journal et remplissez la prédiction **avant** d'essayer.
+
+| Requête (`-u gribouille:gribouille`) | Prédiction | Observé |
 | --- | --- | --- |
 | `GET /api/proprietaires?nom=brume` | | |
-| `GET /api/creatures/9999` | | |
+| `GET /api/creatures/9999/consultations` | | |
 | `POST /api/consultations` avec `{}` | | |
 | `POST /api/consultations` sur un créneau libre | | |
 | le même `POST`, une deuxième fois | | |
 | `POST /api/consultations` avec `"dateHeure":"demain"` | | |
 
-3. Vérifiez en lançant l'application :
+| Requête | anonyme | `visiteur` |
+| --- | --- | --- |
+| `GET /api/proprietaires` | | |
+| `POST /api/consultations` | | |
 
-```bash
-curl -u gribouille:gribouille 'localhost:8080/api/proprietaires?nom=brume'
-curl -u gribouille:gribouille localhost:8080/api/creatures/9999
-curl -u gribouille:gribouille -H 'Content-Type: application/json' \
-  -d '{"creatureId":1,"soigneurId":1,"dateHeure":"2027-03-12T14:00:00","motif":"toux"}' localhost:8080/api/consultations
-```
+3. Vérifiez avec `curl -i` (qui affiche le code), en changeant l'option `-u` ou en l'enlevant pour l'anonyme.
+4. Lancez `mvn test -Dtest=ApiTest`, qui vérifie une partie de ces cas.
 
-**Point de contrôle.** Au moins 5 prédictions justes sur 6. Pour chaque erreur de prédiction, une ligne dans le journal : qu'aviez-vous mal compris ?
+**Point de contrôle.** Au moins 8 prédictions justes sur 10. Pour chaque erreur, une ligne dans le journal : qu'aviez-vous mal compris ? Deux questions à discuter : pourquoi `{}` et `"demain"` donnent-ils le même code alors que deux méthodes différentes les traitent ? Pourquoi la protection CSRF est-elle désactivée pour l'API mais pas pour les pages ?
 
-### Étape 5 — Lire les pages
+### Étape 7 — Faire relire par une IA
 
-**Objectif.** Relier ce que l'utilisateur voit à la couche service.
-
-**Pas à pas.**
-
-1. 🧰 Lancez l'application et ouvrez <http://localhost:8080> (connexion `gribouille` / `gribouille`). Cherchez « brume », ouvrez la fiche, planifiez une consultation.
-2. 🧠 Ouvrez `WebController` : pour chacune des trois pages, notez dans le journal **quelle méthode de `CliniqueService`** elle appelle. Elles n'appellent pas l'API REST.
-3. 🧠 Planifiez deux fois la même consultation : quel message voit l'utilisateur ? D'où vient-il ?
-
-**Point de contrôle.** Une consultation planifiée depuis le navigateur apparaît sur la fiche du propriétaire ; la seconde demande affiche le message du conflit.
-
-### Étape 6 — Prédire la sécurité
-
-**Objectif.** Savoir qui a le droit de faire quoi. Notion : *Sécurité basique*. Recette : *Sécuriser l'API*.
+**Objectif.** Se servir d'un assistant IA comme d'un collègue dont on vérifie le travail.
 
 **Pas à pas.**
 
-1. 🧰 Lisez `SecurityConfig` : deux utilisateurs en mémoire (`gribouille`, rôle PERSONNEL ; `visiteur`, rôle LECTURE), mot de passe = identifiant en clair (`{noop}`, **jamais ailleurs que dans un TD**), CSRF ignoré pour `/api/**` seulement.
-2. 🧠 Remplissez la matrice **avant** de tester (pour l'anonyme, deux réponses sont possibles : redirection vers la page de connexion, ou 401), puis vérifiez avec `curl` (sans `-u` pour l'anonyme, `-u visiteur:visiteur` pour le visiteur) :
+1. 🧠 Donnez à l'assistant de votre choix **uniquement** ceci : « Écris en Spring Boot une méthode `planifierConsultation(creatureId, soigneurId, dateHeure, motif)`. Une consultation dure 30 minutes et un soigneur ne peut pas avoir deux consultations qui se chevauchent. »
+2. 🧠 Comparez sa réponse à votre code, sans l'exécuter :
 
-| Requête | anonyme | `visiteur` | `gribouille` |
-| --- | --- | --- | --- |
-| `GET /api/proprietaires` | | | |
-| `POST /api/consultations` | | | |
+| Question | Son code | Le vôtre |
+| --- | --- | --- |
+| 13 h 30 et 14 h 30 sont-ils acceptés quand 14 h 00 est pris ? | | |
+| Deux demandes simultanées ? | | |
+| La compétence du soigneur ? En parle-t-il ? | | |
+| Que dit le message d'erreur à celui qui le lit ? | | |
 
-3. Lancez `ApiTest` : il vérifie ces cas.
-
-```bash
-mvn test -Dtest=ApiTest
-```
-
-**Point de contrôle.** `ApiTest` est vert et votre matrice est juste. Question de réflexion : pourquoi le CSRF est-il ignoré pour l'API mais pas pour les pages ?
-
-### Étape 7 — Un test de plus
-
-**Objectif.** Exprimer une règle de gestion sous forme de test. Recette : *Règle métier et test*.
-
-**Pas à pas.**
-
-1. 🧰 Lisez dans `CliniqueServiceTest` le test de chevauchement : il suit « préparer, agir, vérifier l'exception **et son message** ».
-2. 🧠 Écrivez **un** test de plus, au choix : un second diagnostic est refusé ; deux soigneurs différents peuvent prendre le même créneau ; une consultation à exactement 30 minutes d'une autre est acceptée.
-
-```java
-@Test
-void deuxConsultationsQuiSeChevauchentSontRefusees() {
-    service.planifierConsultation(1L, 1L, LocalDateTime.of(2027, 3, 12, 14, 0), "toux");
-    assertThatThrownBy(() -> service.planifierConsultation(2L, 1L, LocalDateTime.of(2027, 3, 12, 14, 10), "sabot"))
-        .isInstanceOf(ConflitDeCreneauException.class)
-        .hasMessageContaining("déjà pris");
-}
-```
-
-3. Lancez tout et complétez `JOURNAL.md` :
+3. 🧠 Que faudrait-il ajouter à la demande pour obtenir le code dont la clinique a besoin ? Reformulez-la en trois phrases.
 
 ```bash
 mvn verify
 ```
 
-**Point de contrôle.** `mvn verify` est vert, avec votre test en plus.
+**Point de contrôle.** Trois écarts relevés dans le journal (ou une phrase expliquant pourquoi il n'y en a pas), et `mvn verify` est vert. Sans assistant sous la main, échangez votre code avec un autre groupe et remplissez le même tableau.
 
 ## En cas de blocage
 
 | Symptôme | Cause fréquente | Que faire |
 | --- | --- | --- |
-| Erreur au démarrage sur une association (`Consultation.creature`, `Soigneur.especesSoignees`…) | relation pas encore mappée | c'est l'étape 2 : relire le tableau de l'étape 1 |
-| `Table "SOIGNEUR_ESPECE" not found` ou une colonne introuvable | nom de table ou de colonne qui ne correspond pas à `data.sql` | comparer l'annotation `@JoinTable` au tableau de l'étape 1 |
-| `UnsupportedOperationException : À écrire` | un `TODO TD1` n'est pas encore écrit | c'est normal tant que vous n'avez pas fait l'étape : repérez le `TODO TD1` correspondant |
-| `data.sql` s'exécute avant la création des tables | initialisation différée absente | `spring.jpa.defer-datasource-initialization=true` |
-| Clés étrangères qui ne correspondent pas | identifiants générés écrits en dur | retrouver par le nom : `(SELECT id FROM espece WHERE nom = 'Dragon')` (voir l'annexe) |
-| `LazyInitializationException` | entité exposée hors de la transaction | renvoyer des DTO, construits dans le service |
-| 403 sur un POST | CSRF | ignorer CSRF pour `/api/**` |
-| Pas de console H2 | retirée de Spring Boot 4 | inspecter les données par l'API |
+| Erreur au démarrage sur une association (`Consultation.creature`, `Soigneur.especesSoignees`…) | relation pas encore déclarée | c'est l'étape 2 : relire le tableau de l'étape 1 |
+| `Table "SOIGNEUR_ESPECE" not found` ou une colonne introuvable | nom qui ne correspond pas à `data.sql` | comparer `@JoinTable` au tableau de l'étape 1 |
+| `UnsupportedOperationException : À écrire` | un `TODO TD1` n'est pas encore écrit | normal tant que vous n'avez pas fait l'étape |
+| `LazyInitializationException` | entité lue hors de la transaction | renvoyer un DTO, construit dans le service |
+| Le créneau de 14 h 30 est refusé alors qu'il est libre | bornes incluses au lieu d'exclues | reprendre l'exemple de l'étape 3 sur papier |
+| Étape 4 : tous les soigneurs sont refusés | deux objets `Espece` comparés avec `==` | comparer leurs identifiants |
+| Le `curl` de l'étape 4 répond 409 | le créneau est déjà pris par un essai précédent | changer l'heure, ou redémarrer (la base est en mémoire) |
+| 403 sur un `POST` avec `visiteur` | c'est la règle : LECTURE ne peut pas écrire | utiliser `gribouille` |
+| Pas de console H2 | module séparé dans Spring Boot 4 | inspecter les données par l'API |
 
 ## Questions de réflexion
 
-1. Pourquoi exposer des DTO plutôt que des entités JPA ? Qu'est-ce qui fuite si vous exposez l'entité `Proprietaire` telle quelle ?
-2. Où mettre la règle de chevauchement : contrôleur, service, contrainte en base ? Que se passe-t-il si deux requêtes arrivent en même temps ?
-3. Quelles méthodes sont des lectures, lesquelles des écritures ? Cette distinction vous servira dès le TD2.
+1. Pourquoi exposer des DTO plutôt que des entités JPA ? Qu'est-ce qui fuite si vous exposez `Proprietaire` telle quelle ?
+2. Pour chaque règle du TD (créneau, compétence, diagnostic unique), qui pourrait la contourner si elle était dans le contrôleur ? dans la page web ? dans une contrainte de base de données ?
+3. Rien n'empêche de planifier une consultation dans le passé. Est-ce un oubli ou un choix ? Où l'écririez-vous ?
+4. Quelles méthodes sont des lectures, lesquelles des écritures ? Lesquelles laisseriez-vous un modèle appeler seul ?
 
 ## Livrable
 
-- Le dossier `td1-clinique` : l'application démarre, les pages et l'API fonctionnent, `mvn verify` est vert, avec votre test en plus.
-- Dans `JOURNAL.md` : le tableau de conception (étape 1), les prédictions de l'API (étape 4) et de la sécurité (étape 6), les réponses aux deux questions de conception.
+- Le dossier `td1-clinique` : l'application démarre et `mvn verify` est vert, avec votre test en plus.
+- Dans `JOURNAL.md` : le tableau de conception (étape 1), le dessin de l'étape 5, les prédictions (étape 6), la comparaison (étape 7) et une réponse aux questions des étapes 3 et 4.
 
 ## Pour aller plus loin
 
-- Pagination de la liste des propriétaires.
+- Refuser une consultation dans le passé, avec un test qui ne cassera pas l'an prochain (indice : `Clock`).
+- Proposer dans le message de conflit le prochain créneau libre du soigneur.
 - Une méthode `statistiquesParEspece()` : nombre de consultations et tarif moyen par espèce.
-- Une page d'accueil qui affiche la créature du jour.
 
 ## Annexe : extrait du jeu de données
 

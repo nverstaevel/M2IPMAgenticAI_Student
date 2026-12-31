@@ -1,7 +1,7 @@
 ---
 title: Dépôt Spring Data et service transactionnel
 resume: Une interface suffit pour le dépôt ; le service décide, la transaction protège.
-cm: CM1 — Rappel Spring Boot : Un dépôt Spring Data ; Le service porte les règles et les transactions
+cm: CM1 — Un dépôt Spring Data : une interface suffit ; Le service porte les règles et les transactions
 td: td1
 famille: spring
 ordre: 3
@@ -26,12 +26,21 @@ service.planifierConsultation(...)   →  vérifie  →  repository.save(...)   
 ## Dans la clinique
 Un test de service crée une consultation, tente d'en créer une qui chevauche, et vérifie l'**exception** et son **message** : c'est ce message qui remontera dans le chat au TD2.
 
+**Vérifier puis écrire n'est pas instantané.** Deux demandes arrivent en même temps : chacune vérifie que le créneau est libre, chacune enregistre. `@Transactional` ne l'empêche pas à lui seul. Il faut que la seconde **attende** la première :
+
+```java
+@Lock(LockModeType.PESSIMISTIC_WRITE)                    // select … for update
+@Query("select s from Soigneur s where s.id = :id")
+Optional<Soigneur> findByIdPourPlanification(@Param("id") Long id);
+```
+
 ## À retenir
 - Le dépôt ne contient aucune règle ; le service en contient toutes.
 - Une exception métier (`RuntimeException` dédiée) annule la transaction.
 
 ## Erreurs fréquentes
 - Attraper l'exception dans le service et la « manger » : la transaction se valide quand même.
+- Croire que `@Transactional` suffit contre deux demandes simultanées : voir le verrou ci-dessus (TD1, étape 5).
 - Oublier `@Transactional` sur une méthode d'écriture composée de plusieurs `save`.
 
 ## Auto-test

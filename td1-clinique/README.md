@@ -3,13 +3,13 @@
 Point de départ du TD (sujet distribué en cours). Dossier autonome : importez-le seul dans votre IDE (JDK 21).
 
 ## Fourni (prêt à l'emploi)
-`pom.xml` (versions fixées), configuration, `data.sql`, DTO, exceptions, **dépôts Spring Data**, contrôleurs REST et web, gabarits Thymeleaf, **configuration de sécurité**, **tests** (`CliniqueServiceTest`, `ApiTest` : ils décrivent le comportement attendu), les entités `Espece` et `Creature` (modèle de relation), `JOURNAL.md`.
+`pom.xml` (versions fixées), configuration, `data.sql`, DTO, exceptions, **dépôts Spring Data**, contrôleurs REST et web, gabarits Thymeleaf, **configuration de sécurité**, **tests** (`CliniqueServiceTest`, `ApiTest`, `ConcurrenceTest` : ils décrivent le comportement attendu), les entités `Espece` et `Creature` (modèle de relation), `JOURNAL.md`.
 
 ## À écrire (6 `TODO TD1`)
-- `Proprietaire`, `Soigneur`, `Consultation` : les relations JPA (le côté « plusieurs » porte la clé) ;
-- `CliniqueService` : `planifierConsultation` (règle de chevauchement) et `enregistrerDiagnostic`.
+- `Consultation` (2), `Proprietaire`, `Soigneur` : les relations JPA ;
+- `CliniqueService` : `planifierConsultation` et `enregistrerDiagnostic`.
 
-Le reste du TD est de la conception et de la lecture : tableau de relations, prédictions de l'API et de la sécurité, un test de plus.
+Il manque aussi une règle de gestion, sans `TODO` pour la signaler : l'étape 4 du sujet vous la fait découvrir, et vous en écrivez le test.
 
 ## Lancer
 ```bash

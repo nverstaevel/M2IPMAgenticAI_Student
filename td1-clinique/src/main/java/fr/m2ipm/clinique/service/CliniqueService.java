@@ -22,8 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class CliniqueService {
 
     private static final BigDecimal TARIF_PAR_DEFAUT = new BigDecimal("40.00");
-    private static final DateTimeFormatter FORMAT_CRENEAU =
-            DateTimeFormatter.ofPattern("dd/MM 'à' HH'h'mm", Locale.FRANCE);
+    private static final DateTimeFormatter FORMAT_JOUR = DateTimeFormatter.ofPattern("dd/MM", Locale.FRANCE);
+    private static final DateTimeFormatter FORMAT_HEURE = DateTimeFormatter.ofPattern("HH'h'mm", Locale.FRANCE);
 
     private final ProprietaireRepository proprietaires;
     private final CreatureRepository creatures;
@@ -77,19 +77,13 @@ public class CliniqueService {
     // ---------------------------------------------------------------- écritures
 
     /**
-     * Planifie une consultation de 30 minutes. À ÉCRIRE : c'est la règle de gestion du TD.
-     *   1. récupérer la créature : creature(creatureId) lève déjà une RessourceIntrouvableException claire ;
-     *   2. récupérer le soigneur AVEC le verrou : soigneurs.findByIdPourPlanification(soigneurId)
-     *      (Optional : s'il est vide, lever RessourceIntrouvableException « Aucun soigneur d'identifiant … ») ;
-     *   3. détecter le chevauchement : consultations.existsBySoigneurIdAndDateHeureGreaterThanAndDateHeureLessThan(
-     *        soigneurId, borneBasse, borneHaute) est vrai s'il existe une consultation du soigneur qui commence
-     *      strictement entre les deux bornes. Quelles bornes (en fonction de dateHeure et de DUREE_MINUTES) ?
-     *      Réfléchissez avec l'exemple du sujet : 14 h 00 puis 14 h 10 chez le même soigneur ;
-     *   4. en cas de conflit : lever ConflitDeCreneauException avec une phrase que comprend un humain ET un modèle,
-     *      par exemple « Le soigneur 3 (Dr Gribouille) est déjà pris le 12/03 à 14h00 : une consultation dure 30 minutes. »
-     *      (FORMAT_CRENEAU formate la date) ;
-     *   5. sinon : consultations.save(new Consultation(dateHeure, creature, soigneur, motif, TARIF_PAR_DEFAUT))
-     *      et renvoyer versDto(...).
+     * Planifie une consultation de 30 minutes. À ÉCRIRE : ce sont les règles de gestion du TD (étapes 3 et 4 du sujet).
+     *   1. retrouver la créature : creature(creatureId) lève déjà une exception claire si elle n'existe pas ;
+     *   2. retrouver le soigneur AVEC son verrou : soigneurs.findByIdPourPlanification(soigneurId) renvoie un Optional ;
+     *   3. refuser un chevauchement : consultations.quiCommencentEntre(soigneurId, apres, avant).
+     *      À vous de trouver les deux bornes ; messageConflit(soigneur, consultation) rédige la phrase ;
+     *   4. enregistrer (new Consultation(..., TARIF_PAR_DEFAUT)) et renvoyer versDto(...).
+     * Il manque une règle à cette liste : l'étape 4 du sujet vous la fait découvrir.
      */
     @Transactional
     public ConsultationDto planifierConsultation(Long creatureId, Long soigneurId,
@@ -111,6 +105,15 @@ public class CliniqueService {
     }
 
     // ---------------------------------------------------------------- utilitaires
+
+    /** Le message donne le créneau réellement occupé : c'est ce qu'il faut savoir pour en proposer un autre. */
+    private static String messageConflit(Soigneur soigneur, Consultation occupee) {
+        LocalDateTime debut = occupee.getDateHeure();
+        return "Le soigneur " + soigneur.getId() + " (" + soigneur.getNom() + ") est déjà pris le "
+                + FORMAT_JOUR.format(debut) + " de " + FORMAT_HEURE.format(debut) + " à "
+                + FORMAT_HEURE.format(debut.plusMinutes(Consultation.DUREE_MINUTES))
+                + " : une consultation dure " + Consultation.DUREE_MINUTES + " minutes.";
+    }
 
     private Proprietaire proprietaire(Long id) {
         return proprietaires.findById(id).orElseThrow(
